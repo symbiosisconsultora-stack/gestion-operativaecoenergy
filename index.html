@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e9468">
+<title>Agenda técnica EcoEnergy</title>
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="supa-shim.js"></script>
+<style>
+/* VOICE: herramienta de campo, directa, sin adornos — como un parte de trabajo bien llevado.
+   IDEA: la planilla de ruta del técnico: horario grande colgado a la izquierda, cliente y dirección al lado.
+   PICTURE: la agenda misma, con una tira semanal de días con carga de visitas arriba.
+   COLOUR and TYPE: marca EcoEnergy — verde hoja a verde agua, azul energía, gris grafito; Nunito redondeada como el logotipo.
+   LAYOUT: una columna de trabajo hasta 1100px, pestañas por rol, formularios en una columna tranquila. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121317);--ink:light-dark(#2f2f33,#eceae4);--head:light-dark(#4d4c50,#f0efec);--mut:light-dark(#5d6068,#a3a5ab);
+--line:light-dark(#e4e2dc,#2b2d33);--card:light-dark(#fbfaf7,#1a1b20);--sun:#1e9468;--sunInk:#ffffff;--grad:linear-gradient(100deg,#8ab650,#1e9468 55%,#0090cf);
+--acc:light-dark(#0080bb,#45b6ea);--ok:light-dark(#137a43,#5fd194);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#9a5b00,#ffc266)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;margin:0;line-height:1.1;color:var(--head)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:#fff;color:#4d4c50;position:relative}header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--grad)}
+.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.brand img{height:clamp(44px,7vw,64px);width:auto}.brand h1{color:#4d4c50;border-left:2px solid #e4e2dc;padding-left:18px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding-block:18px 0}
+h1{font-size:clamp(22px,3vw,30px);text-wrap:balance}
+.who{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px}
+.who span{background:#4d4c50;color:#fff;border-radius:99px;padding:3px 12px;font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:14px;padding-bottom:5px}
+nav a{flex:none;padding:10px 16px;border-radius:10px 10px 0 0;color:#4d4c50;text-decoration:none;font-weight:600;min-height:44px}
+nav a[aria-current]{color:#0080bb;box-shadow:inset 0 -4px 0 #0090cf}
+main{padding-block:24px 60px}
+.note{font-size:14px;color:var(--mut)}
+.msg{padding:12px 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+.msg.err{border-color:var(--bad);color:var(--bad)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ok{color:var(--ok);border-color:currentColor}button.bad{color:var(--bad);border-color:currentColor}
+button.sm{min-height:36px;padding:5px 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+textarea{min-height:84px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.form{max-width:640px;display:grid;gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}
+.filters>*{flex:1 1 150px}.filters .chk{flex:0 0 auto;display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:22px;min-height:22px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:20px}
+.day{border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:left;background:var(--card);min-height:86px;display:flex;flex-direction:column;gap:4px}
+.day b{font-weight:800;font-size:26px;line-height:1;color:var(--head)}
+.day small{font-size:13px;color:var(--mut);font-weight:500}
+.day .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:auto}
+.day .bar i{display:block;height:100%;background:var(--grad)}
+.day.on{outline:3px solid var(--sun);outline-offset:-1px}.day.hoy small{color:var(--acc);font-weight:600}
+.dh{font-size:22px;margin:26px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--sun)}
+.vis{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:6px 18px;padding:16px 0;border-bottom:1px solid var(--line)}
+.vis .t b{font-weight:800;color:var(--acc);font-size:32px;line-height:1;white-space:nowrap}
+.vis .t small{display:block;color:var(--mut);font-size:13px;white-space:nowrap}
+.vis h3{font-size:21px;display:inline}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);margin-left:6px;vertical-align:3px}
+.tag.p-Alta{border-color:var(--warn);color:var(--warn)}.tag.p-Urgente{background:var(--bad);border-color:var(--bad);color:#fff}
+.vis p{margin:4px 0 0}.vis .n{font-size:15px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:14px;font-weight:600;padding:3px 10px;border-radius:8px;background:var(--sun);color:var(--sunInk)}
+.chip.none{background:none;color:var(--bad);border:1px dashed currentColor}
+.vis .a{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:170px}
+.st{font-size:13px;font-weight:700;text-align:center;padding:3px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.st-pendiente{color:var(--bad)}.st-asignada{color:var(--acc)}.st-realizada{color:var(--ok)}.st-cancelada{color:var(--mut)}
+.st-aprobada{color:var(--ok)}.st-rechazada{color:var(--bad)}.st-encurso{color:var(--warn)}
+.vis.cancelada h3{text-decoration:line-through;color:var(--mut)}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.clock{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:var(--grad);color:var(--sunInk);border-radius:14px;padding:16px 20px;margin-bottom:22px}
+.clock b{font-weight:800;font-size:30px}
+.clock button{border-color:#fff;background:#fff;color:#1e9468}.clock select{background:#fff;color:#2f2f33}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:0 0 22px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kpi b{display:block;font-weight:800;color:var(--head);font-size:clamp(22px,5vw,30px);line-height:1.1;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--sun);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.liq tr.lr td{border-bottom:0;padding-top:14px}.liq tr.la td{padding-top:2px}.liq td:first-child{min-width:130px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}.acts input{min-height:36px;font-size:14px;max-width:200px}
+h2{font-size:28px;margin-bottom:14px}
+.sec{margin-top:34px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.roles{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}.roles button{min-width:180px;min-height:64px;font-size:18px}
+pre,.scroll{overflow-x:auto}
+.bell{position:relative;min-height:44px;min-width:44px;padding:8px 10px;border-radius:12px;border:1px solid #e4e2dc;background:#fff;color:#4d4c50;display:inline-flex;align-items:center;gap:6px}
+.bell svg{width:22px;height:22px}.bell .cnt{background:#d93025;color:#fff;border-radius:99px;font-size:12px;font-weight:800;min-width:20px;padding:1px 6px;line-height:18px}
+.bell.ring svg{animation:ring .9s ease 2}@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(18deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+#np{position:fixed;top:12px;right:12px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.25);z-index:20;padding:16px}
+#np[hidden]{display:none}#np h2{font-size:22px;margin:0}
+.nphead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.nv{display:block;width:100%;text-align:left;font-weight:500;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;background:none;min-height:0}
+.nv.un{box-shadow:inset 4px 0 0 var(--acc);padding-left:14px}.nv b{display:block;font-weight:800}.nv small{display:block;color:var(--mut);font-size:13px}.nv q{display:block;font-style:italic;margin-top:2px}
+.npopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vis.nuevo{box-shadow:inset 4px 0 0 var(--acc);padding-left:12px}
+.coms{margin-top:10px;border-left:3px solid var(--line);padding-left:12px}
+.com{margin:0 0 8px}.com b{font-weight:800}.com small{color:var(--mut);font-size:13px;margin-left:6px}.com p{margin:2px 0 0;white-space:pre-wrap}
+.fcom{display:flex;gap:8px;margin-top:6px}.fcom input{min-height:40px}
+.asig{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:12px}.asig>*{flex:1 1 160px}.asig button{flex:0 0 auto}
+.man{max-width:760px;margin:0 0 26px}.man h3{font-size:22px;margin-bottom:8px}.man li{margin-bottom:6px}.man p{margin:0 0 10px}
+.mannav{display:flex;gap:8px;margin:6px 0 22px;padding-bottom:4px}.mannav a{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-weight:700;color:var(--acc);text-decoration:none}
+.calhead{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:10px}.calhead b{font-size:22px;font-weight:800;color:var(--head);min-width:180px;text-align:center}
+.leg{margin-left:auto;font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}.leg i,.cdots i{display:inline-block;width:10px;height:10px;border-radius:3px}
+i.lv{background:var(--acc)}i.lp{border:2px dashed var(--warn)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cdh{font-size:13px;font-weight:700;color:var(--mut);padding:2px 6px}
+.cd{min-height:104px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;display:flex;flex-direction:column;gap:3px;font-weight:500;overflow:hidden}
+.cd.off{border:0;background:none}.cd.hoy{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}.cd.on{outline:3px solid var(--acc);outline-offset:-1px}
+.cn{font-weight:800;font-size:15px;color:var(--head)}
+.cv,.cp{font-size:12px;line-height:1.25;padding:2px 5px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv{background:var(--acc);color:#fff;border:0}.cp{border:1px dashed var(--warn);color:var(--warn);background:var(--bg)}
+.cv,.cp{display:block;width:100%;min-height:0;text-align:left;font-weight:600;cursor:pointer;font-family:inherit}.cv:hover,.cp:hover{filter:brightness(.92)}.cv.sel,.cp.sel{outline:2px solid var(--ink);outline-offset:1px}
+.cd{cursor:pointer}.cn{border:0;background:none;padding:0;min-height:0;text-align:left;font-weight:800;font-size:15px;color:var(--head);cursor:pointer}
+.drow{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.drow.on{background:var(--bg);border:1px solid var(--acc);border-radius:12px;padding:10px;margin-top:10px}
+.dline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qf{display:grid;gap:10px;margin-top:10px}.qrow{display:flex;flex-wrap:wrap;gap:10px}.qrow>div{flex:1 1 140px}.qf input,.qf select{min-height:40px}.cm{font-size:12px;color:var(--mut)}.cdots{display:none;font-size:12px;gap:3px;align-items:center}
+.pend{display:flex;flex-wrap:wrap;gap:10px 16px;padding:14px 0 14px 12px;border-bottom:1px solid var(--line);box-shadow:inset 3px 0 0 var(--line)}
+.pend.p-Alta{box-shadow:inset 3px 0 0 var(--warn)}.pend.p-Urgente{box-shadow:inset 3px 0 0 var(--bad)}.pend .note{margin-top:2px}
+@media(max-width:700px){.cd{min-height:58px;padding:4px}.cv,.cp,.cm{display:none}.cdots{display:flex}.leg{margin-left:0;width:100%}}
+.mapsbtn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--acc);border-radius:10px;color:var(--acc);font-weight:700;text-decoration:none;text-align:center}
+.vgrid td,.vgrid th{font-size:13px;min-width:110px;vertical-align:top}.vgrid td div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}.vchoque{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}#modal[hidden]{display:none}
+.mbox{background:var(--bg);color:var(--ink);border-radius:16px;max-width:720px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}.mbox h3{font-size:19px;margin:18px 0 8px}.mbox h2{font-size:22px}
+.ckl{display:flex!important;gap:10px;align-items:center;font-weight:500;min-height:40px}.cl{list-style:none;padding:0}.cl li{padding:3px 0}.cl .ok{color:var(--ok)}.cl .no{color:var(--bad)}
+.sig{width:100%;height:170px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}.firma-img{max-width:320px;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fotos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fotos img{width:140px;height:105px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.starsin{display:flex;gap:4px}.star{font-size:30px;line-height:1;min-height:48px;min-width:48px;padding:0;border:1px solid var(--line);color:var(--line);background:var(--bg)}.star.on{color:#f5a400;border-color:#f5a400}
+.stars{color:#f5a400;font-size:20px;letter-spacing:2px}.stars-t{color:#c98a00;border-color:#f5a400}
+.pf{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.pf legend{font-weight:700;font-size:14px;padding:0 6px}
+.tb2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:8px}.tb2 h3{font-size:19px;margin-bottom:10px}
+.bar-row,.fun-r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 52px;gap:10px;align-items:center;margin-bottom:8px;font-size:15px}.bar-row b,.fun-r b{text-align:right}
+.bar-t,.fun-b{height:16px;background:var(--card);border-radius:8px;overflow:hidden}.bar-t i,.fun-b i{display:block;height:100%;background:var(--grad);border-radius:8px}.fun-r{grid-template-columns:minmax(0,210px) minmax(0,1fr) 52px}.fun-b{height:26px}
+.alist{display:grid;gap:6px}.al{display:block;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}.al:hover{background:var(--card)}
+.clock .ghost,.clock-in .ghost{background:transparent;color:#fff;border-color:#fff}
+.clock-in{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.clock-in>div:first-child{flex:1 1 100%}.trabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:100%}
+.trabs button{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 14px;min-height:64px}.trabs small{font-weight:500;opacity:.8}
+.tl{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px}.tl-bar{position:relative;height:44px;background:var(--card);border-radius:8px}
+.tl-j{position:absolute;top:6px;bottom:6px;background:color-mix(in srgb,var(--sun) 22%,transparent);border:1px solid var(--sun);border-radius:6px}
+.tl-t{position:absolute;top:10px;bottom:10px;background:var(--grad);border-radius:5px;overflow:hidden}.tl-t span{display:block;color:#fff;font-size:11px;font-weight:700;font-style:normal;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-on{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.65}}.tl-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.tl-ax{position:relative;height:18px;font-size:12px;color:var(--mut)}.tl-ax span{position:absolute;transform:translateX(-50%)}
+.tl-sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600;margin-top:4px}.tl-k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}.tl-kj{background:color-mix(in srgb,var(--sun) 22%,transparent);border:1px solid var(--sun)}.tl-kt{background:var(--grad)}
+.man-h{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}.man-h summary{cursor:pointer;font-weight:700}
+.dreg{border-bottom:1px solid var(--line);padding:10px 0}.dreg h3{font-size:17px;margin-bottom:6px}.rrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:4px 0;font-size:15px}.rrow.rt{padding-left:18px;color:var(--ink)}.rk{font-size:12px;font-weight:800;text-transform:none;min-width:60px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.tl-on{animation:none}}
+#bnav{display:none}#more[hidden],#wa[hidden],#sndhint[hidden]{display:none}
+#wa{position:fixed;left:12px;right:12px;bottom:20px;z-index:25;background:#128c4a;color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:640px;margin:0 auto}
+#wa .sm{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}.wabtn{background:#fff;color:#128c4a;font-weight:800;padding:10px 14px;border-radius:10px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+#sndhint{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:26;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 18px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.2);min-height:44px;max-width:calc(100vw - 24px)}
+#more{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:28;display:flex;align-items:flex-end}.sheet{background:var(--bg);color:var(--ink);width:100%;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mgrid a{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;text-align:center}.mgrid a[aria-current]{border-color:var(--acc);color:var(--acc)}.mgrid svg{width:26px;height:26px}
+@media(max-width:700px){
+ body.hasb{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:24;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+ #bnav a,#bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border:0;background:none;color:var(--mut);font-size:12px;font-weight:700;text-decoration:none;position:relative;padding:4px 0;border-radius:10px}
+ #bnav svg{width:24px;height:24px}#bnav [aria-current],#bnav .on{color:var(--acc)}#bnav [aria-current]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
+ #bnav em{position:absolute;top:4px;left:calc(50% + 6px);background:#d93025;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;padding:0 5px;line-height:17px;min-width:17px;text-align:center}
+ body.hasb #nav{display:none}body.hasb header .top{padding-block:10px 12px}
+ .brand{gap:10px;flex-wrap:nowrap}.brand img{height:32px}.brand h1{font-size:17px;padding-left:10px;white-space:nowrap}body.hasb .who{display:none}
+ #bnav a{box-shadow:none!important}
+ #sndhint{top:auto;bottom:calc(86px + env(safe-area-inset-bottom));font-size:14px;padding:8px 14px;min-height:40px;white-space:nowrap}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
+ #wa{bottom:calc(84px + env(safe-area-inset-bottom))}
+ main{padding-top:16px}h2{font-size:24px}
+ .clock{padding:14px}.clock>div:first-child{font-size:15px}.clock b{font-size:26px}.clock button{flex:1 1 auto;min-height:52px;font-size:17px}.clock-in .acts{width:100%}.clock-in .acts>*{flex:1 1 auto}
+ .trabs{grid-template-columns:minmax(0,1fr)}.trabs button{min-height:60px}
+ .filters>*{flex:1 1 calc(50% - 10px)}.filters .chk{flex:1 1 100%}
+ #modal{padding:0}.mbox{border-radius:0;min-height:100%;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+ #np{top:0;right:0;left:0;width:100%;max-height:100%;height:100%;border-radius:0}
+ .vis{gap:4px 12px;padding:14px 0}.vis h3{font-size:19px}.vis .a .sm{flex:1 1 auto;min-height:42px}
+ .kpi b{font-size:24px}.kpis{gap:8px}
+ #demobar{font-size:12px!important;padding:6px 12px!important}#demobar span:last-child{display:none}
+}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:4px;vertical-align:1px}
+@media(prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
+@media(max-width:760px){.vis{grid-template-columns:70px minmax(0,1fr)}.vis .a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}.vis .t b{font-size:26px}
+.week{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto}.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.two,.three{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand"><img src="logo.png" alt="EcoEnergy — Energía Consciente" width="640" height="192"><h1>Agenda técnica</h1></div><div class="who"><span id="who" style="background:none;color:inherit;padding:0;font-size:15px">Conectando…</span><button class="bell" id="bell" data-act="np" aria-label="Avisos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="cnt" id="cnt" hidden>0</span></button></div></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="main"><div class="msg">Cargando agenda…</div></main>
+<div class="toast" id="toast" role="status"></div>
+<div id="wa" hidden role="status"></div>
+<button id="sndhint" hidden data-act="sndon">Tocá acá para activar el sonido de los avisos</button>
+<nav id="bnav" aria-label="Secciones"></nav>
+<div id="more" hidden role="dialog" aria-label="Todas las secciones"></div>
+<div id="np" hidden role="dialog" aria-label="Avisos"></div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-label="Cierre de visita"></div>
+<script>
+{
+const TIPOS=["Relevamiento","Instalación paneles FV","Termotanque solar","Bomba solar","Mantenimiento","Reparación / garantía","Otro"];
+const ROLES={comercial:"Comercial",tecnico:"Técnico",admin:"Administración"};
+const PERMS={agendar:"Agendar y editar visitas",asignar:"Asignar técnicos",tomar:"Hacer visitas y cargar horas",validar:"Validar horas",liquidar:"Liquidación de horas",config:"Configuración de usuarios"};
+const EDITOR_ONLY=["validar","liquidar","config"];
+const PRESET={comercial:{agendar:true,asignar:true,tomar:false,validar:false,liquidar:false,config:false},tecnico:{agendar:false,asignar:false,tomar:true,validar:false,liquidar:false,config:false},admin:{agendar:true,asignar:true,tomar:false,validar:true,liquidar:true,config:true}};
+const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DLARGO=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hhmm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return ymd(d)};
+const fdia=s=>{const d=new Date(s+"T12:00");return DLARGO[d.getDay()]+" "+d.getDate()+" "+MES[d.getMonth()]};
+const fcorta=s=>{if(!s)return"";const d=new Date(s+"T12:00");return pad(d.getDate())+"/"+pad(d.getMonth()+1)};
+const toMin=t=>{if(!t)return null;const[h,m]=t.split(":").map(Number);return h*60+m};
+const durMin=h=>{const a=toMin(h.entrada),b=toMin(h.salida);return a==null||b==null?0:Math.max(0,b-a)};
+const fdur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+" h"+(r?" "+pad(r):"")):r+" min"};
+const sig=h=>[h.fecha,h.entrada,h.salida,h.visitaId||""].join("|");
+
+let db=null,user=null,me=null,isAdmin=false,readOnly=false;
+const S={mats:[],movs:[],cierres:{},costos:null,vehs:[],flota:null,pends:[],visitas:[],horas:[],val:{},miembros:{},names:{},coms:[],est:null,tarifas:{},liqs:{},cfg:null,sols:{},miSol:null},loaded={v:0,h:0,val:0,m:0,c:0,e:0,p:0,vh:0,mt:0,ms:0,ci:0};
+const F={rango:"semana",dia:"",estado:"",tec:"",q:"",mias:false};
+const VF={estado:"pendiente",tec:"",mes:ymd(new Date()).slice(0,7)};
+let editVis=null,editHora=null,prefVis="",err="",timer=null,estRef=null,desktop=null,deskPerm="",deskInst="";
+const openC=new Set(),openA=new Set();
+const VV={mes:ymd(new Date()).slice(0,7),edit:null},VH={tipo:"",open:false};
+const VFx={mes:"",estado:"",cfg:false},VS={edit:null},VT={mes:ymd(new Date()).slice(0,7)};
+const VC={q:"",mes:ymd(new Date()).slice(0,7),dia:"",form:false,edit:null,preFecha:"",tipo:""};let fromPend=null;
+const VL={tipo:"mes",mes:(()=>{const d=new Date();if(d.getDate()<=10)d.setDate(0);return ymd(d).slice(0,7)})(),desde:"",hasta:"",det:"",cfg:false},VLadj={};
+
+/* ---------- AVISOS ---------- */
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let sonido=lsGet("ag-sonido","1")==="1",actx=null,pendSound=false,lastKeys=null;
+function sndHint(){const b=$("#sndhint");if(b)b.hidden=!(sonido&&me&&rol()&&(!actx||actx.state!=="running"))}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pendSound&&actx?.state==="running"){pendSound=false;chime()}});
+function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="running")sndHint();if(actx.state!=="running")actx.resume().then(()=>{sndHint();if(pendSound){pendSound=false;chime()}}).catch(()=>{})}catch(e){}}
+function vibrar(){try{navigator.vibrate&&navigator.vibrate([250,120,250,120,400])}catch(e){}}
+function chime(){
+  if(!sonido)return;vibrar();
+  if(!actx||actx.state!=="running"||document.hidden){pendSound=true;sndHint();return}
+  const t0=actx.currentTime;
+  [[784,0],[1046.5,.16],[1318.5,.32],[784,.75],[1046.5,.91],[1318.5,1.07]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.6,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.5);o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.55)});
+}
+const TIT={asig:"Te asignaron una visita",mod:"Cambió una visita tuya",quit:"Te quitaron de una visita",com:"Nuevo comentario",tarea:"Te asignaron una tarea",tmod:"Cambió una tarea tuya"};
+function novedades(){
+  if(!S.est)return[];const out=[],vistos=S.est.vistos||{},desde=S.est.desde||0;
+  for(const v of S.visitas){
+    const tecs=v.tecnicos||[],a=v.asign?.[me],uc=v.ultimoCambio,q=v.quitados?.[me];
+    if(v.estado!=="cancelada"&&tecs.includes(me)&&a&&a.por!==me)out.push({tipo:"asig",v,ts:a.ts,por:a.por});
+    if(tecs.includes(me)&&uc&&uc.por!==me&&(!a||uc.ts>a.ts+1500))out.push({tipo:"mod",v,ts:uc.ts,por:uc.por,texto:uc.txt});
+    if(!tecs.includes(me)&&q&&q.por!==me&&(!a||q.ts>a.ts))out.push({tipo:"quit",v,ts:q.ts,por:q.por});
+  }
+  for(const c of S.coms){
+    if(c.autor===me)continue;const v=visById(c.visitaId);if(!v||v.estado==="cancelada")continue;
+    const as=out.find(n=>n.tipo==="asig"&&n.v.id===v.id&&c.para===me&&c.autor===n.por&&Math.abs(c.ts-n.ts)<10000);
+    if(as){as.texto=c.texto;continue}
+    if((v.tecnicos||[]).includes(me)||v.creadoPor===me||c.para===me)out.push({tipo:"com",v,ts:c.ts,por:c.autor,texto:c.texto});
+  }
+  for(const p of S.pends){
+    if(p.resp!==me)continue;const pv={id:"p_"+p.id,cliente:p.titulo,fecha:p.fecha||"",hora:"",pend:p.id},ra=p.respAsig,uc=p.ultimoCambio;
+    if(ra&&ra.por!==me)out.push({tipo:"tarea",v:pv,ts:ra.ts,por:ra.por,texto:p.notas||""});
+    if(uc&&uc.por!==me&&(!ra||uc.ts>ra.ts+1500))out.push({tipo:"tmod",v:pv,ts:uc.ts,por:uc.por,texto:uc.txt});
+  }
+  out.forEach(n=>n.un=n.ts>Math.max(desde,vistos[n.v.id]||0));
+  return out.sort((a,b)=>b.ts-a.ts);
+}
+function cambioVis(v,d){
+  const t=[];
+  if((d.fecha&&d.fecha!==v.fecha)||(d.hora&&d.hora!==v.hora))t.push(`nueva fecha ${fcorta(d.fecha||v.fecha)} ${d.hora||v.hora}`);
+  if(d.estado&&d.estado!==v.estado)t.push(d.estado==="cancelada"?"visita cancelada":d.estado==="realizada"?"marcada como realizada":"visita reactivada");
+  if((d.direccion!=null&&d.direccion!==v.direccion)||(d.localidad!=null&&d.localidad!==(v.localidad||"")))t.push("cambió la dirección");
+  if(d.vehiculoId!=null&&d.vehiculoId!==(v.vehiculoId||""))t.push(d.vehiculoId?"vehículo: "+vehNom(vehById(d.vehiculoId)):"sin vehículo asignado");
+  if(["cliente","telefono","contacto","tipo","prioridad","notas","duracion"].some(k=>d[k]!=null&&d[k]!==(v[k]||"")))t.push("se actualizaron los datos");
+  return t.join(" · ");
+}
+function conCambio(v,d){const txt=cambioVis(v,d),n=Date.now(),o={...d};if(txt&&(v.tecnicos||[]).some(t=>t!==me))o.ultimoCambio={por:me,ts:n,txt};
+  const quit=(v.tecnicos||[]).filter(t=>d.tecnicos&&!d.tecnicos.includes(t)&&t!==me);if(quit.length){o.quitados={};quit.forEach(t=>o.quitados[t]={por:me,ts:n})}return o}
+function cambioPend(p,d){const t=[];if(d.fecha!=null&&d.fecha!==(p.fecha||""))t.push(d.fecha?"fecha tentativa "+fcorta(d.fecha):"sin fecha");if(d.prioridad&&d.prioridad!==p.prioridad)t.push("prioridad "+d.prioridad);
+  if(d.estado==="hecho")t.push("marcada como hecha");if(["titulo","notas","cliente","telefono","direccion","tipo"].some(k=>d[k]!=null&&d[k]!==(p[k]||"")))t.push("se actualizaron los datos");return t.join(" · ")}
+function conCambioP(p,d){const o={...d},n=Date.now();if(d.resp&&d.resp!==p?.resp&&d.resp!==me)o.respAsig={por:me,ts:n};
+  if(p&&p.resp&&p.resp!==me&&(!d.resp||d.resp===p.resp)){const txt=cambioPend(p,d);if(txt)o.ultimoCambio={por:me,ts:n,txt}}return o}
+const txtNov=n=>{const w=n.v.fecha?` · ${fcorta(n.v.fecha)}${n.v.hora?" "+n.v.hora:""}`:"";
+  return {asig:`${nom(n.por)} te asignó: ${n.v.cliente}${w}${n.texto?" — "+n.texto:""}`,mod:`${nom(n.por)} cambió ${n.v.cliente}: ${n.texto}`,quit:`${nom(n.por)} te quitó de ${n.v.cliente}${w}`,
+   com:`${nom(n.por)} comentó en ${n.v.cliente}: ${n.texto}`,tarea:`${nom(n.por)} te asignó la tarea: ${n.v.cliente}${w}`,tmod:`${nom(n.por)} cambió la tarea ${n.v.cliente}: ${n.texto}`}[n.tipo]};
+function notifSistema(txt){
+  if(window.__pushOn)return;
+  if(desktop?.notification&&deskPerm==="granted"){desktop.notification.show({body:txt.slice(0,300)}).catch(()=>{});return}
+  try{if("Notification" in window&&Notification.permission==="granted"){const op={body:txt.slice(0,300),tag:"agenda",renotify:true,vibrate:[250,120,250],icon:"logo.png"};
+    if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification("EcoEnergy · Agenda técnica",op)).catch(()=>{});
+    else{const nt=new Notification("EcoEnergy · Agenda técnica",op);nt.onclick=()=>{try{window.focus()}catch(e){}}}}}catch(e){}
+}
+const unreadIds=()=>new Set(novedades().filter(n=>n.un).map(n=>n.v.id));
+let wq=Promise.resolve();
+function marcarVisto(ids){
+  ids=[...ids].filter(Boolean);if(!ids.length||!estRef||!S.est)return;
+  const o={},n=Date.now();ids.forEach(i=>o[i]=n);S.est={...S.est,vistos:{...(S.est.vistos||{}),...o}};
+  wq=wq.then(()=>estRef.update({vistos:o})).catch(()=>{});
+}
+function avisar(){
+  if(!Object.values(loaded).every(Boolean))return;
+  const N=novedades(),U=N.filter(n=>n.un),c=U.length;
+  $("#bell").hidden=!me||!rol();const cn=$("#cnt");cn.hidden=!c;cn.textContent=c;
+  {const em=$("#bnav button[data-act=np] em"),bt=$("#bnav button[data-act=np]");if(bt){if(c){if(em)em.textContent=c;else bt.insertAdjacentHTML("beforeend",`<em>${c}</em>`)}else em?.remove()}}
+  document.title=(c?"("+c+") ":"")+"Agenda técnica EcoEnergy";
+  try{desktop?.app?.dock?.setBadge(c?String(c):"").catch(()=>{})}catch(e){}
+  const keys=new Set(U.map(n=>n.tipo+n.v.id+n.ts)),nuevos=lastKeys?U.filter(n=>!lastKeys.has(n.tipo+n.v.id+n.ts)):[];
+  if(lastKeys&&nuevos.length){const nk=new Set(nuevos.map(n=>n.tipo+n.v.id+n.ts));clearTimeout(avisar._t);avisar._t=setTimeout(()=>{
+    const U2=novedades().filter(n=>n.un&&nk.has(n.tipo+n.v.id+n.ts));if(!U2.length)return;
+    const n=U2.find(x=>x.tipo==="asig"||x.tipo==="tarea")||U2[0],txt=txtNov(n)+(U2.length>1?` (+${U2.length-1} aviso${U2.length>2?"s":""} más)`:"");
+    chime();toast(txt,7000);ring();notifSistema(txt);
+  },1200)}else if(!lastKeys&&c){chime();ring()}
+  lastKeys=keys;
+  if(!$("#np").hidden)renderNP();
+}
+function ring(){const b=$("#bell");b.classList.remove("ring");void b.offsetWidth;b.classList.add("ring")}
+function renderNP(){
+  const N=novedades().slice(0,40),U=N.filter(n=>n.un).length;
+  let h=`<div class="nphead"><h2>Avisos</h2><button class="sm" data-act="npclose" aria-label="Cerrar">Cerrar</button></div>`;
+  h+=N.length?N.map(n=>`<button class="nv ${n.un?"un":""}" data-act="abrirNov" data-id="${esc(n.v.id)}"><b>${TIT[n.tipo]}</b>${esc(n.v.cliente)}${n.v.fecha?` · ${esc(fcorta(n.v.fecha))} ${esc(n.v.hora)}`:""}${n.texto?`<q>${esc(n.texto)}</q>`:""}<small>${esc(nom(n.por))} · ${esc(fcorta(ymd(new Date(n.ts))))} ${esc(hhmm(new Date(n.ts)))}</small></button>`).join("")
+   :`<p class="note">Sin avisos por ahora. Cuando te asignen o te cambien una visita o tarea, o te dejen un comentario, aparece acá y suena.</p>`;
+  h+=`<div class="npopts">${U?`<button class="sm" data-act="leidoTodo">Marcar todo como leído</button>`:""}<button class="sm" data-act="sonido">${sonido?"Sonido activado":"Sonido desactivado"}</button><button class="sm" data-act="probar">Probar sonido</button>`;
+  if(desktop?.notification&&deskPerm&&deskPerm!=="granted"&&deskPerm!=="unavailable")h+=`<button class="sm pri" data-act="deskperm">Activar avisos del sistema</button>`;
+  try{if(!desktop?.notification&&"Notification" in window&&Notification.permission==="default")h+=`<button class="sm pri" data-act="notifperm">Activar notificaciones en este dispositivo</button>`;
+    else if(window.__pushOn)h+=`<span class="note" style="align-self:center">✓ Notificaciones activas en este dispositivo, aun con la app cerrada</span>`;
+    else if(window.__pushSubscribe&&"Notification" in window&&Notification.permission==="granted")h+=`<button class="sm pri" data-act="notifperm">Recibir avisos con la app cerrada</button>`}catch(e){}
+  if(!desktop?.notification&&deskInst==="available")h+=`<button class="sm pri" data-act="instalar">Instalar como app de escritorio</button>`;
+  h+=`</div><p class="note" style="margin:10px 0 0">Los avisos suenan mientras la app esté abierta${desktop?.notification?"; como app de escritorio también llegan como notificación del sistema":". Instalada como app de escritorio, también llegan como notificación del sistema"}.</p>`;
+  $("#np").innerHTML=h;
+}
+
+const toast=(t,ms=2200)=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),ms)};
+const yo=()=>S.miembros[me];
+const activo=m=>!!m&&m.estado!=="inactivo";
+const permsDe=m=>({...(PRESET[m?.rol]||{}),...(m?.permisos||{})});
+const rol=()=>activo(yo())?yo().rol:(isAdmin?"admin":"");
+const can=k=>{if(EDITOR_ONLY.includes(k)&&!isAdmin)return false;const m=yo();if(activo(m))return !!permsDe(m)[k];return isAdmin&&k!=="tomar"};
+const esAdm=()=>can("validar")||can("config");
+const tecnicos=()=>Object.entries(S.miembros).filter(([,m])=>activo(m)&&permsDe(m).tomar).map(([id])=>id);
+const nom=id=>S.miembros[id]?.nombre||S.names[id]||"Usuario";
+const estadoVis=v=>v.estado==="cancelada"||v.estado==="realizada"?v.estado:((v.tecnicos||[]).length?"asignada":"pendiente");
+const estadoHora=h=>{if(!h.salida)return"encurso";const v=S.val[h.id];return v&&v.sig===sig(h)?v.estado:"pendiente"};
+const ESTH={encurso:"En curso",pendiente:"A validar",aprobada:"Aprobada",rechazada:"Rechazada"};
+const visById=id=>S.visitas.find(v=>v.id===id);
+
+async function loadNames(){
+  if(!user)return;const ids=new Set(Object.keys(S.miembros));S.visitas.forEach(v=>(v.tecnicos||[]).forEach(t=>ids.add(t)));S.horas.forEach(h=>ids.add(h.tecnico));
+  const miss=[...ids].filter(i=>i&&!S.names[i]);if(!miss.length)return;
+  try{const ps=await user.profiles(miss);for(const id of miss)S.names[id]=ps?.[id]?.name||"Usuario";render()}catch(e){}
+}
+
+function tabs(){
+  const np=pendAbiertos().length;const t=[];if(can("agendar")||esAdm())t.push(["tablero","Tablero"]);t.push(["agenda","Agenda"],["pendientes","Pendientes"+(np?` (${np})`:"")]);
+  if(can("agendar"))t.push(["nueva",editVis?"Editar visita":"Nueva visita"]);
+  if(can("tomar"))t.push(["horas","Mis horas"]);
+  if(can("validar"))t.push(["validacion","Validación de horas"]);
+  if(can("agendar")||can("validar"))t.push(["facturacion","Facturación"]);
+  t.push(["stock","Stock"+(stockBajo().length?` (${stockBajo().length}!)`:"")]);
+  if(can("agendar")||can("config")||can("tomar"))t.push(["vehiculos","Vehículos"]);
+  if(can("liquidar"))t.push(["liquidacion","Liquidación"]);
+  if(can("config"))t.push(["config","Configuración"]);
+  t.push(["ayuda","Manual de uso"]);
+  return t;
+}
+const ICO={tablero:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pendientes:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+ nueva:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',validacion:'<path d="M20 6L9 17l-5-5"/>',facturacion:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/>',
+ stock:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',vehiculos:'<path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',liquidacion:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/>',
+ config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',mas:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.mas}</svg>`;
+const CORTO={tablero:"Tablero",agenda:"Agenda",pendientes:"Pendientes",nueva:"Nueva",horas:"Mis horas",validacion:"Validar",facturacion:"Facturar",stock:"Stock",vehiculos:"Vehículos",liquidacion:"Liquidar",config:"Config.",ayuda:"Manual"};
+function renderBnav(r,v){
+  const bn=$("#bnav");if(!r){bn.innerHTML="";document.body.classList.remove("hasb");return}
+  const T=tabs(),keys=T.map(x=>x[0]),pr={tecnico:["horas","agenda","pendientes"],comercial:["agenda","nueva","pendientes"],admin:["tablero","agenda","validacion"]}[r]||["agenda","pendientes","ayuda"];
+  const main=pr.filter(k=>keys.includes(k)).slice(0,3),rest=T.filter(([k])=>!main.includes(k)),np=pendAbiertos().length,un=0;
+  bn.innerHTML=main.map(k=>`<a href="#${k}" ${k===v?'aria-current="page"':""}>${ico(k)}<span>${CORTO[k]}</span>${k==="pendientes"&&np?`<em>${np}</em>`:""}</a>`).join("")+
+   `<button data-act="np">${ico("x").replace(ICO.mas,'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>')}<span>Avisos</span>${un?`<em>${un}</em>`:""}</button>`+
+   `<button data-act="more" class="${rest.some(([k])=>k===v)?"on":""}">${ico("mas")}<span>Más</span></button>`;
+  document.body.classList.add("hasb");
+  const mo=$("#more");if(!mo.hidden)mo.innerHTML=moreHTML(rest,v);
+}
+const moreHTML=(rest,v)=>`<div class="sheet"><div class="nphead"><h2>Secciones</h2><button class="sm" data-act="moreclose">Cerrar</button></div><div class="mgrid">${rest.map(([k,l])=>`<a href="#${k}" data-act="moreclose" ${k===v?'aria-current="page"':""}>${ico(k)}<span>${esc(l.replace(/ \(.*\)/,""))}</span></a>`).join("")}</div></div>`;
+/* --- WhatsApp --- */
+function telWA(id){let d=String(S.miembros[id]?.telefono||"").replace(/\D/g,"");if(!d)return"";d=d.replace(/^0+/,"");if(d.startsWith("54"))return d.length===12&&d[2]!=="9"?"549"+d.slice(2):d;if(d.length===10)return"549"+d;return d}
+function avisoWA(ids,txt){
+  ids=ids.filter(i=>i&&i!==me);if(!ids.length)return;const w=$("#wa");
+  w.innerHTML=`<div><b>¿Le avisás también por WhatsApp?</b><span class="note" style="display:block;color:inherit;opacity:.85">Le llega como notificación al celular aunque tenga la app cerrada.</span></div><div class="acts">${ids.map(i=>{const t=telWA(i);return t?`<a class="wabtn" href="https://wa.me/${t}?text=${encodeURIComponent(txt(i))}" target="_blank" rel="noopener" data-act="waclose">WhatsApp a ${esc(nom(i))}</a>`:`<span class="note" style="color:inherit">${esc(nom(i))} no tiene teléfono cargado${can("config")?" (cargalo en Configuración)":""}</span>`}).join("")}<button class="sm" data-act="waclose">Ahora no</button></div>`;
+  w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},25000);
+}
+const msgVis=(v,extra)=>i=>`Hola ${nom(i)}, ${extra}: ${v.cliente} · ${fdia(v.fecha)} ${v.hora} · ${[v.direccion,v.localidad].filter(Boolean).join(", ")}. Mirala en la Agenda técnica de EcoEnergy.`;
+function view(){let v=location.hash.slice(1);if(v==="equipo")v="config";const t=tabs().map(x=>x[0]);if(!v&&t.includes("tablero")&&!can("tomar"))return "agenda";return t.includes(v)?v:"agenda"}
+
+function render(keep=true){
+  const kv={};
+  if(keep)document.querySelectorAll("#main input,#main textarea,#main select").forEach(e=>{if(e.dataset.f||e.dataset.vf)return;const k=e.id||(e.name?e.name+":"+e.value:"");if(!k)return;kv[k]=e.type==="checkbox"?e.checked:e.value});
+  const r=rol();
+  $("#who").innerHTML=me?`${esc(nom(me))} <span>${esc(ROLES[r]||"Sin rol")}</span>`:"Sin sesión";
+  const v=view();
+  $("#nav").innerHTML=r?tabs().map(([k,l])=>`<a href="#${k}" ${k===v?'aria-current="page"':""}>${l}</a>`).join(""):"";
+  renderBnav(r,v);sndHint();
+  let h=err?`<div class="msg err">${esc(err)}</div>`:"";
+  if(!db){$("#main").innerHTML=h+`<div class="msg">Para usar la agenda tenés que ingresar con tu cuenta. Si ya ingresaste, esperá unos segundos.</div>`;return}
+  if(!loaded.m){$("#main").innerHTML=h+`<div class="msg">Cargando agenda…</div>`;return}
+  if(!r){$("#main").innerHTML=h+onboarding();avisar();return}
+  if(readOnly)h+=`<div class="msg">Tenés acceso de solo lectura. Pedí al administrador acceso de Colaborador para poder cargar datos.</div>`;
+  h+=({agenda:vAgenda,nueva:vNueva,horas:vHoras,validacion:vValid,liquidacion:vLiq,pendientes:vPend,vehiculos:vVeh,facturacion:vFact,stock:vStock,tablero:vTablero,config:vConfig,ayuda:vAyuda}[v])();
+  const f=document.activeElement?.id,pos=f&&document.activeElement.selectionStart;
+  $("#main").innerHTML=h;
+  for(const k in kv){const e=k.includes(":")?document.querySelector(`#main [name="${CSS.escape(k.split(":")[0])}"][value="${CSS.escape(k.slice(k.indexOf(":")+1))}"]`):document.getElementById(k);if(!e)continue;if(e.type==="checkbox")e.checked=kv[k];else e.value=kv[k]}
+  avisar();
+  if(f){const e=document.getElementById(f);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}
+}
+
+function onboarding(){
+  const m=yo();
+  if(m&&m.estado==="inactivo")return `<h2>Tu usuario está desactivado</h2><p>Hablá con administración si necesitás volver a entrar.</p>`;
+  const sl=S.miSol;
+  if(sl&&!S.editSol)return `<h2>Solicitud enviada</h2><div class="msg">Pediste acceso como <b>${esc(ROLES[sl.rol]||sl.rol)}</b> con el nombre <b>${esc(sl.nombre)}</b> el ${esc(fcorta(ymd(new Date(sl.ts))))}. Cuando administración la apruebe, esta pantalla se actualiza sola.</div><button data-act="editSol">Corregir mis datos</button>`;
+  return `<h2>Registro de usuario</h2><p class="note">Completá tus datos. Administración aprueba tu acceso y te da los permisos que correspondan.</p>
+  ${readOnly?`<div class="msg err">Con el acceso que tenés no podés registrarte. Pedile a administración que te comparta la app como <b>Colaborador</b>.</div>`:""}
+  <form class="form" id="fsol"><div><label for="r-nombre">Nombre y apellido *</label><input id="r-nombre" required maxlength="60" value="${esc(sl?.nombre||"")}" autocomplete="name"></div>
+  <div class="two"><div><label for="r-tel">Teléfono</label><input id="r-tel" type="tel" maxlength="30" value="${esc(sl?.telefono||"")}"></div>
+  <div><label for="r-rol">Área</label><select id="r-rol">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${sl?.rol===k?"selected":""}>${l}</option>`).join("")}</select></div></div>
+  <div class="acts"><button class="pri" type="submit" ${readOnly?"disabled":""}>Enviar solicitud</button></div></form>`;
+}
+
+/* ---------- AGENDA ---------- */
+function filtVis(){
+  const hoy=ymd(new Date()),fin=addD(hoy,6),q=F.q.trim().toLowerCase();
+  return S.visitas.filter(v=>{
+    const f=v.fecha||"";
+    if(F.dia){if(f!==F.dia)return false}
+    else if(F.rango==="hoy"&&f!==hoy)return false;
+    else if(F.rango==="semana"&&(f<hoy||f>fin))return false;
+    else if(F.rango==="proximas"&&f<hoy)return false;
+    else if(F.rango==="pasadas"&&f>=hoy)return false;
+    if(F.estado&&estadoVis(v)!==F.estado)return false;
+    if(F.tec==="_sin"&&(v.tecnicos||[]).length)return false;
+    if(F.tec&&F.tec!=="_sin"&&!(v.tecnicos||[]).includes(F.tec))return false;
+    if(F.mias&&!(v.tecnicos||[]).includes(me)&&v.creadoPor!==me)return false;
+    if(q&&!`${v.cliente} ${v.direccion} ${v.localidad} ${v.tipo} ${v.notas}`.toLowerCase().includes(q))return false;
+    return true;
+  }).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)*(F.rango==="pasadas"?-1:1));
+}
+function vAgenda(){
+  const hoy=ymd(new Date()),act=S.visitas.filter(v=>v.estado!=="cancelada");
+  const days=[...Array(7)].map((_,i)=>addD(hoy,i)),cnt=days.map(d=>act.filter(v=>v.fecha===d).length),mx=Math.max(1,...cnt);
+  const sin=act.filter(v=>estadoVis(v)==="pendiente"&&v.fecha>=hoy).length;
+  let h=`<div class="week">${days.map((d,i)=>{const x=new Date(d+"T12:00");return`<button class="day ${i?"":"hoy"} ${F.dia===d?"on":""}" data-act="dia" data-d="${d}"><small>${i?DIAS[x.getDay()]:"Hoy"} ${x.getDate()}</small><b>${cnt[i]}</b><small>visita${cnt[i]===1?"":"s"}</small><span class="bar"><i style="width:${cnt[i]/mx*100}%"></i></span></button>`}).join("")}</div>`;
+  if(sin)h+=`<div class="msg"><b>${sin}</b> visita${sin>1?"s":""} próxima${sin>1?"s":""} sin técnico asignado. <button class="sm" data-act="verSin">Ver</button></div>`;
+  const tc=tecnicos();
+  h+=`<div class="filters">
+   <div><label for="f-rango">Período</label><select id="f-rango" data-f="rango">${[["hoy","Hoy"],["semana","Próximos 7 días"],["proximas","Todas las próximas"],["pasadas","Pasadas"],["todas","Todas"]].map(([k,l])=>`<option value="${k}" ${F.rango===k&&!F.dia?"selected":""}>${l}</option>`).join("")}${F.dia?`<option selected>${fdia(F.dia)}</option>`:""}</select></div>
+   <div><label for="f-estado">Estado</label><select id="f-estado" data-f="estado"><option value="">Todos</option>${["pendiente","asignada","realizada","cancelada"].map(k=>`<option value="${k}" ${F.estado===k?"selected":""}>${k==="pendiente"?"Sin asignar":k[0].toUpperCase()+k.slice(1)}</option>`).join("")}</select></div>
+   <div><label for="f-tec">Técnico</label><select id="f-tec" data-f="tec"><option value="">Todos</option><option value="_sin" ${F.tec==="_sin"?"selected":""}>Sin técnico</option>${tc.map(t=>`<option value="${esc(t)}" ${F.tec===t?"selected":""}>${esc(nom(t))}</option>`).join("")}</select></div>
+   <div><label for="f-q">Buscar</label><input id="f-q" data-f="q" type="search" placeholder="Cliente, dirección…" value="${esc(F.q)}"></div>
+   <label class="chk"><input type="checkbox" data-f="mias" id="f-mias" ${F.mias?"checked":""}> Solo mis visitas</label></div>`;
+  const L=filtVis();
+  if(!S.visitas.length)return h+`<div class="empty">Todavía no hay visitas agendadas.${can("agendar")?` <a href="#nueva">Agendá la primera</a>.`:" Cuando Comercial agende una, aparece acá."}</div>`;
+  if(!L.length)return h+`<div class="empty">No hay visitas con estos filtros.</div>`;
+  let last="";
+  for(const v of L){if(v.fecha!==last){last=v.fecha;h+=`<h2 class="dh">${esc(fdia(v.fecha))}${v.fecha===hoy?" · hoy":""}</h2>`}h+=card(v)}
+  return h;
+}
+function card(v){
+  const st=estadoVis(v),tecs=v.tecnicos||[],mine=tecs.includes(me),r=rol(),adm=can("agendar"),asg=can("asignar"),cerr=st==="cancelada"||st==="realizada";
+  let a=`<span class="st st-${st}">${st==="pendiente"?"Sin asignar":st[0].toUpperCase()+st.slice(1)}</span>`;
+  if(!readOnly){
+    if(can("tomar")&&!cerr)a+=mine?`<button class="sm" data-act="quitar" data-id="${esc(v.id)}">Quitarme</button>`:`<button class="sm pri" data-act="tomar" data-id="${esc(v.id)}">Asignarme</button>`;
+    if(mine&&st==="asignada"&&can("tomar")){const tA=S.horas.find(h=>h.tecnico===me&&esTrab(h)&&!h.salida&&h.visitaId===v.id);
+      a+=tA?`<button class="sm" style="border-color:var(--warn);color:var(--warn)" data-act="finTrabajo" data-id="${esc(tA.id)}">Finalizar trabajo</button>`:`<button class="sm" data-act="iniTrabajo" data-v="${esc(v.id)}">Iniciar trabajo</button>`}
+    if((mine||adm)&&st==="asignada")a+=`<button class="sm ok" data-act="cierre" data-id="${esc(v.id)}">Cerrar visita</button>`;
+    if(st==="realizada")a+=`<button class="sm" data-act="verCierre" data-id="${esc(v.id)}">${S.cierres[v.id]?"Ver cierre":"Cierre y encuesta"}</button>`;
+    if(st==="realizada"&&(mine||adm))a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reabrir</button>`;
+    if(!cerr){
+      const libres=tecnicos().filter(t=>!tecs.includes(t));
+      if(asg&&libres.length)a+=`<button class="sm pri" data-act="toggleAsig" data-id="${esc(v.id)}" aria-expanded="${openA.has(v.id)}">+ Asignar técnico</button>`;
+      if(adm)a+=`<button class="sm" data-act="editar" data-id="${esc(v.id)}">Editar</button><button class="sm bad" data-act="cancelar" data-id="${esc(v.id)}">Cancelar visita</button>`;
+    }
+    if(st==="cancelada"&&adm)a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reactivar</button>`;
+  }
+  const chips=tecs.length?tecs.map(t=>`<span class="chip">${esc(nom(t))}${asg&&!cerr&&!readOnly?` <button class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar técnico" data-act="desasignar" data-id="${esc(v.id)}" data-t="${esc(t)}">×</button>`:""}</span>`).join(""):`<span class="chip none">Sin técnico asignado</span>`;
+  const libres=tecnicos().filter(t=>!tecs.includes(t)),vid=esc(v.id);
+  const asig=asg&&openA.has(v.id)&&libres.length&&!readOnly&&!cerr?`<form class="asig fasig" data-id="${vid}"><select id="as-${vid}" aria-label="Técnico a asignar">${libres.map(t=>`<option value="${esc(t)}">${esc(nom(t))}</option>`).join("")}</select><input id="ac-${vid}" placeholder="Comentario para el técnico (opcional)" aria-label="Comentario para el técnico"><button class="sm pri" type="submit">Asignar y avisar</button></form>`:"";
+  const cs=S.coms.filter(c=>c.visitaId===v.id).sort((x,y)=>x.ts-y.ts),un=unreadIds().has(v.id),open=openC.has(v.id);
+  const puedeCom=!readOnly&&(adm||asg||mine);
+  const coms=`<div style="margin-top:8px"><button class="sm" data-act="toggleCom" data-id="${vid}" aria-expanded="${open}">Comentarios (${cs.length})${un?`<span class="dot" aria-label="nuevo"></span>`:""}</button></div>`+
+   (open?`<div class="coms">${cs.map(c=>`<div class="com"><b>${esc(nom(c.autor))}</b>${c.para?` → ${esc(nom(c.para))}`:""}<small>${esc(fcorta(ymd(new Date(c.ts))))} ${esc(hhmm(new Date(c.ts)))}</small><p>${esc(c.texto)}</p></div>`).join("")||`<p class="note" style="margin:0 0 6px">Todavía no hay comentarios.</p>`}
+   ${puedeCom?`<form class="fcom" data-id="${vid}"><input id="cm-${vid}" placeholder="Escribí un comentario…" aria-label="Comentario" maxlength="600"><button class="sm pri" type="submit">Enviar</button></form>`:""}</div>`:"");
+  return `<article class="vis ${st} ${un?"nuevo":""}" id="vis-${vid}"><div class="t"><b>${esc(v.hora||"--:--")}</b>${v.duracion?`<small>≈ ${esc(v.duracion)} h</small>`:""}</div>
+  <div><h3>${esc(v.cliente)}</h3><span class="tag">${esc(v.tipo)}</span>${v.prioridad&&v.prioridad!=="Normal"?`<span class="tag p-${esc(v.prioridad)}">${esc(v.prioridad)}</span>`:""}
+  <p>${esc(v.direccion)}${v.localidad?", "+esc(v.localidad):""} · <a href="${esc("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([v.direccion,v.localidad,"Argentina"].filter(Boolean).join(", ")))}" target="_blank" rel="noopener" style="white-space:nowrap;font-weight:700;color:var(--acc)">Cómo llegar</a>${v.telefono?` · <span style="white-space:nowrap">${esc(v.telefono)}</span>`:""}${v.contacto?" · "+esc(v.contacto):""}</p>
+  ${v.vehiculoId||kmDe(v)?`<p class="n">${v.vehiculoId?`Vehículo: <b style="color:var(--ink)">${esc(vehNom(vehById(v.vehiculoId))||"dado de baja")}</b>`:"Sin vehículo"}${kmDe(v)?` · ≈ ${kmDe(v)} km ida y vuelta`:""}${choques(v).length?` · <span style="color:var(--bad);font-weight:700">también en ${choques(v).map(o=>esc(o.hora+" "+o.cliente)).join(", ")}</span>`:""}</p>`:""}
+  ${v.presu||st==="realizada"?`<p class="n">${presuTag(v.presu)}${st==="realizada"?`<span class="tag">${FACT_EST[factEst(v)]}${importeDe(v)?" · "+money(importeDe(v)):""}</span>${v.encuesta?.puntaje?`<span class="tag stars-t">${"★".repeat(v.encuesta.puntaje)}</span>`:""}`:""}</p>`:""}
+  ${v.notas?`<p class="n">${esc(v.notas)}</p>`:""}<p class="n" style="font-size:13px">Agendó ${esc(nom(v.creadoPor))}</p>
+  <div class="chips">${chips}</div>${asig}${coms}</div><div class="a">${a}</div></article>`;
+}
+
+/* ---------- NUEVA / EDITAR VISITA ---------- */
+function vNueva(){
+  const pp=fromPend&&S.pends.find(x=>x.id===fromPend);
+  const v=editVis?visById(editVis)||{}:pp?{cliente:pp.cliente,telefono:pp.telefono,direccion:pp.direccion,fecha:pp.fecha||addD(ymd(new Date()),1),hora:"09:00",prioridad:pp.prioridad||"Normal",tipo:TIPOS[0],notas:[pp.titulo,pp.notas].filter(Boolean).join(". "),tecnicos:[]}:{fecha:VC.preVis||addD(ymd(new Date()),1),hora:"09:00",prioridad:"Normal",tipo:TIPOS[0],tecnicos:[]};
+  const tc=tecnicos();
+  return `<h2>${editVis?"Editar visita":"Agendar visita técnica"}</h2>${pp&&!editVis?`<div class="msg">Agendando el pendiente <b>${esc(pp.titulo)}</b>. Al guardar, queda marcado como coordinado.</div>`:""}
+  <form class="form" id="fvis">
+   <div class="two"><div><label for="v-cliente">Cliente *</label><input id="v-cliente" required value="${esc(v.cliente)}"></div>
+   <div><label for="v-contacto">Persona de contacto</label><input id="v-contacto" value="${esc(v.contacto)}"></div></div>
+   <div class="two"><div><label for="v-tel">Teléfono</label><input id="v-tel" type="tel" value="${esc(v.telefono)}"></div>
+   <div><label for="v-tipo">Tipo de visita</label><select id="v-tipo">${TIPOS.map(t=>`<option ${v.tipo===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
+   <div class="two"><div><label for="v-dir">Dirección *</label><input id="v-dir" required value="${esc(v.direccion)}"></div>
+   <div><label for="v-loc">Localidad</label><input id="v-loc" value="${esc(v.localidad)}"></div></div>
+   <div class="three"><div><label for="v-fecha">Fecha *</label><input id="v-fecha" type="date" required value="${esc(v.fecha)}"></div>
+   <div><label for="v-hora">Hora *</label><input id="v-hora" type="time" required value="${esc(v.hora)}"></div>
+   <div><label for="v-dur">Duración estimada (h)</label><input id="v-dur" type="number" min="0" step="0.5" value="${esc(v.duracion)}"></div></div>
+   <div><label for="v-prio">Prioridad</label><select id="v-prio">${["Normal","Alta","Urgente"].map(p=>`<option ${v.prioridad===p?"selected":""}>${p}</option>`).join("")}</select></div>
+   <div class="three"><div><label for="v-veh">Vehículo</label>${vehSelect("v-veh",v.vehiculoId||"",v.fecha,editVis)}</div>
+   <div><label for="v-km">Km aprox. ida y vuelta</label><input id="v-km" type="number" min="0" step="1" value="${esc(v.km)}" placeholder="${(()=>{const k=kmSugerido(v.localidad,v.direccion,editVis);return k?"Sugerido: "+k:"Ej.: 40"})()}"></div>
+   <div><label>&nbsp;</label><a id="v-maps" class="mapsbtn" href="${esc(mapsRuta(v.direccion,v.localidad))}" target="_blank" rel="noopener">Calcular km en Google Maps</a></div></div>
+   ${editVis?`<div class="two"><div><label for="v-kmr">Km reales (si se midieron)</label><input id="v-kmr" type="number" min="0" step="1" value="${esc(v.kmReal)}"></div><div></div></div>`:""}
+   ${can("agendar")?presuFields("v",v.presu||pp?.presu)+`<div class="two"><div><label for="v-imp">Importe a facturar ($)</label><input id="v-imp" type="number" min="0" step="1" value="${esc(v.importe)}" placeholder="Si se deja vacío, toma el presupuesto aceptado"></div><div></div></div>`:""}
+   <div><label for="v-notas">Detalle del trabajo / observaciones</label><textarea id="v-notas" placeholder="Ej.: relevar techo para 6 paneles, llevar escalera">${esc(v.notas)}</textarea></div>
+   <fieldset style="border:1px solid var(--line);border-radius:12px;padding:12px 14px"><legend style="font-weight:600;font-size:14px;padding:0 6px">Asignar técnicos (opcional)</legend>
+   ${tc.length?tc.map(t=>`<label class="chk" style="display:flex;gap:8px;font-weight:500"><input type="checkbox" name="vt" value="${esc(t)}" ${(v.tecnicos||[]).includes(t)?"checked":""}> ${esc(nom(t))}</label>`).join(""):`<p class="note" style="margin:0">Aún no hay técnicos registrados. Los técnicos también pueden asignarse solos desde la agenda.</p>`}</fieldset>
+   <div><label for="v-com">Comentario para los técnicos asignados</label><textarea id="v-com" placeholder="Les llega como aviso con sonido junto con la asignación"></textarea></div>
+   <div class="acts"><button class="pri" type="submit" ${readOnly?"disabled":""}>${editVis?"Guardar cambios":"Agendar visita"}</button>${editVis?`<button type="button" data-act="cancelEdit">Descartar</button>`:""}</div>
+  </form>`;
+}
+async function saveVis(e){
+  e.preventDefault();const g=id=>$("#"+id).value.trim();
+  const d={vehiculoId:g("v-veh"),km:g("v-km")?Number(g("v-km")):(kmSugerido(g("v-loc"),g("v-dir"),editVis)||""),...(document.getElementById("v-kmr")?{kmReal:g("v-kmr")?Number(g("v-kmr")):""}:{}),cliente:g("v-cliente"),contacto:g("v-contacto"),telefono:g("v-tel"),tipo:g("v-tipo"),direccion:g("v-dir"),localidad:g("v-loc"),fecha:g("v-fecha"),hora:g("v-hora"),duracion:g("v-dur"),prioridad:g("v-prio"),notas:g("v-notas"),
+    tecnicos:[...document.querySelectorAll('input[name=vt]:checked')].map(x=>x.value),modificado:Date.now()};
+  if(document.getElementById("v-pn")){const p=leerPresu("v"),ov=editVis&&visById(editVis);if(p){p.ts=(ov?.presu?.estado===p.estado&&ov?.presu?.ts)||Date.now()};d.presu=p;d.importe=g("v-imp")?Number(g("v-imp")):""}
+  if(!d.cliente||!d.direccion||!d.fecha||!d.hora)return toast("Completá los campos obligatorios");
+  const com=g("v-com"),antes=editVis?(visById(editVis)?.tecnicos||[]):[],nuevos=d.tecnicos.filter(t=>!antes.includes(t)),n=Date.now();
+  if(nuevos.length){d.asign={};nuevos.forEach(t=>d.asign[t]={por:me,ts:n})}
+  try{
+    let id=editVis;
+    if(editVis){const ov=visById(editVis);await db.doc("visitas/"+editVis).update(ov?conCambio(ov,d):d);toast("Visita actualizada")}
+    else{id=(await db.collection("visitas").add({...d,estado:"activa",fechaOriginal:d.fecha,creadoPor:me,creado:fromPend&&S.pends.find(x=>x.id===fromPend)?.creado||n})).id;toast(nuevos.length?"Visita agendada y técnicos avisados":"Visita agendada")}
+    if(nuevos.length)setTimeout(()=>avisoWA(nuevos,msgVis(d,"te asigné una visita"+(com?" ("+com+")":""))),300);
+    else if(editVis){const ov=visById(editVis);if(ov&&(ov.fecha!==d.fecha||ov.hora!==d.hora))setTimeout(()=>avisoWA(d.tecnicos,msgVis(d,"cambié el horario de la visita")),300)}
+    if(fromPend&&!editVis){await db.doc("pendientes/"+fromPend).update({estado:"coordinado",visitaId:id,cerrado:Date.now()}).catch(()=>{});fromPend=null}
+    VC.preVis="";
+    if(com)await db.collection("comentarios").add({visitaId:id,autor:me,texto:com.slice(0,600),ts:Date.now()});
+    editVis=null;location.hash="agenda";render(false);
+  }catch(x){fail(x)}
+}
+
+/* ---------- MIS HORAS ---------- */
+const esTrab=h=>h.tipo==="trabajo",esJorn=h=>!esTrab(h),esProd=h=>h.tipo==="trabajo"||(!h.tipo&&!!h.visitaId);
+const minAhora=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const durAbierta=h=>{if(h.salida)return durMin(h);if(h.fecha!==ymd(new Date()))return 0;return Math.max(0,minAhora()-toMin(h.entrada))};
+const trabDia=(t,f)=>S.horas.filter(h=>h.tecnico===t&&h.fecha===f&&esProd(h));
+const etiqTrab=h=>visById(h.visitaId)?.cliente||h.notas||"Otro trabajo";
+function timeline(t,f){
+  const J=S.horas.filter(h=>h.tecnico===t&&h.fecha===f&&esJorn(h)),T=trabDia(t,f).filter(esTrab);
+  if(!J.length&&!T.length)return "";
+  const fin=h=>h.salida?toMin(h.salida):(f===ymd(new Date())?minAhora():toMin(h.entrada));
+  const all=[...J,...T];let a=Math.min(...all.map(h=>toMin(h.entrada))),b=Math.max(...all.map(fin));a=Math.min(a,7*60);b=Math.max(b,a+9*60);a=Math.floor(a/60)*60;b=Math.ceil(b/60)*60;
+  const X=m=>((m-a)/(b-a)*100).toFixed(2);
+  const jm=J.reduce((s,h)=>s+(fin(h)-toMin(h.entrada)),0),tm=T.reduce((s,h)=>s+(fin(h)-toMin(h.entrada)),0);
+  const hrs=[];for(let m=a;m<=b;m+=120)hrs.push(m);
+  return `<div class="tl"><div class="tl-bar">${J.map(h=>`<i class="tl-j" style="left:${X(toMin(h.entrada))}%;width:${X(fin(h))-X(toMin(h.entrada))}%"></i>`).join("")}
+   ${T.map(h=>`<i class="tl-t ${h.salida?"":"tl-on"}" style="left:${X(toMin(h.entrada))}%;width:${Math.max(.8,X(fin(h))-X(toMin(h.entrada)))}%" title="${esc(h.entrada+"–"+(h.salida||"ahora")+" "+etiqTrab(h))}"><span>${esc(etiqTrab(h))}</span></i>`).join("")}
+   ${f===ymd(new Date())&&minAhora()>a&&minAhora()<b?`<b class="tl-now" style="left:${X(minAhora())}%"></b>`:""}</div>
+   <div class="tl-ax">${hrs.map(m=>`<span style="left:${X(m)}%">${pad(m/60)}</span>`).join("")}</div>
+   <div class="tl-sum"><span><i class="tl-k tl-kj"></i>Jornada ${fdur(jm)}</span><span><i class="tl-k tl-kt"></i>En trabajos ${fdur(tm)}${jm?` (${Math.round(tm/jm*100)}%)`:""}</span><span>Traslados y otros ${fdur(Math.max(0,jm-tm))}</span></div></div>`;
+}
+function vHoras(){
+  const hoy=ymd(new Date()),mias=S.horas.filter(h=>h.tecnico===me).sort((a,b)=>(b.fecha+b.entrada).localeCompare(a.fecha+a.entrada));
+  const jAb=mias.find(h=>esJorn(h)&&!h.salida),tAb=mias.find(h=>esTrab(h)&&!h.salida);
+  const asign=S.visitas.filter(v=>(v.tecnicos||[]).includes(me)&&v.estado!=="cancelada").sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  const deHoy=S.visitas.filter(v=>(v.tecnicos||[]).includes(me)&&v.estado==="activa"&&v.fecha<=hoy&&v.fecha>=addD(hoy,-3)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  const ro=readOnly?"disabled":"";
+  let h=`<h2>Mis horas</h2>`;
+  if(!jAb&&!tAb)h+=`<div class="clock"><div><b>Jornada sin iniciar</b><br>Marcá al llegar; después marcás el inicio y fin de cada trabajo.</div><button data-act="iniJornada" ${ro}>Iniciar jornada</button></div>`;
+  else{
+    h+=`<div class="clock" style="display:block"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div>Jornada desde <b>${esc(jAb?.entrada||tAb.entrada)}</b> · ${fdur(jAb?durAbierta(jAb):0)}${jAb&&jAb.fecha!==hoy?` <small>(${esc(fcorta(jAb.fecha))})</small>`:""}</div>${jAb?`<button class="ghost" data-act="finJornada" data-id="${esc(jAb.id)}" ${ro}>Finalizar jornada</button>`:""}</div>`;
+    if(tAb)h+=`<div class="clock-in"><div>Trabajando en <b>${esc(etiqTrab(tAb))}</b> desde ${esc(tAb.entrada)} · ${fdur(durAbierta(tAb))}</div><div class="acts"><button data-act="finTrabajo" data-id="${esc(tAb.id)}" ${ro}>Finalizar trabajo</button>${tAb.visitaId&&visById(tAb.visitaId)?.estado==="activa"?`<button class="ghost" data-act="finTrabajo" data-cierre="1" data-id="${esc(tAb.id)}" ${ro}>Finalizar y cerrar visita</button>`:""}</div></div>`;
+    else h+=`<div class="clock-in"><div><b>¿Qué trabajo empezás?</b></div><div class="trabs">${deHoy.map(v=>`<button data-act="iniTrabajo" data-v="${esc(v.id)}" ${ro}><b>${esc(v.hora)}</b> ${esc(v.cliente)}<small>${esc(v.tipo)}${v.fecha!==hoy?" · "+esc(fcorta(v.fecha)):""}</small></button>`).join("")}</div>
+      <div class="acts" style="margin-top:8px"><input id="ot-txt" placeholder="Otro trabajo (taller, compras, relevamiento…)" maxlength="80" style="flex:1 1 220px;background:#fff;color:#2f2f33"><button data-act="iniTrabajo" data-v="" ${ro}>Iniciar</button></div></div>`;
+    h+=`</div>`;
+  }
+  h+=timeline(me,hoy);
+  const mes=hoy.slice(0,7),J=mias.filter(x=>esJorn(x)&&x.salida&&x.fecha?.startsWith(mes)),sum=st=>J.filter(x=>estadoHora(x)===st).reduce((s,x)=>s+durMin(x),0);
+  const jm=J.reduce((s,x)=>s+durMin(x),0),tm=mias.filter(x=>esProd(x)&&x.salida&&x.fecha?.startsWith(mes)).reduce((s,x)=>s+durMin(x),0);
+  h+=`<div class="kpis" style="margin-top:18px"><div class="kpi"><b>${fdur(sum("aprobada"))}</b><span>jornada aprobada este mes</span></div><div class="kpi"><b>${fdur(sum("pendiente"))}</b><span>jornada a validar</span></div><div class="kpi"><b>${jm?Math.round(tm/jm*100)+"%":"—"}</b><span>de la jornada en trabajos (${fdur(tm)})</span></div></div>`;
+  const eh=editHora?S.horas.find(x=>x.id===editHora)||{}:{fecha:hoy,tipo:prefVis?"trabajo":"jornada",visitaId:prefVis};const tipo=VH.tipo||(esTrab(eh)?"trabajo":"jornada");
+  h+=`<details class="man-h" ${editHora||VH.open?"open":""}><summary>${editHora?"Corregir registro":"¿Te olvidaste de marcar? Cargalo a mano"}</summary><form class="form" id="fhora" style="margin-top:10px">
+   <div class="two"><div><label for="h-tipo">Qué es</label><select id="h-tipo" data-vh="tipo"><option value="jornada" ${tipo==="jornada"?"selected":""}>Jornada (llegada y salida)</option><option value="trabajo" ${tipo==="trabajo"?"selected":""}>Trabajo (inicio y fin)</option></select></div>
+   ${tipo==="trabajo"?`<div><label for="h-vis">Visita</label><select id="h-vis"><option value="">Otro trabajo</option>${asign.map(v=>`<option value="${esc(v.id)}" ${eh.visitaId===v.id?"selected":""}>${esc(fcorta(v.fecha))} ${esc(v.hora)} · ${esc(v.cliente)}</option>`).join("")}</select></div>`:"<div></div>"}</div>
+   <div class="three"><div><label for="h-fecha">Fecha</label><input id="h-fecha" type="date" required value="${esc(eh.fecha)}"></div><div><label for="h-ent">${tipo==="trabajo"?"Inicio":"Llegada"}</label><input id="h-ent" type="time" required value="${esc(eh.entrada)}"></div><div><label for="h-sal">${tipo==="trabajo"?"Fin":"Salida"}</label><input id="h-sal" type="time" required value="${esc(eh.salida)}"></div></div>
+   <div><label for="h-notas">${tipo==="trabajo"?"Qué se hizo / qué trabajo era":"Notas"}</label><input id="h-notas" maxlength="200" value="${esc(eh.notas)}"></div>
+   <div class="acts"><button class="pri" type="submit" ${ro}>${editHora?"Guardar":"Guardar"}</button>${editHora?`<button type="button" data-act="cancelHora">Descartar</button>`:""}</div></form></details>`;
+  h+=`<div class="sec"><h2>Mis registros</h2>`;
+  if(!mias.length)return h+`<div class="empty">Todavía no hay marcaciones.</div></div>`;
+  const dias=[...new Set(mias.map(x=>x.fecha))].slice(0,21);
+  h+=dias.map(f=>{const J=mias.filter(x=>x.fecha===f&&esJorn(x)),T=mias.filter(x=>x.fecha===f&&esTrab(x)).sort((a,b)=>a.entrada.localeCompare(b.entrada));
+    return `<div class="dreg"><h3>${esc(fdia(f))}</h3>${J.map(x=>{const st=estadoHora(x),ob=S.val[x.id]?.sig===sig(x)?S.val[x.id].obs:"";return`<div class="rrow"><span class="rk">Jornada</span><span>${esc(x.entrada)} – ${esc(x.salida||"en curso")}</span><b>${x.salida?fdur(durMin(x)):""}</b><span class="st st-${st}">${ESTH[st]}</span>${ob?`<span class="note">${esc(ob)}</span>`:""}${st!=="aprobada"&&x.salida&&!readOnly?`<span class="acts"><button class="sm" data-act="editHora" data-id="${esc(x.id)}">Editar</button><button class="sm bad" data-act="borrarHora" data-id="${esc(x.id)}">Borrar</button></span>`:""}</div>`}).join("")}
+     ${T.map(x=>`<div class="rrow rt"><span class="rk">Trabajo</span><span>${esc(x.entrada)} – ${esc(x.salida||"en curso")} · ${esc(etiqTrab(x))}</span><b>${x.salida?fdur(durMin(x)):""}</b>${(()=>{const v=visById(x.visitaId),est=Number(v?.duracion)*60;return est&&x.salida?`<span class="note">estimado ${fdur(est)}</span>`:""})()}${x.salida&&!readOnly&&!(J[0]&&estadoHora(J[0])==="aprobada")?`<span class="acts"><button class="sm" data-act="editHora" data-id="${esc(x.id)}">Editar</button><button class="sm bad" data-act="borrarHora" data-id="${esc(x.id)}">Borrar</button></span>`:""}</div>`).join("")}</div>`}).join("");
+  return h+`</div>`;
+}
+async function saveHora(e){
+  e.preventDefault();const g=id=>document.getElementById(id)?.value?.trim()??"";const tipo=g("h-tipo")||"jornada";
+  const d={tipo,visitaId:tipo==="trabajo"?g("h-vis"):"",fecha:g("h-fecha"),entrada:g("h-ent"),salida:g("h-sal"),notas:g("h-notas"),modificado:Date.now()};
+  if(!d.fecha||!d.entrada||!d.salida)return toast("Completá fecha, inicio y fin");
+  if(toMin(d.salida)<=toMin(d.entrada))return toast("El fin tiene que ser posterior al inicio");
+  try{if(editHora)await db.doc("horas/"+editHora).update(d);else await db.collection("horas").add({...d,tecnico:me,creado:Date.now()});
+    editHora=null;prefVis="";VH.tipo="";VH.open=false;toast(tipo==="jornada"?"Jornada enviada a validar":"Trabajo guardado");render(false)}catch(x){fail(x)}
+}
+async function marcar(tipo,extra){const n=new Date();return db.collection("horas").add({tipo,fecha:ymd(n),entrada:hhmm(n),salida:"",notas:"",visitaId:"",tecnico:me,creado:Date.now(),...extra})}
+async function cerrarMarca(x){const n=new Date();if(x.fecha!==ymd(n)||toMin(hhmm(n))<=toMin(x.entrada)){editHora=x.id;VH.open=true;location.hash="horas";render(false);toast("Revisá la hora de fin y guardá");setTimeout(()=>$("#h-sal")?.focus(),60);return false}
+  await db.doc("horas/"+x.id).update({salida:hhmm(n),modificado:Date.now()});return true}
+
+/* ---------- VALIDACIÓN ---------- */
+function filtHoras(){
+  return S.horas.filter(h=>esJorn(h)&&h.salida&&(!VF.mes||h.fecha?.startsWith(VF.mes))&&(!VF.tec||h.tecnico===VF.tec)&&(!VF.estado||estadoHora(h)===VF.estado))
+   .sort((a,b)=>(a.fecha+a.entrada).localeCompare(b.fecha+b.entrada));
+}
+function vValid(){
+  const ids=[...new Set(S.horas.map(h=>h.tecnico))];
+  const delMes=S.horas.filter(h=>esJorn(h)&&h.salida&&(!VF.mes||h.fecha?.startsWith(VF.mes)));
+  const pend=S.horas.filter(h=>esJorn(h)&&h.salida&&estadoHora(h)==="pendiente").length;
+  let h=`<h2>Validación de horas</h2><div class="kpis"><div class="kpi"><b>${pend}</b><span>registros a validar (todos los meses)</span></div><div class="kpi"><b>${fdur(delMes.filter(x=>estadoHora(x)==="aprobada").reduce((s,x)=>s+durMin(x),0))}</b><span>aprobadas en el mes elegido</span></div></div>`;
+  h+=`<div class="filters"><div><label for="vf-mes">Mes</label><input id="vf-mes" type="month" data-vf="mes" value="${esc(VF.mes)}"></div>
+   <div><label for="vf-estado">Estado</label><select id="vf-estado" data-vf="estado"><option value="">Todos</option>${["pendiente","aprobada","rechazada"].map(k=>`<option value="${k}" ${VF.estado===k?"selected":""}>${ESTH[k]}</option>`).join("")}</select></div>
+   <div><label for="vf-tec">Técnico</label><select id="vf-tec" data-vf="tec"><option value="">Todos</option>${ids.map(t=>`<option value="${esc(t)}" ${VF.tec===t?"selected":""}>${esc(nom(t))}</option>`).join("")}</select></div>
+   <div style="flex:0 0 auto"><button data-act="csv">Copiar para Excel</button></div></div>`;
+  const L=filtHoras();
+  h+=L.length?`<table class="stack"><thead><tr><th>Técnico</th><th>Fecha</th><th>Trabajos del día</th><th>Llegada</th><th>Salida</th><th class="num">Jornada</th><th>Estado</th><th>Acción</th></tr></thead><tbody>`+
+   L.map(x=>{const st=estadoHora(x),v=S.val[x.id],vis=visById(x.visitaId),T=trabDia(x.tecnico,x.fecha).filter(t=>t.salida&&t.id!==x.id),tm=T.reduce((s,t)=>s+durMin(t),0);return`<tr><td>${esc(nom(x.tecnico))}</td><td>${esc(fcorta(x.fecha))}</td><td>${vis?esc(vis.cliente+" · "+vis.tipo):T.length?`<b>${fdur(tm)}</b> en trabajos (${Math.round(tm/Math.max(1,durMin(x))*100)}%)<div class="note">${T.map(t=>esc(etiqTrab(t)+" "+fdur(durMin(t)))).join(" · ")}</div>`:`<span class="note">Sin trabajos marcados</span>`}${x.notas?`<div class="note">${esc(x.notas)}</div>`:""}</td>
+   <td>${esc(x.entrada)}</td><td>${esc(x.salida)}</td><td class="num">${fdur(durMin(x))}</td><td><span class="st st-${st}">${ESTH[st]}</span>${v&&v.sig===sig(x)?`<div class="note">${esc(nom(v.por))}${v.obs?": "+esc(v.obs):""}</div>`:""}</td>
+   <td><div class="acts">${liquidada(x.id)?`<span class="note">Incluida en una liquidación pagada</span>`:st!=="aprobada"?`<button class="sm ok" data-act="aprobar" data-id="${esc(x.id)}">Aprobar</button>`:""}${st!=="rechazada"&&!liquidada(x.id)?`<input id="obs-${esc(x.id)}" placeholder="Motivo del rechazo" aria-label="Motivo del rechazo"><button class="sm bad" data-act="rechazar" data-id="${esc(x.id)}">Rechazar</button>`:""}</div></td></tr>`}).join("")+`</tbody></table>`
+   :`<div class="empty">No hay registros con estos filtros.</div>`;
+  const tot=ids.map(t=>{const m=delMes.filter(x=>x.tecnico===t);const s=k=>m.filter(x=>estadoHora(x)===k).reduce((a,x)=>a+durMin(x),0);return[t,s("aprobada"),s("pendiente"),s("rechazada")]}).filter(r=>r[1]+r[2]+r[3]);
+  if(tot.length)h+=`<div class="sec"><h2>Resumen del mes por técnico</h2><table class="stack"><thead><tr><th>Técnico</th><th class="num">Aprobadas</th><th class="num">A validar</th><th class="num">Rechazadas</th></tr></thead><tbody>${tot.map(r=>`<tr><td>${esc(nom(r[0]))}</td><td class="num">${fdur(r[1])}</td><td class="num">${fdur(r[2])}</td><td class="num">${fdur(r[3])}</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+async function validar(id,estado){
+  const x=S.horas.find(h=>h.id===id);if(!x)return;const obs=($("#obs-"+CSS.escape(id))?.value||"").trim();
+  if(estado==="rechazada"&&!obs)return toast("Escribí el motivo del rechazo");
+  try{await db.doc("validaciones/"+id).set({estado,obs:estado==="rechazada"?obs:"",sig:sig(x),por:me,ts:Date.now()});toast(estado==="aprobada"?"Aprobado":"Rechazado")}catch(e){fail(e)}
+}
+
+/* ---------- LIQUIDACIÓN ---------- */
+const DEFCFG={jornada:8,extra:50,finde:100};
+const cfg=()=>({...DEFCFG,...(S.cfg||{})});
+const money=n=>(Number(n)||0).toLocaleString("es-AR",{style:"currency",currency:"ARS",minimumFractionDigits:2});
+const hs=m=>(m/60).toLocaleString("es-AR",{maximumFractionDigits:2})+" h";
+const safeId=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,"_");
+const finMes=m=>{const[y,mo]=m.split("-").map(Number);return m+"-"+pad(new Date(y,mo,0).getDate())};
+function periodo(){
+  const m=VL.mes;
+  if(VL.tipo==="q1")return[m+"-01",m+"-15","1ª quincena "+mesNom(m)];
+  if(VL.tipo==="q2")return[m+"-16",finMes(m),"2ª quincena "+mesNom(m)];
+  if(VL.tipo==="rango"){const d=VL.desde||m+"-01",h=VL.hasta||finMes(m);return[d,h,fcorta(d)+" al "+fcorta(h)]}
+  return[m+"-01",finMes(m),mesNom(m)];
+}
+function mesNom(m){const[y,mo]=m.split("-").map(Number);return["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][mo-1]+" "+y}
+function calcTec(t,d,h){
+  const c=cfg(),reg=S.horas.filter(x=>esJorn(x)&&x.tecnico===t&&x.salida&&x.fecha>=d&&x.fecha<=h);
+  const ok=reg.filter(x=>estadoHora(x)==="aprobada"),pend=reg.filter(x=>estadoHora(x)==="pendiente");
+  const dias={};ok.forEach(x=>{(dias[x.fecha]=dias[x.fecha]||[]).push(x)});
+  let norm=0,ext=0,fin=0;const det=[];
+  for(const f of Object.keys(dias).sort()){
+    const tot=dias[f].reduce((s,x)=>s+durMin(x),0),wd=new Date(f+"T12:00").getDay();let n=0,e=0,w=0;
+    if(wd===0||wd===6)w=tot;else{n=Math.min(tot,c.jornada*60);e=tot-n}
+    norm+=n;ext+=e;fin+=w;det.push({f,regs:dias[f],tot,n,e,w});
+  }
+  const vh=Number(S.tarifas[safeId(t)]?.valorHora)||0;
+  const bruto=vh*(norm/60)+vh*(1+c.extra/100)*(ext/60)+vh*(1+c.finde/100)*(fin/60);
+  return{t,norm,ext,fin,tot:norm+ext+fin,vh,bruto,det,pend:pend.length,pendMin:pend.reduce((s,x)=>s+durMin(x),0)};
+}
+const liquidada=id=>Object.values(S.liqs).some(p=>(p.registros||[]).includes(id));
+function vLiq(){
+  const[d,h,nomP]=periodo(),c=cfg();
+  const ids=[...new Set([...tecnicos(),...S.horas.filter(x=>x.fecha>=d&&x.fecha<=h).map(x=>x.tecnico)])];
+  const rows=ids.map(t=>{const r=calcTec(t,d,h),key=safeId(d+"_"+h+"_"+t),paid=S.liqs[key],adj=VLadj[key]||{};
+    const adic=paid?paid.adicionales:Number(adj.adic)||0,adel=paid?paid.adelantos:Number(adj.adel)||0;
+    return{...r,key,paid,adic,adel,neto:paid?paid.neto:r.bruto+adic-adel}});
+  const totNeto=rows.reduce((s,r)=>s+r.neto,0),totHs=rows.reduce((s,r)=>s+(r.paid?r.paid.totMin:r.tot),0),pend=rows.reduce((s,r)=>s+r.pend,0),sinTarifa=rows.filter(r=>!r.paid&&r.tot&&!r.vh).length;
+  let o=`<h2>Liquidación de horas</h2>
+  <div class="filters"><div><label for="vl-tipo">Período</label><select id="vl-tipo" data-vl="tipo">${[["mes","Mes completo"],["q1","1ª quincena (1 al 15)"],["q2","2ª quincena (16 a fin)"],["rango","Rango de fechas"]].map(([k,l])=>`<option value="${k}" ${VL.tipo===k?"selected":""}>${l}</option>`).join("")}</select></div>
+  ${VL.tipo==="rango"?`<div><label for="vl-desde">Desde</label><input id="vl-desde" type="date" data-vl="desde" value="${esc(d)}"></div><div><label for="vl-hasta">Hasta</label><input id="vl-hasta" type="date" data-vl="hasta" value="${esc(h)}"></div>`:`<div><label for="vl-mes">Mes</label><input id="vl-mes" type="month" data-vl="mes" value="${esc(VL.mes)}"></div>`}
+  <div style="flex:0 0 auto"><button data-act="liqcsv">Copiar para Excel</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${money(totNeto)}</b><span>total a pagar · ${esc(nomP)}</span></div><div class="kpi"><b>${hs(totHs)}</b><span>horas aprobadas</span></div>
+  <div class="kpi"><b>${rows.filter(r=>r.paid).length} de ${rows.filter(r=>r.tot||r.paid).length}</b><span>técnicos pagados</span></div></div>`;
+  if(pend)o+=`<div class="msg">Hay <b>${pend}</b> registro${pend>1?"s":""} de este período sin validar: no se incluyen hasta que se aprueben. <a href="#validacion">Ir a validación</a></div>`;
+  if(sinTarifa)o+=`<div class="msg err">${sinTarifa} técnico${sinTarifa>1?"s":""} con horas no tiene${sinTarifa>1?"n":""} valor hora cargado.</div>`;
+  o+=`<p class="note">Jornada ${c.jornada} h · extra +${c.extra}% · sábado y domingo +${c.finde}% · solo horas aprobadas <button class="sm" data-act="cfgToggle">${VL.cfg?"Cerrar":"Parámetros"}</button></p>`;
+  if(VL.cfg)o+=`<div class="three" style="max-width:640px;margin-bottom:18px"><div><label for="cf-j">Jornada normal (h/día)</label><input id="cf-j" type="number" min="1" max="24" step="0.5" data-act="cfg" data-k="jornada" value="${c.jornada}"></div>
+   <div><label for="cf-e">Recargo hs extra (%)</label><input id="cf-e" type="number" min="0" step="5" data-act="cfg" data-k="extra" value="${c.extra}"></div>
+   <div><label for="cf-f">Recargo fin de semana (%)</label><input id="cf-f" type="number" min="0" step="5" data-act="cfg" data-k="finde" value="${c.finde}"></div></div>`;
+  if(!rows.length)return o+`<div class="empty">No hay técnicos ni horas en este período.</div>`+historial();
+  o+=`<div class="scroll"><table class="stack liq"><thead><tr><th>Técnico</th><th class="num">Horas aprobadas</th><th class="num">Valor hora</th><th class="num">A pagar</th><th>Estado</th></tr></thead><tbody>`;
+  for(const r of rows){
+    const p=r.paid,k=esc(r.key),open=VL.det===r.key,N=p?p.normMin:r.norm,E=p?p.extMin:r.ext,W=p?p.finMin:r.fin,T=p?p.totMin:r.tot;
+    o+=`<tr><td><b>${esc(nom(r.t))}</b>${r.pend?`<div class="note">${r.pend} sin validar</div>`:""}</td>
+    <td class="num"><b>${hs(T)}</b><div class="note">${[N&&hs(N)+" normales",E&&hs(E)+" extra",W&&hs(W)+" finde"].filter(Boolean).join(" · ")||"—"}</div></td>
+    <td class="num">${p?money(p.valorHora):`<input id="vh-${k}" type="number" min="0" step="100" inputmode="decimal" style="width:110px;text-align:right" data-act="tarifa" data-id="${esc(r.t)}" value="${r.vh||""}" placeholder="$ / hora" aria-label="Valor hora de ${esc(nom(r.t))}">`}</td>
+    <td class="num"><b style="font-size:17px">${money(r.neto)}</b>${r.adic||r.adel?`<div class="note">${r.adic?"+"+money(r.adic):""}${r.adic&&r.adel?" ":""}${r.adel?"−"+money(r.adel):""}</div>`:""}</td>
+    <td>${p?`<span class="st st-aprobada">Pagado ${esc(fcorta(ymd(new Date(p.pagado))))}</span>`:""}
+     ${T||p?`<button class="sm ${p?"":"pri"}" data-act="liqDet" data-id="${k}" aria-expanded="${open}" style="margin-left:4px">${open?"Cerrar":p?"Ver":"Liquidar"}</button>`:`<span class="note">Sin horas</span>`}</td></tr>`;
+    if(open){
+      o+=`<tr><td colspan="5" data-l="" style="background:var(--card)"><div style="display:grid;gap:12px;padding:6px 4px">`;
+      if(p)o+=`<p style="margin:0">Pagado el ${esc(fcorta(ymd(new Date(p.pagado))))} por ${esc(nom(p.por))}${p.nota?` · ${esc(p.nota)}`:""}. Importe horas ${money(p.bruto)} + adicionales ${money(p.adicionales)} − adelantos ${money(p.adelantos)} = <b>${money(p.neto)}</b>.</p><div><button class="sm" data-act="anularPago" data-id="${k}">Anular pago</button></div>`;
+      else o+=`<div class="acts" style="align-items:end"><div><label for="ad-${k}">Adicionales</label><input id="ad-${k}" type="number" min="0" step="100" style="width:130px" data-act="adj" data-k="adic" data-id="${k}" value="${esc(VLadj[r.key]?.adic||"")}" placeholder="Viáticos, premios"></div>
+        <div><label for="al-${k}">Adelantos</label><input id="al-${k}" type="number" min="0" step="100" style="width:130px" data-act="adj" data-k="adel" data-id="${k}" value="${esc(VLadj[r.key]?.adel||"")}" placeholder="A descontar"></div>
+        <div style="flex:1 1 200px"><label for="pn-${k}">Nota del pago</label><input id="pn-${k}" placeholder="Ej. transferencia"></div>
+        <button class="ok" data-act="pagar" data-id="${k}" data-t="${esc(r.t)}" ${r.vh?"":"disabled"}>Marcar pagado · ${money(r.neto)}</button></div>${r.vh?"":`<p class="note" style="margin:0">Cargá el valor hora para poder pagar.</p>`}
+        ${r.det.length?`<details><summary style="cursor:pointer;font-weight:700">Detalle por día (${r.det.length})</summary><table style="margin-top:6px"><tbody>${r.det.map(x=>`<tr><td>${esc(fdia(x.f))}</td><td>${x.regs.map(g=>`${esc(g.entrada)}–${esc(g.salida)}`).join(", ")}</td><td class="num">${hs(x.tot)}${x.e?` <span class="note">(${hs(x.e)} extra)</span>`:""}${x.w?` <span class="note">(finde)</span>`:""}</td></tr>`).join("")}</tbody></table></details>`:""}`;
+      o+=`</div></td></tr>`;
+    }
+  }
+  o+=`</tbody></table></div>`;
+  return o+historial();
+}
+function historial(){
+  const L=Object.values(S.liqs).sort((a,b)=>b.pagado-a.pagado).slice(0,60);
+  if(!L.length)return "";
+  return `<div class="sec"><h2>Historial de pagos</h2><table class="stack"><thead><tr><th>Pagado</th><th>Técnico</th><th>Período</th><th class="num">Horas</th><th class="num">Importe</th><th>Registró</th></tr></thead><tbody>${L.map(p=>`<tr><td>${esc(fcorta(ymd(new Date(p.pagado))))}</td><td>${esc(nom(p.tecnico))}</td><td>${esc(p.periodo)}</td><td class="num">${hs(p.totMin)}</td><td class="num">${money(p.neto)}</td><td>${esc(nom(p.por))}${p.nota?` · ${esc(p.nota)}`:""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+async function pagar(key,t){
+  const[d,h,nomP]=periodo(),r=calcTec(t,d,h),adj=VLadj[key]||{},adic=Number(adj.adic)||0,adel=Number(adj.adel)||0;
+  if(!r.vh)return toast("Cargá el valor hora antes de pagar");
+  const nota=(document.getElementById("pn-"+key)?.value||"").trim().slice(0,200);
+  try{await db.doc("liquidaciones/"+key).set({tecnico:t,desde:d,hasta:h,periodo:nomP,valorHora:r.vh,normMin:r.norm,extMin:r.ext,finMin:r.fin,totMin:r.tot,dias:r.det.length,cfg:cfg(),bruto:r.bruto,adicionales:adic,adelantos:adel,neto:r.bruto+adic-adel,nota,registros:r.det.flatMap(x=>x.regs.map(g=>g.id)),pagado:Date.now(),por:me});
+    delete VLadj[key];toast("Pago registrado: "+nom(t))}catch(e){fail(e)}
+}
+
+/* ---------- PENDIENTES + CALENDARIO ---------- */
+const PTIPOS=["Visita a coordinar","Posible trabajo","Tarea interna","Recordatorio"];
+const pendAbiertos=()=>S.pends.filter(p=>p.estado!=="hecho"&&p.estado!=="coordinado");
+function vPend(){
+  const hoy=ymd(new Date()),[y,mo]=VC.mes.split("-").map(Number),first=new Date(y,mo-1,1),off=(first.getDay()+6)%7,dim=new Date(y,mo,0).getDate();
+  const cells=[];for(let i=0;i<off;i++)cells.push(null);for(let d=1;d<=dim;d++)cells.push(VC.mes+"-"+pad(d));while(cells.length%7)cells.push(null);
+  const vis=S.visitas.filter(v=>v.estado!=="cancelada"),ab=pendAbiertos();
+  const sel=VC.dia;
+  let h=`<h2>Pendientes y calendario</h2>
+  <div class="calhead"><button class="sm" data-act="calMes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(mesNom(VC.mes))}</b><button class="sm" data-act="calMes" data-d="1" aria-label="Mes siguiente">›</button><button class="sm" data-act="calHoy">Hoy</button>
+   <span class="leg"><i class="lv"></i>Visita agendada <i class="lp"></i>Pendiente con fecha tentativa</span></div>
+  <div class="cal" role="grid">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div class="cdh">${d}</div>`).join("")}
+  ${cells.map(f=>{if(!f)return`<div class="cd off"></div>`;const vv=vis.filter(v=>v.fecha===f).sort((a,b)=>a.hora.localeCompare(b.hora)),pp=ab.filter(p=>p.fecha===f),it=[...vv.map(v=>`<button class="cv ${VC.q==="v:"+v.id?"sel":""}" data-act="qsel" data-q="v:${esc(v.id)}" data-d="${f}" title="${esc(v.hora+" "+v.cliente)}">${esc(v.hora)} ${esc(v.cliente)}</button>`),...pp.map(p=>`<button class="cp ${VC.q==="p:"+p.id?"sel":""}" data-act="qsel" data-q="p:${esc(p.id)}" data-d="${f}" title="${esc(p.titulo)}">${esc(p.titulo)}</button>`)];
+    return`<div class="cd ${f===hoy?"hoy":""} ${f===sel?"on":""}" data-act="calDia" data-d="${f}"><button class="cn" data-act="calDia" data-d="${f}" aria-label="${esc(fdia(f))}: ${vv.length} visitas, ${pp.length} pendientes">${Number(f.slice(8))}</button>${it.slice(0,3).join("")}${it.length>3?`<span class="cm">+${it.length-3} más</span>`:""}<span class="cdots">${vv.length?`<i class="lv"></i>${vv.length}`:""}${pp.length?` <i class="lp"></i>${pp.length}`:""}</span></div>`}).join("")}</div>`;
+  if(sel){
+    const vv=vis.filter(v=>v.fecha===sel).sort((a,b)=>a.hora.localeCompare(b.hora)),pp=ab.filter(p=>p.fecha===sel);
+    h+=`<div class="msg" style="margin-top:16px"><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center"><b style="font-size:19px">${esc(fdia(sel))}</b><span class="acts">${can("agendar")?`<button class="sm" data-act="visitaDia" data-d="${sel}">+ Visita este día</button>`:""}<button class="sm pri" data-act="nuevoPend" data-d="${sel}">+ Pendiente este día</button></span></div>
+    <div id="daypanel">${vv.map(v=>dRow("v",v)).join("")}${pp.map(p=>dRow("p",p)).join("")}${!vv.length&&!pp.length?`<p class="note" style="margin:8px 0 0">Nada cargado este día.</p>`:""}</div></div>`;
+  }
+  h+=`<div class="sec"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:22px;margin:0">Por coordinar y tareas pendientes ${ab.length?`<span class="tag">${ab.length}</span>`:""}</h3>
+   <span class="acts"><select data-pf="tipo" aria-label="Filtrar por tipo" style="width:auto"><option value="">Todos los tipos</option>${PTIPOS.map(t=>`<option ${VC.tipo===t?"selected":""}>${t}</option>`).join("")}</select>${!VC.form?`<button class="pri" data-act="nuevoPend">+ Nuevo pendiente</button>`:""}</span></div>`;
+  if(VC.form)h+=pForm();
+  const L=ab.filter(p=>!VC.tipo||p.tipo===VC.tipo).sort((a,b)=>(a.fecha||"9999").localeCompare(b.fecha||"9999")||((b.prioridad==="Urgente")-(a.prioridad==="Urgente"))||a.creado-b.creado);
+  h+=L.length?L.map(p=>pItem(p,true)).join(""):`<div class="empty">No hay pendientes${VC.tipo?" de este tipo":""}. Cargá acá visitas que todavía no tienen fecha, posibles trabajos o cualquier cosa que no hay que olvidar.</div>`;
+  const hechos=S.pends.filter(p=>p.estado==="hecho"||p.estado==="coordinado").sort((a,b)=>(b.cerrado||0)-(a.cerrado||0)).slice(0,15);
+  if(hechos.length)h+=`<details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Resueltos recientes (${hechos.length})</summary>${hechos.map(p=>`<p style="margin:8px 0 0;color:var(--mut)">${p.estado==="coordinado"?"Coordinado como visita":"Hecho"} · ${esc(p.titulo)}${p.cliente?" · "+esc(p.cliente):""} <button class="sm" data-act="reabrirPend" data-id="${esc(p.id)}">Reabrir</button></p>`).join("")}</details>`;
+  return h+`</div>`;
+}
+function qVis(v){
+  const tecs=v.tecnicos||[],libres=tecnicos().filter(t=>!tecs.includes(t)),ag=can("agendar")&&!readOnly,asg=can("asignar")&&!readOnly,vid=esc(v.id);
+  if(!ag&&!asg)return "";
+  return `<form class="qf fqv" data-id="${vid}" id="q-v-${vid}">
+   <div class="qrow">${ag?`<div><label for="qv-f-${vid}">Fecha</label><input id="qv-f-${vid}" type="date" value="${esc(v.fecha)}"></div><div><label for="qv-h-${vid}">Hora</label><input id="qv-h-${vid}" type="time" value="${esc(v.hora)}"></div>`:""}
+   ${asg?`<div><label for="qv-t-${vid}">Asignar técnico</label><select id="qv-t-${vid}"><option value="">${libres.length?"— elegir —":"Todos asignados"}</option>${libres.map(t=>`<option value="${esc(t)}">${esc(nom(t))}</option>`).join("")}</select></div>
+   <div style="flex:2 1 220px"><label for="qv-c-${vid}">Comentario para el técnico</label><input id="qv-c-${vid}" placeholder="Opcional, le llega con el aviso"></div>`:""}
+   ${ag?`<div><label for="qv-v-${vid}">Vehículo</label>${vehSelect("qv-v-"+vid,v.vehiculoId||"",v.fecha,v.id)}</div><div style="flex:0 1 130px"><label for="qv-k-${vid}">Km aprox.</label><input id="qv-k-${vid}" type="number" min="0" value="${esc(v.km)}" placeholder="${kmSugerido(v.localidad,v.direccion,v.id)||""}"></div>`:""}</div>
+   ${tecs.length?`<div class="chips" style="margin:0">${tecs.map(t=>`<span class="chip">${esc(nom(t))}${asg?` <button type="button" class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar ${esc(nom(t))}" data-act="desasignar" data-id="${vid}" data-t="${esc(t)}">×</button>`:""}</span>`).join("")}</div>`:""}
+   <div class="acts"><button class="sm pri" type="submit">Guardar</button>${ag?`<button type="button" class="sm" data-act="editar" data-id="${vid}">Editar todo</button>`:""}<button type="button" class="sm" data-act="qclose">Cerrar</button></div></form>`;
+}
+function qPend(p){
+  if(readOnly||!(p.creadoPor===me||can("agendar")||p.resp===me))return "";
+  const pid=esc(p.id),gente=Object.entries(S.miembros).filter(([,m])=>activo(m)).map(([id])=>id);
+  return `<form class="qf fqp" data-id="${pid}" id="q-p-${pid}"><div class="qrow">
+   <div><label for="qp-f-${pid}">Fecha tentativa</label><input id="qp-f-${pid}" type="date" value="${esc(p.fecha)}"></div>
+   <div><label for="qp-r-${pid}">Responsable</label><select id="qp-r-${pid}"><option value="">Sin asignar</option>${gente.map(id=>`<option value="${esc(id)}" ${p.resp===id?"selected":""}>${esc(nom(id))}</option>`).join("")}</select></div>
+   <div><label for="qp-p-${pid}">Prioridad</label><select id="qp-p-${pid}">${["Normal","Alta","Urgente"].map(x=>`<option ${p.prioridad===x?"selected":""}>${x}</option>`).join("")}</select></div>
+   <div><label for="qp-t-${pid}">Tipo</label><select id="qp-t-${pid}">${PTIPOS.map(x=>`<option ${p.tipo===x?"selected":""}>${x}</option>`).join("")}</select></div></div>
+   <div class="acts"><button class="sm pri" type="submit">Guardar</button><button type="button" class="sm" data-act="pendEdit" data-id="${pid}">Editar todo</button>${can("agendar")&&p.tipo!=="Tarea interna"&&p.tipo!=="Recordatorio"?`<button type="button" class="sm" data-act="pendAVisita" data-id="${pid}">Agendar visita</button>`:""}<button type="button" class="sm ok" data-act="pendHecho" data-id="${pid}">Hecho</button><button type="button" class="sm" data-act="qclose">Cerrar</button></div></form>`;
+}
+function dRow(kind,x){
+  const q=kind+":"+x.id,open=VC.q===q;
+  const body=kind==="v"?`<b style="color:var(--acc)">${esc(x.hora)}</b> ${esc(x.cliente)} <span class="tag">${esc(x.tipo)}</span> · ${(x.tecnicos||[]).length?esc(x.tecnicos.map(nom).join(", ")):`<span style="color:var(--bad);font-weight:700">sin técnico</span>`}`
+   :`<span class="tag" style="margin:0 4px 0 0;border-style:dashed;border-color:var(--warn);color:var(--warn)">Pendiente</span><b>${esc(x.titulo)}</b>${x.cliente?" · "+esc(x.cliente):""}${x.resp?` · ${esc(nom(x.resp))}`:` · <span class="note">sin responsable</span>`}${x.prioridad&&x.prioridad!=="Normal"?` <span class="tag p-${esc(x.prioridad)}">${esc(x.prioridad)}</span>`:""}`;
+  const form=open?(kind==="v"?qVis(x):qPend(x)):"";
+  const canQ=kind==="v"?((can("agendar")||can("asignar"))&&!readOnly):!!qPend(x);
+  return `<div class="drow ${open?"on":""}"><div class="dline"><div style="flex:1 1 240px">${body}</div>${canQ?`<button class="sm ${open?"":"pri"}" data-act="qsel" data-q="${esc(q)}" aria-expanded="${open}">${open?"Cerrar":kind==="v"?"Asignar / editar":"Editar rápido"}</button>`:""}</div>${form}</div>`;
+}
+function pItem(p,full){
+  const mio=p.creadoPor===me||can("agendar"),abierto=p.estado!=="hecho"&&p.estado!=="coordinado";
+  return `<article class="pend p-${esc(p.prioridad||"Normal")}"><div style="flex:1 1 260px"><b>${esc(p.titulo)}</b> <span class="tag">${esc(p.tipo)}</span>${p.prioridad&&p.prioridad!=="Normal"?`<span class="tag p-${esc(p.prioridad)}">${esc(p.prioridad)}</span>`:""}
+   <div class="note">${[p.cliente,p.telefono,[p.direccion,p.localidad].filter(Boolean).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>
+   ${p.notas?`<div style="font-size:15px">${esc(p.notas)}</div>`:""}${presuTag(p.presu)}${p.origen==="mantenimiento"?`<span class="tag">Mantenimiento programado</span>`:""}
+   <div class="note">${p.fecha?`Fecha tentativa: ${esc(fdia(p.fecha))}`:"Sin fecha"}${p.resp?` · Responsable: ${esc(nom(p.resp))}`:""} · cargó ${esc(nom(p.creadoPor))}</div></div>
+   ${full&&VC.q==="p:"+p.id?`<div style="flex:1 1 100%">${qPend(p)}</div>`:""}
+   ${abierto&&!readOnly&&!(full&&VC.q==="p:"+p.id)?`<div class="acts" style="align-content:start">${full&&qPend(p)?`<button class="sm pri" data-act="qsel" data-q="p:${esc(p.id)}" data-list="1">Editar rápido</button>`:""}${can("agendar")&&p.tipo!=="Tarea interna"&&p.tipo!=="Recordatorio"?`<button class="sm pri" data-act="pendAVisita" data-id="${esc(p.id)}">Agendar visita</button>`:""}<button class="sm ok" data-act="pendHecho" data-id="${esc(p.id)}">Hecho</button>${mio?`<button class="sm" data-act="pendEdit" data-id="${esc(p.id)}">Editar</button><button class="sm bad" data-act="pendDel" data-id="${esc(p.id)}">Borrar</button>`:""}</div>`:""}</article>`;
+}
+function pForm(){
+  const p=VC.edit?S.pends.find(x=>x.id===VC.edit)||{}:{tipo:PTIPOS[0],prioridad:"Normal",fecha:VC.preFecha||""};
+  const gente=Object.entries(S.miembros).filter(([,m])=>activo(m)).map(([id])=>id);
+  return `<form class="form fpend" id="fpend" style="max-width:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px">
+   <div class="two"><div><label for="p-tit">Qué hay que hacer *</label><input id="p-tit" required maxlength="120" value="${esc(p.titulo)}" placeholder="Ej.: coordinar relevamiento con cliente"></div>
+   <div><label for="p-tipo">Tipo</label><select id="p-tipo">${PTIPOS.map(t=>`<option ${p.tipo===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
+   <div class="three"><div><label for="p-cli">Cliente</label><input id="p-cli" value="${esc(p.cliente)}"></div><div><label for="p-tel">Teléfono</label><input id="p-tel" type="tel" value="${esc(p.telefono)}"></div><div><label for="p-dir">Dirección</label><input id="p-dir" value="${esc(p.direccion)}"></div></div>
+   <div class="three"><div><label for="p-fec">Fecha tentativa</label><input id="p-fec" type="date" value="${esc(p.fecha)}"></div>
+   <div><label for="p-pri">Prioridad</label><select id="p-pri">${["Normal","Alta","Urgente"].map(x=>`<option ${p.prioridad===x?"selected":""}>${x}</option>`).join("")}</select></div>
+   <div><label for="p-resp">Responsable</label><select id="p-resp"><option value="">Sin asignar</option>${gente.map(id=>`<option value="${esc(id)}" ${p.resp===id?"selected":""}>${esc(nom(id))}</option>`).join("")}</select></div></div>
+   ${presuFields("p",p.presu)}
+   <div><label for="p-not">Notas</label><textarea id="p-not" style="min-height:64px">${esc(p.notas)}</textarea></div>
+   <div class="acts"><button class="pri" type="submit">${VC.edit?"Guardar":"Agregar pendiente"}</button><button type="button" data-act="pendCancel">Cancelar</button></div></form>`;
+}
+
+/* ---------- VEHÍCULOS ---------- */
+const flota=()=>({base:"",precioLitro:0,...(S.flota||{})});
+const vehs=()=>S.vehs.filter(x=>x.activo!==false).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||""));
+const vehById=id=>S.vehs.find(x=>x.id===id);
+const vehNom=x=>x?`${x.nombre||x.modelo||"Vehículo"}${x.patente?" · "+x.patente:""}`:"";
+const normLoc=s=>String(s||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+const kmDe=v=>Number(v.kmReal)||Number(v.km)||0;
+function kmSugerido(loc,dir,exceptId){
+  const L=normLoc(loc);if(!L)return 0;
+  const prev=S.visitas.filter(v=>v.id!==exceptId&&normLoc(v.localidad)===L&&kmDe(v)>0).sort((a,b)=>(b.modificado||b.creado||0)-(a.modificado||a.creado||0));
+  const mismaDir=prev.find(v=>normLoc(v.direccion)===normLoc(dir));
+  return kmDe(mismaDir||prev[0]||{});
+}
+function mapsRuta(dir,loc){const b=flota().base;const dest=[dir,loc,"Argentina"].filter(Boolean).join(", ");
+  return b?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(b)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving":"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(dest)}
+function choques(v){if(!v.vehiculoId||v.estado==="cancelada")return[];return S.visitas.filter(o=>o.id!==v.id&&o.vehiculoId===v.vehiculoId&&o.fecha===v.fecha&&o.estado!=="cancelada")}
+function vehSelect(id,sel,fecha,exceptId){
+  const ocup=new Set(S.visitas.filter(o=>o.fecha===fecha&&o.id!==exceptId&&o.estado!=="cancelada"&&o.vehiculoId).map(o=>o.vehiculoId));
+  return `<select id="${id}"><option value="">Sin vehículo</option>${vehs().map(x=>`<option value="${esc(x.id)}" ${sel===x.id?"selected":""}>${esc(vehNom(x))}${ocup.has(x.id)?" — ya usado ese día":""}</option>`).join("")}</select>`;
+}
+function odometro(x){const hoy=ymd(new Date());return (Number(x.kmInicial)||0)+S.visitas.filter(v=>v.vehiculoId===x.id&&v.estado!=="cancelada"&&v.fecha<=hoy&&(!x.altaFecha||v.fecha>=x.altaFecha)).reduce((s,v)=>s+kmDe(v),0)}
+const diasA=f=>f?Math.round((new Date(f+"T12:00")-new Date(ymd(new Date())+"T12:00"))/864e5):null;
+function alertas(x){const a=[],o=odometro(x);
+  if(Number(x.kmService)){const r=Number(x.kmService)-o;if(r<=0)a.push(["bad",`Service vencido (${Math.round(-r).toLocaleString("es-AR")} km pasado)`]);else if(r<=1500)a.push(["warn",`Service en ${Math.round(r).toLocaleString("es-AR")} km`])}
+  for(const[k,l]of[["vtv","VTV"],["seguro","Seguro"]]){const d=diasA(x[k]);if(d==null)continue;if(d<0)a.push(["bad",`${l} vencido`]);else if(d<=30)a.push(["warn",`${l} vence en ${d} día${d===1?"":"s"}`])}
+  return a}
+function vVeh(){
+  const fl=flota(),m=VV.mes,hoy=ymd(new Date()),delMes=S.visitas.filter(v=>v.estado!=="cancelada"&&v.fecha?.startsWith(m));
+  const kmMes=delMes.filter(v=>v.vehiculoId).reduce((s,v)=>s+kmDe(v),0);
+  const litros=x=>delMes.filter(v=>v.vehiculoId===x.id).reduce((s,v)=>s+kmDe(v),0)*(Number(x.consumo)||0)/100;
+  const ltTot=S.vehs.reduce((s,x)=>s+litros(x),0),sinVeh=S.visitas.filter(v=>v.estado!=="cancelada"&&v.estado!=="realizada"&&v.fecha>=hoy&&!v.vehiculoId).length;
+  const alertN=vehs().reduce((s,x)=>s+alertas(x).length,0),edit=can("agendar")||can("config");
+  let h=`<h2>Vehículos</h2><div class="filters"><div style="flex:0 1 220px"><label for="vv-mes">Mes</label><input id="vv-mes" type="month" data-vv="mes" value="${esc(m)}"></div></div>
+  <div class="kpis"><div class="kpi"><b>${Math.round(kmMes).toLocaleString("es-AR")} km</b><span>recorridos aprox. · ${esc(mesNom(m))}</span></div>
+  <div class="kpi"><b>${fl.precioLitro?money(ltTot*fl.precioLitro):Math.round(ltTot)+" L"}</b><span>combustible estimado${fl.precioLitro?` (${Math.round(ltTot)} L)`:""}</span></div>
+  <div class="kpi"><b>${sinVeh}</b><span>visitas próximas sin vehículo</span></div><div class="kpi"><b>${alertN}</b><span>alertas de service, VTV o seguro</span></div></div>`;
+  if(!vehs().length)h+=`<div class="empty">Todavía no hay vehículos cargados.${edit?" Agregá el primero abajo.":""}</div>`;
+  else h+=`<div class="scroll"><table class="stack"><thead><tr><th>Vehículo</th><th class="num">Visitas</th><th class="num">Km del mes</th><th class="num">Combustible</th><th class="num">Odómetro aprox.</th><th>Alertas</th><th></th></tr></thead><tbody>${vehs().map(x=>{const vv=delMes.filter(v=>v.vehiculoId===x.id),km=vv.reduce((s,v)=>s+kmDe(v),0),lt=litros(x),al=alertas(x);
+    return`<tr><td><b>${esc(x.nombre||x.modelo)}</b><div class="note">${[x.patente,x.modelo].filter(Boolean).map(esc).join(" · ")}</div></td><td class="num">${vv.length}</td><td class="num">${Math.round(km).toLocaleString("es-AR")} km</td>
+    <td class="num">${x.consumo?`${Math.round(lt)} L${fl.precioLitro?`<div class="note">${money(lt*fl.precioLitro)}</div>`:""}`:`<span class="note">sin consumo</span>`}</td><td class="num">${Math.round(odometro(x)).toLocaleString("es-AR")} km</td>
+    <td>${al.length?al.map(([c,t])=>`<div style="color:var(--${c});font-weight:700;font-size:14px">${esc(t)}</div>`).join(""):`<span class="note">Al día</span>`}</td><td>${edit?`<button class="sm" data-act="vehEdit" data-id="${esc(x.id)}">Editar</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`;
+  // next 7 days usage
+  const dias=[...Array(7)].map((_,i)=>addD(hoy,i));
+  if(vehs().length)h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Uso de vehículos · próximos 7 días</h3><div class="scroll"><table class="vgrid"><thead><tr><th>Vehículo</th>${dias.map(d=>{const x=new Date(d+"T12:00");return`<th>${DIAS[x.getDay()]} ${x.getDate()}</th>`}).join("")}</tr></thead><tbody>
+   ${vehs().map(x=>`<tr><td><b>${esc(x.nombre||x.modelo)}</b></td>${dias.map(d=>{const L=S.visitas.filter(v=>v.vehiculoId===x.id&&v.fecha===d&&v.estado!=="cancelada").sort((a,b)=>a.hora.localeCompare(b.hora));return`<td class="${L.length>1?"vchoque":""}">${L.map(v=>`<div>${esc(v.hora)} ${esc(v.cliente)}</div>`).join("")}</td>`}).join("")}</tr>`).join("")}
+   </tbody></table></div><p class="note">En rojo: el vehículo tiene más de una visita ese día; revisá que los horarios y recorridos sean compatibles.</p></div>`;
+  if(edit){
+    const x=VV.edit?vehById(VV.edit)||{}:{};
+    h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">${VV.edit?"Editar vehículo":"Agregar vehículo"}</h3><form class="form" id="fveh" style="max-width:760px">
+    <div class="three"><div><label for="ve-n">Nombre *</label><input id="ve-n" required maxlength="40" value="${esc(x.nombre)}" placeholder="Ej.: Hilux blanca"></div><div><label for="ve-p">Patente</label><input id="ve-p" maxlength="12" value="${esc(x.patente)}" style="text-transform:uppercase"></div><div><label for="ve-m">Marca y modelo</label><input id="ve-m" maxlength="60" value="${esc(x.modelo)}"></div></div>
+    <div class="three"><div><label for="ve-c">Consumo (L cada 100 km)</label><input id="ve-c" type="number" min="0" step="0.1" value="${esc(x.consumo)}"></div><div><label for="ve-k">Odómetro actual (km)</label><input id="ve-k" type="number" min="0" step="1" value="${esc(x.kmInicial)}"></div><div><label for="ve-s">Próximo service a los (km)</label><input id="ve-s" type="number" min="0" step="500" value="${esc(x.kmService)}"></div></div>
+    <div class="three"><div><label for="ve-v">Vencimiento VTV</label><input id="ve-v" type="date" value="${esc(x.vtv)}"></div><div><label for="ve-g">Vencimiento seguro</label><input id="ve-g" type="date" value="${esc(x.seguro)}"></div><div><label for="ve-o">Notas</label><input id="ve-o" maxlength="200" value="${esc(x.notas)}"></div></div>
+    <div class="acts"><button class="pri" type="submit">${VV.edit?"Guardar":"Agregar vehículo"}</button>${VV.edit?`<button type="button" data-act="vehCancel">Cancelar</button><button type="button" class="bad" data-act="vehBaja" data-id="${esc(VV.edit)}">Dar de baja</button>`:""}</div>
+    <p class="note" style="margin:0">El odómetro se toma como punto de partida: la app le suma los km de cada visita desde hoy en adelante.</p></form></div>`;
+  }
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Base y combustible</h3>${can("config")?`<form class="three fflota" style="max-width:760px;align-items:end"><div style="grid-column:span 2"><label for="fl-b">Dirección de salida (depósito / oficina)</label><input id="fl-b" value="${esc(fl.base)}" placeholder="Ej.: Av. Circunvalación 1200, Rosario"></div><div><label for="fl-p">Precio del litro ($)</label><input id="fl-p" type="number" min="0" step="1" value="${esc(fl.precioLitro||"")}"></div><div><button class="sm pri" type="submit">Guardar</button></div></form>`
+   :`<p>${fl.base?`Salida desde: <b>${esc(fl.base)}</b>`:"Sin dirección de salida cargada."}${fl.precioLitro?` · Litro: ${money(fl.precioLitro)}`:""}</p>`}
+   <p class="note">Con la dirección de salida cargada, el enlace "Calcular km en Google Maps" de cada visita abre la ruta desde la base. Los km de una visita son ida y vuelta; si ya hubo una visita a la misma localidad, la app los sugiere sola.</p></div>`;
+  return h;
+}
+
+/* ---------- GESTIÓN: COSTOS, STOCK, FACTURACIÓN, CIERRE, MANTENIMIENTOS, ENCUESTAS, TABLERO, PRESUPUESTOS ---------- */
+const money0=n=>(Number(n)||0).toLocaleString("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0});
+const PRESU_EST={EMITIDO:"#e8710a",ENVIADO:"#c9a100",ACEPTADO:"#1e9468",RECHAZADO:"#d93025"};
+const FACT_EST={a_facturar:"A facturar",facturada:"Facturada",cobrada:"Cobrada"};
+const INSTAL=["Instalación paneles FV","Termotanque solar","Bomba solar"];
+const MANT_MESES={"Instalación paneles FV":6,"Termotanque solar":12,"Bomba solar":12};
+const CHECK=[["funciona","Equipo instalado o revisado y funcionando"],["prueba","Prueba de funcionamiento hecha con el cliente"],["limpio","Lugar limpio y ordenado"],["informado","Cliente informado de uso, cuidados y garantía"]];
+const costos=()=>({costoKmExtra:0,...(S.costos||{})});
+const matById=id=>S.mats.find(m=>m.id===id);
+function stockDe(m){const ing=S.movs.filter(x=>x.materialId===m.id).reduce((s,x)=>s+(Number(x.cant)||0),0);
+  const cons=S.visitas.filter(v=>v.estado!=="cancelada").reduce((s,v)=>s+(v.materiales||[]).filter(x=>x.id===m.id).reduce((a,x)=>a+(Number(x.cant)||0),0),0);return ing-cons}
+const stockBajo=()=>S.mats.filter(m=>m.activo!==false&&Number(m.minimo)>0&&stockDe(m)<=Number(m.minimo));
+function costoVisita(v){
+  const hsReg=S.horas.filter(h=>h.visitaId===v.id&&esProd(h)&&h.salida),fl=flota(),c=costos(),veh=vehById(v.vehiculoId);
+  const mo=hsReg.reduce((s,h)=>s+durMin(h)/60*(Number(S.tarifas[safeId(h.tecnico)]?.valorHora)||0),0);
+  const ckm=(veh&&Number(veh.consumo)&&fl.precioLitro?Number(veh.consumo)/100*fl.precioLitro:0)+(Number(c.costoKmExtra)||0);
+  const km=kmDe(v)*ckm,mat=(v.materiales||[]).reduce((s,x)=>s+(Number(x.cant)||0)*(Number(matById(x.id)?.costo)||0),0);
+  return{mo,km,mat,total:mo+km+mat,hs:hsReg.reduce((s,h)=>s+durMin(h),0)};
+}
+const importeDe=v=>Number(v.importe)||((v.presu?.estado==="ACEPTADO")?Number(v.presu.monto)||0:0);
+const factEst=v=>v.fact?.estado||(v.estado==="realizada"?"a_facturar":"");
+const presuTag=p=>p&&(p.nro||p.monto)?`<span class="tag" style="border-color:${PRESU_EST[p.estado]||"var(--line)"};color:${PRESU_EST[p.estado]||"inherit"}">Presup. ${esc(p.nro||"s/n")}${p.monto?" · "+money(p.monto):""}${p.estado?" · "+esc(p.estado):""}</span>`:"";
+function presuFields(pre,p){p=p||{};return `<fieldset class="pf"><legend>Presupuesto (del Presupuestador)</legend><div class="three">
+  <div><label for="${pre}-pn">Nº de presupuesto</label><input id="${pre}-pn" maxlength="30" value="${esc(p.nro)}"></div>
+  <div><label for="${pre}-pm">Monto ($)</label><input id="${pre}-pm" type="number" min="0" step="1" value="${esc(p.monto)}"></div>
+  <div><label for="${pre}-pe">Estado</label><select id="${pre}-pe"><option value="">—</option>${Object.keys(PRESU_EST).map(k=>`<option ${p.estado===k?"selected":""}>${k}</option>`).join("")}</select></div></div>
+  <div id="${pre}-pmw" ${p.estado==="RECHAZADO"?"":"hidden"}><label for="${pre}-pr">Motivo del rechazo</label><input id="${pre}-pr" maxlength="200" value="${esc(p.motivo)}"></div></fieldset>`}
+function leerPresu(pre){const g=k=>document.getElementById(pre+"-"+k)?.value?.trim()||"";const o={nro:g("pn"),monto:g("pm")?Number(g("pm")):"",estado:g("pe"),motivo:g("pe")==="RECHAZADO"?g("pr"):""};return o.nro||o.monto||o.estado?o:null}
+
+/* --- Facturación --- */
+function vFact(){
+  const m=VFx.mes,adm=isAdmin,ed=can("agendar")||can("validar");
+  const L=S.visitas.filter(v=>v.estado==="realizada"&&(!m||v.fecha?.startsWith(m))&&(!VFx.estado||factEst(v)===VFx.estado)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const all=S.visitas.filter(v=>v.estado==="realizada"&&(!m||v.fecha?.startsWith(m)));
+  const sum=k=>all.filter(v=>factEst(v)===k).reduce((s,v)=>s+importeDe(v),0),sinImp=all.filter(v=>!importeDe(v)).length;
+  const marg=adm?all.reduce((s,v)=>s+importeDe(v)-costoVisita(v).total,0):0;
+  let h=`<h2>Facturación y costos</h2><div class="filters"><div style="flex:0 1 220px"><label for="fx-mes">Mes del trabajo (vacío = todos)</label><input id="fx-mes" type="month" data-fx="mes" value="${esc(m)}"></div>${m?`<div style="flex:0 0 auto"><button data-act="fxTodos">Ver todos los meses</button></div>`:""}
+   <div style="flex:0 1 220px"><label for="fx-est">Estado</label><select id="fx-est" data-fx="estado"><option value="">Todos</option>${Object.entries(FACT_EST).map(([k,l])=>`<option value="${k}" ${VFx.estado===k?"selected":""}>${l}</option>`).join("")}</select></div>
+   <div style="flex:0 0 auto"><button data-act="factcsv">Copiar para Excel</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${money0(sum("a_facturar"))}</b><span>realizados a facturar</span></div><div class="kpi"><b>${money0(sum("facturada"))}</b><span>facturado sin cobrar</span></div><div class="kpi"><b>${money0(sum("cobrada"))}</b><span>cobrado</span></div>
+  ${adm?`<div class="kpi"><b style="color:${marg<0?"var(--bad)":"var(--ok)"}">${money0(marg)}</b><span>margen estimado ${m?"del mes":"total"}</span></div>`:""}</div>
+  ${sinImp?`<div class="msg err">${sinImp} trabajo${sinImp>1?"s":""} realizado${sinImp>1?"s":""} sin importe cargado: no se puede saber si dejó margen.</div>`:""}`;
+  if(!L.length)return h+`<div class="empty">No hay trabajos realizados con estos filtros.</div>`;
+  h+=`<div class="scroll"><table class="stack"><thead><tr><th>Trabajo</th><th class="num">Importe</th><th>Estado</th>${adm?`<th class="num">Costo</th><th class="num">Margen</th>`:""}</tr></thead><tbody>${L.map(v=>{const imp=importeDe(v),c=adm?costoVisita(v):null,mg=imp-(c?.total||0),fe=factEst(v),vid=esc(v.id);
+   return`<tr><td><b>${esc(v.cliente)}</b><div class="note">${esc(fcorta(v.fecha))} · ${esc(v.tipo)}${(v.tecnicos||[]).length?" · "+esc(v.tecnicos.map(nom).join(", ")):""}</div>${presuTag(v.presu)}</td>
+   <td class="num">${ed?`<input id="fi-${vid}" type="number" min="0" step="1" style="width:130px;text-align:right" data-act="factImp" data-id="${vid}" value="${imp||""}" placeholder="$">`:money(imp)}</td>
+   <td>${ed?`<select data-act="factEst" data-id="${vid}" style="min-width:140px">${Object.entries(FACT_EST).map(([k,l])=>`<option value="${k}" ${fe===k?"selected":""}>${l}</option>`).join("")}</select><input id="fn-${vid}" data-act="factNro" data-id="${vid}" value="${esc(v.fact?.nro||"")}" placeholder="Nº factura" style="margin-top:6px;min-height:36px;font-size:14px;max-width:180px">`:`<span class="st">${FACT_EST[fe]}</span>`}</td>
+   ${adm?`<td class="num">${money(c.total)}<div class="note">MO ${money(c.mo)} · km ${money(c.km)} · mat. ${money(c.mat)}</div></td><td class="num"><b style="color:${!imp?"var(--mut)":mg<0?"var(--bad)":"var(--ok)"}">${imp?money(mg):"—"}</b>${imp?`<div class="note">${Math.round(mg/imp*100)}%</div>`:""}</td>`:""}</tr>`}).join("")}</tbody></table></div>
+  ${adm?`<p class="note">Costo = horas cargadas en la visita × valor hora del técnico + km × costo por km (combustible${costos().costoKmExtra?` + ${money(costos().costoKmExtra)}/km de desgaste`:""}) + materiales usados × costo. ${can("config")?`<button class="sm" data-act="costoCfg">${VFx.cfg?"Cerrar":"Costo extra por km"}</button>`:""}</p>
+   ${VFx.cfg?`<form class="acts fcostos" style="align-items:end"><div><label for="cx-km">Desgaste y otros gastos por km ($)</label><input id="cx-km" type="number" min="0" step="1" value="${esc(costos().costoKmExtra||"")}" style="width:200px"></div><button class="sm pri" type="submit">Guardar</button></form>`:""}`:""}`;
+  return h;
+}
+
+/* --- Stock --- */
+function vStock(){
+  const ed=can("agendar")||can("config"),act=S.mats.filter(m=>m.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre)),bajo=stockBajo();
+  const valor=act.reduce((s,m)=>s+Math.max(0,stockDe(m))*(Number(m.costo)||0),0);
+  let h=`<h2>Stock de materiales</h2><div class="kpis"><div class="kpi"><b>${act.length}</b><span>materiales</span></div><div class="kpi"><b style="color:${bajo.length?"var(--bad)":"inherit"}">${bajo.length}</b><span>en stock mínimo o menos</span></div><div class="kpi"><b>${money0(valor)}</b><span>valor del stock a costo</span></div></div>`;
+  h+=act.length?`<div class="scroll"><table class="stack"><thead><tr><th>Material</th><th class="num">Stock</th><th class="num">Mínimo</th><th class="num">Costo unit.</th>${ed?"<th>Ingreso de compra</th>":""}</tr></thead><tbody>${act.map(m=>{const st=stockDe(m),low=Number(m.minimo)>0&&st<=Number(m.minimo),mid=esc(m.id);
+    return`<tr><td><b>${esc(m.nombre)}</b>${ed?` <button class="sm" style="min-height:0;padding:2px 8px" data-act="matEdit" data-id="${mid}">Editar</button>`:""}</td><td class="num"><b style="color:${low?"var(--bad)":"inherit"}">${st.toLocaleString("es-AR")} ${esc(m.unidad||"")}</b>${low?`<div style="color:var(--bad);font-size:13px;font-weight:700">Reponer</div>`:""}</td><td class="num">${esc(m.minimo||"—")}</td><td class="num">${m.costo?money(m.costo):"—"}</td>
+    ${ed?`<td><form class="acts fing" data-id="${mid}"><input id="ig-${mid}" type="number" step="1" placeholder="Cant." style="width:90px;min-height:36px" aria-label="Cantidad que ingresa"><input id="in-${mid}" placeholder="Nota (proveedor, remito)" style="min-height:36px;max-width:200px"><button class="sm" type="submit">Sumar</button></form></td>`:""}</tr>`}).join("")}</tbody></table></div>`:`<div class="empty">Todavía no hay materiales cargados.</div>`;
+  if(ed){const m=VS.edit?matById(VS.edit)||{}:{};
+    h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">${VS.edit?"Editar material":"Agregar material"}</h3><form class="form fmat" style="max-width:760px"><div class="three"><div><label for="mt-n">Nombre *</label><input id="mt-n" required maxlength="80" value="${esc(m.nombre)}" placeholder="Ej.: Panel 550 W"></div><div><label for="mt-u">Unidad</label><input id="mt-u" maxlength="12" value="${esc(m.unidad||"u.")}"></div><div><label for="mt-c">Costo unitario ($)</label><input id="mt-c" type="number" min="0" step="1" value="${esc(m.costo)}"></div></div>
+    <div class="three"><div><label for="mt-m">Stock mínimo</label><input id="mt-m" type="number" min="0" step="1" value="${esc(m.minimo)}"></div>${VS.edit?"":`<div><label for="mt-i">Stock inicial</label><input id="mt-i" type="number" min="0" step="1"></div>`}</div>
+    <div class="acts"><button class="pri" type="submit">${VS.edit?"Guardar":"Agregar material"}</button>${VS.edit?`<button type="button" data-act="matCancel">Cancelar</button><button type="button" class="bad" data-act="matBaja" data-id="${esc(VS.edit)}">Dar de baja</button>`:""}</div></form></div>`}
+  const movs=[...S.movs.map(x=>({ts:x.ts,t:`+${x.cant} ${matById(x.materialId)?.nombre||"?"}`,d:x.nota||"Ingreso",p:x.por})),...S.visitas.filter(v=>v.estado!=="cancelada"&&(v.materiales||[]).length).flatMap(v=>(v.materiales||[]).map(x=>({ts:v.cerrada?.ts||v.modificado||0,t:`−${x.cant} ${matById(x.id)?.nombre||"?"}`,d:"Usado en "+v.cliente,p:v.cerrada?.por})))].sort((a,b)=>b.ts-a.ts).slice(0,25);
+  if(movs.length)h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Últimos movimientos</h3><table class="stack"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Detalle</th><th>Quién</th></tr></thead><tbody>${movs.map(x=>`<tr><td>${x.ts?esc(fcorta(ymd(new Date(x.ts)))):""}</td><td><b>${esc(x.t)}</b></td><td>${esc(x.d)}</td><td>${x.p?esc(nom(x.p)):""}</td></tr>`).join("")}</tbody></table></div>`;
+  return h;
+}
+
+/* --- Tablero --- */
+function vTablero(){
+  const m=VT.mes,adm=isAdmin,hoy=ymd(new Date()),V=S.visitas.filter(v=>v.fecha?.startsWith(m)),R=V.filter(v=>v.estado==="realizada"),act=V.filter(v=>v.estado!=="cancelada");
+  const dias=R.filter(v=>v.creado).map(v=>Math.max(0,(new Date(v.fecha+"T12:00")-new Date(ymd(new Date(v.creado))+"T12:00"))/864e5));
+  const reprog=act.filter(v=>v.fechaOriginal&&v.fechaOriginal!==v.fecha).length,enc=R.filter(v=>v.encuesta?.puntaje);
+  const hsAll=S.horas.filter(h=>esJorn(h)&&h.salida&&h.fecha?.startsWith(m)),hsTot=hsAll.reduce((s,h)=>s+durMin(h),0),hsProd=S.horas.filter(h=>esProd(h)&&h.salida&&h.fecha?.startsWith(m)).reduce((s,h)=>s+durMin(h),0);
+  const realDe=v=>S.horas.filter(h=>h.visitaId===v.id&&esProd(h)&&h.salida).reduce((s,h)=>s+durMin(h),0),efV=R.filter(v=>Number(v.duracion)>0&&realDe(v)>0),efEst=efV.reduce((s,v)=>s+Number(v.duracion)*60,0),efReal=efV.reduce((s,v)=>s+realDe(v),0);
+  const kmV=R.filter(v=>kmDe(v)),fact=R.reduce((s,v)=>s+importeDe(v),0),cob=R.filter(v=>factEst(v)==="cobrada").reduce((s,v)=>s+importeDe(v),0),marg=adm?R.reduce((s,v)=>s+importeDe(v)-costoVisita(v).total,0):0;
+  const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0,kp=(val,lab,extra="")=>`<div class="kpi"><b>${val}</b><span>${lab}</span>${extra}</div>`;
+  let h=`<h2>Tablero de gestión</h2><div class="filters"><div style="flex:0 1 220px"><label for="tb-mes">Mes</label><input id="tb-mes" type="month" data-tb="mes" value="${esc(m)}"></div></div>
+  <div class="kpis">${kp(`${R.length} <small style="font-size:16px;color:var(--mut)">de ${act.length}</small>`,"visitas realizadas / agendadas")}${kp(dias.length?avg(dias).toFixed(1).replace(".",",")+" días":"—","demora promedio pedido → visita")}
+  ${kp(act.length?Math.round(reprog/act.length*100)+"%":"—",`visitas reprogramadas (${reprog})`)}${kp(enc.length?avg(enc.map(v=>v.encuesta.puntaje)).toFixed(1).replace(".",",")+" / 5":"—",`satisfacción del cliente (${enc.length} respuesta${enc.length===1?"":"s"})`)}
+  ${kp(hsTot?Math.round(hsProd/hsTot*100)+"%":"—",`productividad: tiempo en trabajos sobre jornada (${fdur(hsProd)} de ${fdur(hsTot)})`)}${kp(efReal?Math.round(efReal/efEst*100)+"%":"—",`tiempo real sobre estimado (${efV.length} trabajo${efV.length===1?"":"s"})`,efReal?`<div class="note" style="color:${efReal>efEst*1.15?"var(--bad)":"var(--ok)"}">${efReal>efEst*1.15?"tardan más de lo previsto":efReal<efEst*.85?"más rápido que lo previsto":"dentro de lo previsto"}</div>`:"")}${kp(kmV.length?Math.round(avg(kmV.map(kmDe)))+" km":"—","km promedio por visita")}
+  ${kp(money0(fact),"facturable del mes",`<div class="note" style="color:var(--mut)">cobrado ${money0(cob)}</div>`)}${adm?kp(`<em style="font-style:normal;color:${marg<0?"var(--bad)":"var(--ok)"}">${money0(marg)}</em>`,"margen estimado del mes"):""}</div>`;
+  const bars=(rows,unit="")=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([l,n])=>`<div class="bar-row"><span>${esc(l)}</span><div class="bar-t"><i style="width:${n/mx*100}%"></i></div><b>${n}${unit}</b></div>`).join(""):`<p class="note">Sin datos este mes.</p>`};
+  const porTec=tecnicos().map(t=>[nom(t),R.filter(v=>(v.tecnicos||[]).includes(t)).length]).sort((a,b)=>b[1]-a[1]);
+  const porTipo=TIPOS.map(t=>[t,act.filter(v=>v.tipo===t).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
+  const prodTec=[...new Set([...tecnicos(),...hsAll.map(h=>h.tecnico)])].map(t=>{const j=hsAll.filter(h=>h.tecnico===t).reduce((s,h)=>s+durMin(h),0),tr=S.horas.filter(h=>h.tecnico===t&&esProd(h)&&h.salida&&h.fecha?.startsWith(m)).reduce((s,h)=>s+durMin(h),0),vv=R.filter(v=>(v.tecnicos||[]).includes(t)),ev=vv.filter(v=>Number(v.duracion)>0&&realDe(v)>0),es=ev.reduce((s,v)=>s+Number(v.duracion)*60,0),re=ev.reduce((s,v)=>s+realDe(v),0);return{t,j,tr,n:vv.length,es,re}}).filter(x=>x.j||x.tr||x.n);
+  if(prodTec.length)h+=`<div class="sec" style="margin-top:8px"><h3 style="font-size:19px;margin-bottom:8px">Jornada y productividad por técnico</h3><div class="scroll"><table class="stack"><thead><tr><th>Técnico</th><th class="num">Jornada</th><th class="num">En trabajos</th><th class="num">Productividad</th><th class="num">Traslados y otros</th><th class="num">Visitas cerradas</th><th class="num">Real vs estimado</th></tr></thead><tbody>${prodTec.map(x=>`<tr><td><b>${esc(nom(x.t))}</b></td><td class="num">${fdur(x.j)}</td><td class="num">${fdur(x.tr)}</td><td class="num"><b style="color:${x.j&&x.tr/x.j<.5?"var(--bad)":"inherit"}">${x.j?Math.round(x.tr/x.j*100)+"%":"—"}</b></td><td class="num">${fdur(Math.max(0,x.j-x.tr))}</td><td class="num">${x.n}</td><td class="num">${x.re?`${Math.round(x.re/x.es*100)}%<div class="note">${fdur(x.re)} vs ${fdur(x.es)}</div>`:"—"}</td></tr>`).join("")}</tbody></table></div><p class="note">Productividad: parte de la jornada marcada dentro de trabajos. Real vs estimado: tiempo marcado en las visitas cerradas sobre la duración estimada al agendarlas (más de 100% = tardaron más).</p></div>`;
+  h+=`<div class="tb2"><div><h3>Visitas realizadas por técnico</h3>${bars(porTec)}</div><div><h3>Visitas agendadas por tipo</h3>${bars(porTipo)}</div></div>`;
+  // funnel
+  const P=S.pends.filter(p=>ymd(new Date(p.creado||0)).startsWith(m)),cons=P.filter(p=>p.tipo==="Posible trabajo").length+V.filter(v=>v.tipo==="Relevamiento").length;
+  const items=[...S.visitas,...S.pends].filter(x=>x.presu&&ymd(new Date(x.presu.ts||x.creado||0)).startsWith(m));
+  const nP=items.filter(x=>["EMITIDO","ENVIADO","ACEPTADO","RECHAZADO"].includes(x.presu.estado)).length,nA=items.filter(x=>x.presu.estado==="ACEPTADO").length,nR=items.filter(x=>x.presu.estado==="RECHAZADO").length;
+  const inst=R.filter(v=>INSTAL.includes(v.tipo)).length,cobr=R.filter(v=>INSTAL.includes(v.tipo)&&factEst(v)==="cobrada").length;
+  const fun=[["Consultas y relevamientos",cons],["Presupuestos emitidos",nP],["Presupuestos aceptados",nA],["Instalaciones realizadas",inst],["Instalaciones cobradas",cobr]],fmx=Math.max(1,...fun.map(f=>f[1]));
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Embudo comercial · del pedido al cobro</h3><div class="fun">${fun.map(([l,n],i)=>`<div class="fun-r"><span>${l}</span><div class="fun-b"><i style="width:${Math.max(4,n/fmx*100)}%;opacity:${1-i*.12}"></i></div><b>${n}</b></div>`).join("")}</div>
+   <p class="note">Conversión de presupuestos: ${nP?Math.round(nA/nP*100)+"% aceptados":"—"}${nR?` · ${nR} rechazado${nR>1?"s":""}`:""}. Los presupuestos se registran en cada visita o pendiente con el número del Presupuestador.</p></div>`;
+  // alertas
+  const mant=S.pends.filter(p=>p.estado!=="hecho"&&p.estado!=="coordinado"&&p.origen==="mantenimiento"&&p.fecha&&p.fecha<=addD(hoy,60)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const aFact=S.visitas.filter(v=>v.estado==="realizada"&&factEst(v)==="a_facturar"),vAl=vehs().flatMap(x=>alertas(x).map(a=>x.nombre+": "+a[1])),bajo=stockBajo(),malas=S.visitas.filter(v=>v.encuesta?.puntaje&&v.encuesta.puntaje<=3&&v.fecha?.startsWith(m));
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Para atender</h3><div class="alist">
+   ${aFact.length?`<a href="#facturacion" class="al">${aFact.length} trabajo${aFact.length>1?"s":""} realizado${aFact.length>1?"s":""} sin facturar · ${money(aFact.reduce((s,v)=>s+importeDe(v),0))}</a>`:""}
+   ${mant.map(p=>`<a href="#pendientes" class="al">Mantenimiento ${esc(fcorta(p.fecha))}: ${esc(p.cliente||p.titulo)}</a>`).join("")}
+   ${bajo.map(x=>`<a href="#stock" class="al">Reponer ${esc(x.nombre)}: quedan ${stockDe(x)} ${esc(x.unidad||"")}</a>`).join("")}
+   ${vAl.map(t=>`<a href="#vehiculos" class="al">${esc(t)}</a>`).join("")}
+   ${malas.map(v=>`<a href="#agenda" class="al">Cliente insatisfecho (${v.encuesta.puntaje}/5): ${esc(v.cliente)}${v.encuesta.comentario?" — "+esc(v.encuesta.comentario):""}</a>`).join("")}
+   ${!aFact.length&&!mant.length&&!bajo.length&&!vAl.length&&!malas.length?`<p class="note">Nada pendiente de atención.</p>`:""}</div></div>`;
+  return h;
+}
+
+/* --- Cierre de visita (modal) --- */
+let CK=null;
+function abrirCierre(id,soloVer){
+  const v=visById(id);if(!v)return;const ci=S.cierres[id];const md=$("#modal");CK={id,fotos:[],firma:false,mats:[...(v.materiales||[])].map(x=>({...x})),punt:v.encuesta?.puntaje||0};
+  if(soloVer||v.estado==="realizada"){
+    md.innerHTML=`<div class="mbox"><div class="nphead"><h2>Cierre · ${esc(v.cliente)}</h2><button class="sm" data-act="mclose">Cerrar</button></div>
+    ${ci?`<p class="note">Cerrada el ${esc(fcorta(ymd(new Date(ci.ts))))} ${esc(hhmm(new Date(ci.ts)))} por ${esc(nom(ci.por))}</p>
+     <ul class="cl">${CHECK.map(([k,l])=>`<li class="${ci.checklist?.[k]?"ok":"no"}">${ci.checklist?.[k]?"✓":"✗"} ${l}</li>`).join("")}</ul>
+     ${ci.obs?`<p><b>Observaciones:</b> ${esc(ci.obs)}</p>`:""}
+     ${(v.materiales||[]).length?`<p><b>Materiales:</b> ${v.materiales.map(x=>esc(x.cant+" "+(matById(x.id)?.unidad||"")+" "+(matById(x.id)?.nombre||"?"))).join(", ")}</p>`:""}
+     ${(ci.fotos||[]).length?`<div class="fotos">${ci.fotos.map(f=>`<img src="${esc(imgSrc(f))}" alt="Foto del trabajo">`).join("")}</div>`:""}
+     ${ci.firma?`<p style="margin-bottom:4px"><b>Conformidad del cliente:</b> ${esc(ci.firmaNombre||"")}</p><img class="firma-img" src="${esc(imgSrc(ci.firma))}" alt="Firma del cliente">`:`<p class="note">Sin firma del cliente.</p>`}`:`<p class="note">Esta visita se marcó como realizada sin el formulario de cierre.</p>`}
+    <h3 style="margin-top:18px">Encuesta de satisfacción</h3>${v.encuesta?.puntaje?`<p><span class="stars">${"★".repeat(v.encuesta.puntaje)}${"☆".repeat(5-v.encuesta.puntaje)}</span> ${v.encuesta.comentario?"— "+esc(v.encuesta.comentario):""}<br><span class="note">${esc(v.encuesta.via||"")}</span></p>`:""}
+    ${!readOnly&&(can("agendar")||(v.tecnicos||[]).includes(me))?`<form class="fenc" data-id="${esc(id)}"><p class="note" style="margin:0 0 6px">${v.encuesta?.puntaje?"Corregir respuesta":"Registrar la respuesta del cliente (por teléfono o mensaje)"}</p>${starsInput()}<input id="en-c" placeholder="Comentario del cliente" maxlength="300" value="${esc(v.encuesta?.comentario||"")}" style="margin:8px 0"><button class="sm pri" type="submit">Guardar encuesta</button></form>`:""}</div>`;
+  }else{
+    const inst=INSTAL.includes(v.tipo),mats=S.mats.filter(m=>m.activo!==false);
+    md.innerHTML=`<form class="mbox fcierre" data-id="${esc(id)}"><div class="nphead"><h2>Cerrar visita · ${esc(v.cliente)}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+    <h3>1. Checklist</h3>${CHECK.map(([k,l])=>`<label class="chk ckl"><input type="checkbox" id="ck-${k}"> ${l}</label>`).join("")}
+    <label for="ck-obs" style="margin-top:8px">Observaciones</label><textarea id="ck-obs" maxlength="800" placeholder="Qué se hizo, pendientes, recomendaciones"></textarea>
+    <h3>2. Materiales usados</h3><div id="ck-mats"></div>${mats.length?`<div class="acts"><select id="ck-ms" style="flex:1 1 200px">${mats.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)} (stock ${stockDe(m)})</option>`).join("")}</select><input id="ck-mc" type="number" min="0" step="1" placeholder="Cant." style="width:90px"><button type="button" class="sm" data-act="ckAddMat">Agregar</button></div>`:`<p class="note">No hay materiales cargados en Stock.</p>`}
+    <h3>3. Fotos del trabajo</h3><input type="file" id="ck-f" accept="image/*" capture="environment" multiple><div class="fotos" id="ck-fp"></div><p class="note">Hasta 4 fotos. Se achican antes de guardarse.</p>
+    <h3>4. Conformidad del cliente</h3><p class="note" style="margin:0 0 6px">Pedile al cliente que firme con el dedo.</p><canvas id="ck-sig" class="sig" width="600" height="200" aria-label="Recuadro para la firma del cliente"></canvas><div class="acts" style="margin-top:6px"><input id="ck-fn" placeholder="Aclaración (nombre del cliente)" maxlength="80" style="flex:1 1 200px"><button type="button" class="sm" data-act="ckSigClear">Borrar firma</button></div>
+    <h3>5. Encuesta para el cliente</h3><p class="note" style="margin:0 0 6px">¿Qué tan conforme quedó con el trabajo?</p>${starsInput()}<input id="en-c" placeholder="Comentario del cliente (opcional)" maxlength="300" style="margin-top:8px">
+    <h3>6. Kilómetros y mantenimiento</h3><div class="two"><div><label for="ck-km">Km reales ida y vuelta</label><input id="ck-km" type="number" min="0" value="${esc(v.kmReal||"")}" placeholder="${esc(v.km||"")}"></div>
+    ${inst?`<div><label class="chk" style="margin-top:22px"><input type="checkbox" id="ck-mant" checked> Programar mantenimiento en <input id="ck-mm" type="number" min="1" max="36" value="${MANT_MESES[v.tipo]||12}" style="width:70px;min-height:36px;display:inline-block"> meses</label></div>`:"<div></div>"}</div>
+    <div class="acts" style="margin-top:16px;position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="pri" type="submit" id="ck-ok">Cerrar visita como realizada</button><button type="button" data-act="mclose">Cancelar</button></div></form>`;
+    initFirma();renderCkMats();
+  }
+  md.hidden=false;md.querySelector("button,input")?.focus();
+}
+const starsInput=()=>`<div class="starsin" role="radiogroup" aria-label="Puntaje">${[1,2,3,4,5].map(n=>`<button type="button" class="star ${CK&&CK.punt>=n?"on":""}" data-act="star" data-n="${n}" aria-label="${n} de 5">★</button>`).join("")}</div>`;
+function renderCkMats(){const w=$("#ck-mats");if(!w)return;w.innerHTML=CK.mats.length?CK.mats.map((x,i)=>`<div class="acts" style="align-items:center"><span style="flex:1">${esc(x.cant)} ${esc(matById(x.id)?.unidad||"")} ${esc(matById(x.id)?.nombre||"?")}</span><button type="button" class="sm" data-act="ckDelMat" data-n="${i}">Quitar</button></div>`).join(""):`<p class="note" style="margin:0 0 6px">Ninguno cargado.</p>`}
+function initFirma(){const c=$("#ck-sig");if(!c)return;const x=c.getContext("2d");x.lineWidth=2.5;x.lineCap="round";x.strokeStyle="#17181c";let dn=false,lp=null;
+  const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+  c.addEventListener("pointerdown",e=>{dn=true;lp=pos(e);c.setPointerCapture(e.pointerId);e.preventDefault()});
+  c.addEventListener("pointermove",e=>{if(!dn)return;const p=pos(e);x.beginPath();x.moveTo(...lp);x.lineTo(...p);x.stroke();lp=p;CK.firma=true});
+  ["pointerup","pointercancel"].forEach(t=>c.addEventListener(t,()=>{dn=false}))}
+const imgSrc=f=>typeof f==="string"?(f.startsWith("data:image/")||f.startsWith("https://")?f:"/_blob/"+f):(f?.id?"/_blob/"+f.id:f?.data||"");
+async function achicar(file,max=1000,q=.7){const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(file)});
+  const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);return c}
+async function guardarImg(canvas,tipo="image/jpeg",q=.7){
+  const as=await claude.use("assets").catch(()=>null);
+  if(as){const blob=await new Promise(r=>canvas.toBlob(r,tipo,q));try{const r=await as.upload(blob);return r.id}catch(e){}}
+  const small=document.createElement("canvas"),k=Math.min(1,480/Math.max(canvas.width,canvas.height));small.width=Math.round(canvas.width*k);small.height=Math.round(canvas.height*k);small.getContext("2d").drawImage(canvas,0,0,small.width,small.height);
+  return {data:small.toDataURL(tipo,.55)};
+}
+async function guardarCierre(f){
+  const id=f.dataset.id,v=visById(id);if(!v)return;const ok=$("#ck-ok");ok.disabled=true;ok.textContent="Guardando…";
+  try{
+    const checklist={};CHECK.forEach(([k])=>checklist[k]=$("#ck-"+k).checked);
+    const fotos=[];for(const c of CK.fotos)fotos.push(await guardarImg(c));
+    let firma=null;if(CK.firma){const c=$("#ck-sig"),w=document.createElement("canvas");w.width=c.width;w.height=c.height;const x=w.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w.width,w.height);x.drawImage(c,0,0);firma=await guardarImg(w,"image/png")}
+    const n=Date.now();await db.doc("cierres/"+id).set({checklist,obs:$("#ck-obs").value.trim().slice(0,800),fotos,firma,firmaNombre:$("#ck-fn").value.trim().slice(0,80),ts:n,por:me});
+    const d={estado:"realizada",materiales:CK.mats,cerrada:{ts:n,por:me},fact:{...(v.fact||{}),estado:v.fact?.estado||"a_facturar"}};
+    const km=$("#ck-km").value;if(km)d.kmReal=Number(km);
+    if(CK.punt)d.encuesta={puntaje:CK.punt,comentario:$("#en-c").value.trim().slice(0,300),ts:n,via:"En el momento, en el equipo del técnico"};
+    await db.doc("visitas/"+id).update(conCambio(v,d));
+    if($("#ck-mant")?.checked){const meses=Math.max(1,Number($("#ck-mm").value)||12),dt=new Date(v.fecha+"T12:00");dt.setMonth(dt.getMonth()+meses);
+      await db.collection("pendientes").add({titulo:`Mantenimiento programado: ${v.tipo==="Instalación paneles FV"?"limpieza y control de paneles":"service de "+v.tipo.toLowerCase()}`,tipo:"Visita a coordinar",origen:"mantenimiento",visitaOrigen:id,cliente:v.cliente,telefono:v.telefono||"",direccion:[v.direccion,v.localidad].filter(Boolean).join(", "),fecha:ymd(dt),prioridad:"Normal",resp:"",notas:`Instalación del ${fcorta(v.fecha)}. Mantenimiento a los ${meses} meses.`,estado:"abierto",creadoPor:me,creado:n})}
+    $("#modal").hidden=true;CK=null;toast("Visita cerrada"+($("#ck-mant")?.checked?" y mantenimiento programado":""));
+  }catch(e){ok.disabled=false;ok.textContent="Cerrar visita como realizada";fail(e)}
+}
+
+/* ---------- CONFIGURACIÓN ---------- */
+function vConfig(){
+  const sols=Object.entries(S.sols).sort((a,b)=>a[1].ts-b[1].ts),L=Object.entries(S.miembros).sort((a,b)=>nom(a[0]).localeCompare(nom(b[0])));
+  let h=`<h2>Configuración</h2>`;
+  if(!S.miembros[me])h+=`<div class="msg"><b>Todavía no registraste tu usuario.</b> Poné tu nombre para que aparezca en la agenda y en los avisos.
+   <form class="acts fyo" style="margin-top:10px"><input id="yo-nombre" placeholder="Tu nombre" value="${esc(S.names[me]||"")}" style="max-width:260px" aria-label="Tu nombre"><button class="sm pri" type="submit">Registrarme como administración</button></form></div>`;
+  h+=`<h3 style="font-size:22px;margin:8px 0 10px">Solicitudes de registro ${sols.length?`<span class="tag p-Urgente">${sols.length}</span>`:""}</h3>`;
+  h+=sols.length?sols.map(([id,x])=>`<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1 1 220px"><b>${esc(x.nombre)}</b><div class="note">Pidió: ${esc(ROLES[x.rol]||x.rol)}${x.telefono?" · "+esc(x.telefono):""} · ${esc(fcorta(ymd(new Date(x.ts))))}</div></div>
+   <select id="sr-${esc(id)}" aria-label="Rol a asignar" style="width:auto">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${x.rol===k?"selected":""}>${l}</option>`).join("")}</select>
+   <button class="sm ok" data-act="aprobarSol" data-id="${esc(id)}">Aprobar</button><button class="sm bad" data-act="rechazarSol" data-id="${esc(id)}">Rechazar</button></div>`).join("")
+   :`<p class="note">No hay solicitudes pendientes.</p>`;
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Usuarios y permisos</h3>`;
+  h+=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th>${Object.values(PERMS).map(p=>`<th style="text-align:center">${p}</th>`).join("")}<th>Estado</th></tr></thead><tbody>${L.map(([id,m])=>{const p=permsDe(m),off=m.estado==="inactivo";return`<tr style="${off?"opacity:.55":""}">
+   <td><input id="nm-${esc(id)}" data-act="mnombre" data-id="${esc(id)}" value="${esc(m.nombre||nom(id))}" aria-label="Nombre" style="min-width:150px">${m.telefono?`<div class="note">${esc(m.telefono)}</div>`:""}</td>
+   <td><select data-act="mrol" data-id="${esc(id)}" aria-label="Rol" style="min-width:160px">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${m.rol===k?"selected":""}>${l}</option>`).join("")}</select></td>
+   ${Object.keys(PERMS).map(k=>`<td style="text-align:center"><input type="checkbox" style="width:22px;min-height:22px" data-act="mperm" data-id="${esc(id)}" data-k="${k}" ${p[k]?"checked":""} aria-label="${PERMS[k]}"></td>`).join("")}
+   <td><button class="sm ${off?"ok":"bad"}" data-act="mestado" data-id="${esc(id)}">${off?"Reactivar":"Desactivar"}</button>${id===me?`<div class="note">vos</div>`:""}</td></tr>`}).join("")}</tbody></table></div>`
+   :`<div class="empty">No hay usuarios registrados todavía.</div>`;
+  h+=`<p class="note">Al cambiar el rol se cargan los permisos típicos de ese rol; después podés tildar o destildar cada uno. Validar horas, Liquidación y Configuración funcionan solo para quien tiene acceso de <b>Editor</b> a la app.</p></div>`;
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Cómo sumar a una persona</h3><ol style="margin:0;padding-left:22px;max-width:760px">
+   <li>Tocá <b>Compartir</b> en esta app y agregá a la persona por su email: comerciales y técnicos como <b>Colaborador</b>; administración como <b>Editor</b>.</li>
+   <li>La persona abre el link, ingresa con su cuenta y completa el <b>Registro de usuario</b> con su nombre y área.</li>
+   <li>Su solicitud aparece arriba: elegí el rol y tocá <b>Aprobar</b>. Desde ese momento ya puede usar la app.</li>
+   <li>Si alguien deja la empresa, tocá <b>Desactivar</b> y quitale el acceso desde Compartir.</li></ol></div>`;
+  return h;
+}
+
+/* ---------- MANUAL ---------- */
+function vAyuda(){
+  const S1=(t,body)=>`<section class="man"><h3>${t}</h3>${body}</section>`;
+  return `<h2>Manual de uso</h2><p class="note" style="max-width:760px">Qué hace cada área en la Agenda técnica de EcoEnergy. Vos estás como <b>${esc(ROLES[rol()]||"")}</b>.</p>
+  <nav class="scroll mannav">${[["m-ingreso","Ingreso"],["m-agenda","Agenda"],["m-pend","Pendientes"],["m-veh","Vehículos"],["m-gest","Cierre y gestión"],["m-comercial","Comercial"],["m-tecnico","Técnicos"],["m-admin","Administración"],["m-avisos","Avisos"],["m-faq","Preguntas frecuentes"]].map(([k,l])=>`<a href="#ayuda" data-act="ir" data-id="${k}">${l}</a>`).join("")}</nav>
+  <div class="mancol">
+  <div id="m-ingreso">${S1("1. Ingreso y registro",`<ol><li>Administración te comparte el link de la app.</li><li>Entrás con tu cuenta y completás <b>Registro de usuario</b> con tu nombre, teléfono y área.</li><li>Esperás la aprobación: cuando administración la aprueba, la app se abre sola con las secciones que te corresponden.</li></ol>`)}</div>
+  <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
+  <div id="m-pend">${S1("Pendientes y calendario",`<ul><li>En <b>Pendientes</b> cargá lo que todavía no tiene fecha confirmada: visitas a coordinar, posibles trabajos, tareas internas o recordatorios. Podés ponerles fecha tentativa, prioridad y responsable.</li><li>El calendario del mes muestra las visitas agendadas (en azul) y los pendientes con fecha tentativa (borde punteado). Tocá un día para ver el detalle o agregar algo ese día.</li><li>Cuando se confirma, tocá <b>Agendar visita</b>: se abre el formulario con los datos cargados y el pendiente queda como coordinado. Si no era una visita, tocá <b>Hecho</b>.</li></ul>`)}</div>
+  <div id="m-veh">${S1("Vehículos y kilómetros",`<ul><li>En <b>Vehículos</b> cargá cada vehículo con patente, consumo, odómetro, próximo service y vencimientos de VTV y seguro.</li><li>En cada visita elegí el vehículo y los km aproximados de ida y vuelta. <b>Calcular km en Google Maps</b> abre la ruta desde la base; si ya fueron a esa localidad, la app sugiere los km.</li><li>La pestaña muestra km y combustible del mes por vehículo, el odómetro aproximado, alertas de service, VTV y seguro, y el uso de los próximos 7 días (en rojo si un vehículo tiene dos visitas el mismo día).</li></ul>`)}</div>
+  <div id="m-gest">${S1("Cierre, stock, facturación y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, materiales usados, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Stock</b>: cada material tiene stock mínimo; lo usado en los cierres se descuenta solo y las compras se suman con <b>Sumar</b>.</li><li><b>Facturación</b>: cada trabajo realizado queda <b>A facturar</b>; cargá el importe, pasalo a <b>Facturada</b> con el número y luego a <b>Cobrada</b>. Administración ve el costo (horas, km y materiales) y el margen de cada trabajo.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto del Presupuestador (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, embudo comercial del pedido al cobro y una lista de cosas para atender.</li></ul>`)}</div>
+  <div id="m-comercial">${S1("3. Comercial: agendar y asignar",`<ol><li>En <b>Nueva visita</b> cargá cliente, dirección, fecha, hora, tipo de trabajo, prioridad y el detalle.</li><li>Podés asignar técnicos en el mismo formulario y dejarles un comentario: les llega un aviso con sonido.</li><li>Para asignar después, tocá <b>+ Asignar técnico</b> en la visita, elegí el técnico, escribí el comentario (opcional) y tocá <b>Asignar y avisar</b>.</li><li>Con <b>Editar</b> cambiás datos; con <b>Cancelar visita</b> (tocando dos veces para confirmar) la anulás.</li></ol>`)}</div>
+  <div id="m-tecnico">${S1("4. Técnicos: visitas y horas",`<ol><li>Cuando te asignan una visita suena un aviso y aparece un número en la campana. Tocá el aviso para ir a la visita.</li><li>También podés tomar visitas libres con <b>Asignarme</b>, o soltarlas con <b>Quitarme</b>.</li><li>Respondé o consultá en <b>Comentarios</b> de cada visita.</li><li>En <b>Mis horas</b>, al llegar tocá <b>Iniciar jornada</b>. Cuando empezás cada visita tocá <b>Iniciar trabajo</b> (también desde la tarjeta de la visita) y al terminarla <b>Finalizar trabajo</b> (o <b>Finalizar y cerrar visita</b>). Al irte, <b>Finalizar jornada</b>. Si te olvidaste de marcar algo, cargalo a mano.</li><li>La <b>jornada</b> es lo que se valida y se paga; los <b>trabajos</b> miden cuánto tiempo lleva cada visita contra lo estimado. La línea del día muestra jornada, trabajos y el tiempo de traslados.</li><li>Cada jornada queda <b>A validar</b>. Si administración lo rechaza vas a ver el motivo: corregilo y se reenvía solo.</li><li>Al terminar el trabajo tocá <b>Marcar realizada</b>.</li></ol>`)}</div>
+  <div id="m-admin">${S1("5. Administración",`<ul><li><b>Validación de horas</b>: aprobá o rechazá cada registro (para rechazar hay que escribir el motivo). <b>Copiar para Excel</b> copia la tabla.</li><li><b>Liquidación</b>: elegí mes o quincena, cargá el valor hora de cada técnico, sumá adicionales o descontá adelantos y tocá <b>Marcar pagado</b>. Solo cuentan horas aprobadas: las de un pago registrado ya no se pueden cambiar. Las horas extra (más de la jornada diaria) y las de fin de semana llevan recargo; los porcentajes se cambian en <b>Cambiar parámetros</b>.</li><li><b>Configuración</b>: aprobá las solicitudes de registro, cambiá nombres, roles y permisos, o desactivá usuarios.</li></ul>`)}</div>
+  <div id="m-avisos">${S1("6. Avisos y sonido",`<ul><li>El aviso suena mientras la app esté abierta, aunque estés en otra pestaña. El navegador recién deja sonar después del primer toque en la página.</li><li>En la campana podés apagar el sonido, probarlo y marcar todo como leído.</li><li>Para recibir avisos con la app cerrada, instalala como app de escritorio desde la campana (desde la app de escritorio de Claude).</li></ul>`)}</div>
+  <div id="m-faq">${S1("7. Preguntas frecuentes",`<p><b>No veo una sección.</b> Depende de tus permisos: pedile a administración que la habilite.</p><p><b>No me deja guardar.</b> Tu acceso puede ser de solo lectura: pedí que te compartan la app como Colaborador.</p><p><b>Me equivoqué en una hora aprobada.</b> Avisale a administración: si todavía no está pagada, la puede rechazar para que la corrijas.</p><p><b>¿Registra mi ubicación?</b> No. La app abre la dirección del cliente en Google Maps, pero no toma la ubicación del teléfono.</p>`)}</div>
+  </div>`;
+}
+
+/* ---------- ACCIONES ---------- */
+function fail(e){const c=e?.code;if(c==="invalid_argument"&&!readOnly){toast("No tenés permiso para esta acción")}else if(c==="quota_exceeded"){toast("Se llenó el espacio de la base de datos")}else toast("No se pudo guardar, probá de nuevo")}
+const upd=(id,d)=>{const v=visById(id);return db.doc("visitas/"+id).update({...(v?conCambio(v,d):d),modificado:Date.now()}).catch(fail)};
+const armed={};
+function confirmBtn(b,key){if(armed[key])return true;armed[key]=1;const t=b.textContent;b.textContent="¿Confirmar?";setTimeout(()=>{delete armed[key];if(b.isConnected)b.textContent=t},3000);return false}
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
+  const id=b.dataset.id,v=id&&visById(id),a=b.dataset.act;
+  if(a==="calMes"){const[y,m]=VC.mes.split("-").map(Number),d=new Date(y,m-1+Number(b.dataset.d),1);VC.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);render();return}
+  if(a==="calHoy"){VC.mes=ymd(new Date()).slice(0,7);VC.dia=ymd(new Date());render();return}
+  if(a==="calDia"){const d=b.dataset.d;if(b.tagName!=="BUTTON"&&VC.dia===d)return;VC.dia=VC.dia===d&&b.tagName==="BUTTON"?"":d;VC.q="";render();return}
+  if(a==="qsel"){const q=b.dataset.q;if(VC.q===q){VC.q="";render(false);return}VC.q=q;if(b.dataset.d)VC.dia=b.dataset.d;render(false);
+    const el=document.getElementById("q-"+q.replace(":","-"));if(el&&!b.dataset.list)el.closest(".drow")?.scrollIntoView({behavior:"smooth",block:"center"});el?.querySelector("input,select")?.focus({preventScroll:true});return}
+  if(a==="qclose"){VC.q="";render(false);return}
+  if(a==="nuevoPend"){VC.form=true;VC.edit=null;VC.preFecha=b.dataset.d||"";render(false);document.getElementById("p-tit")?.focus();return}
+  if(a==="pendEdit"){VC.form=true;VC.edit=id;render(false);document.getElementById("fpend")?.scrollIntoView({behavior:"smooth"});return}
+  if(a==="pendCancel"){VC.form=false;VC.edit=null;render(false);return}
+  if(a==="pendHecho"){const pp=S.pends.find(x=>x.id===id);db.doc("pendientes/"+id).update(conCambioP(pp,{estado:"hecho",cerrado:Date.now(),cerradoPor:me})).then(()=>toast("Marcado como hecho")).catch(fail);return}
+  if(a==="reabrirPend"){db.doc("pendientes/"+id).update({estado:"abierto"}).then(()=>toast("Pendiente reabierto")).catch(fail);return}
+  if(a==="pendDel"){if(confirmBtn(b,a+id))db.doc("pendientes/"+id).delete().then(()=>toast("Pendiente borrado")).catch(fail);return}
+  if(a==="pendAVisita"){fromPend=id;editVis=null;location.hash="nueva";render(false);window.scrollTo(0,0);return}
+  if(a==="visitaDia"){fromPend=null;editVis=null;VC.preVis=b.dataset.d;location.hash="nueva";render(false);window.scrollTo(0,0);return}
+  if(a==="cierre"){abrirCierre(id);return}
+  if(a==="verCierre"){abrirCierre(id,true);return}
+  if(a==="mclose"){$("#modal").hidden=true;CK=null;return}
+  if(a==="star"){CK=CK||{punt:0};CK.punt=Number(b.dataset.n);b.parentElement.querySelectorAll(".star").forEach((s,i)=>s.classList.toggle("on",i<CK.punt));return}
+  if(a==="ckAddMat"){const c=Number($("#ck-mc").value);if(!(c>0))return toast("Poné la cantidad");CK.mats.push({id:$("#ck-ms").value,cant:c});$("#ck-mc").value="";renderCkMats();return}
+  if(a==="ckDelMat"){CK.mats.splice(Number(b.dataset.n),1);renderCkMats();return}
+  if(a==="ckSigClear"){const c=$("#ck-sig");c.getContext("2d").clearRect(0,0,c.width,c.height);CK.firma=false;return}
+  if(a==="matEdit"){VS.edit=id;render(false);document.querySelector(".fmat")?.scrollIntoView({behavior:"smooth"});return}
+  if(a==="matCancel"){VS.edit=null;render(false);return}
+  if(a==="matBaja"){if(confirmBtn(b,a+id))db.doc("materiales/"+id).update({activo:false}).then(()=>{VS.edit=null;toast("Material dado de baja");render(false)}).catch(fail);return}
+  if(a==="fxTodos"){VFx.mes="";render(false);return}
+  if(a==="costoCfg"){VFx.cfg=!VFx.cfg;render();return}
+  if(a==="factcsv"){const n2=x=>(Number(x)||0).toFixed(2).replace(".",",");const rows=[["Fecha","Cliente","Tipo","Presupuesto","Importe","Estado","Nº factura",...(isAdmin?["Costo MO","Costo km","Costo materiales","Costo total","Margen"]:[])]].concat(S.visitas.filter(v=>v.estado==="realizada"&&(!VFx.mes||v.fecha?.startsWith(VFx.mes))&&(!VFx.estado||factEst(v)===VFx.estado)).map(v=>{const c=isAdmin?costoVisita(v):null;return[v.fecha,v.cliente,v.tipo,v.presu?.nro||"",n2(importeDe(v)),FACT_EST[factEst(v)],v.fact?.nro||"",...(c?[n2(c.mo),n2(c.km),n2(c.mat),n2(c.total),n2(importeDe(v)-c.total)]:[])]}));
+    try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Copiado: pegalo en Excel")}catch(x){toast("No se pudo copiar")}return}
+  if(a==="vehEdit"){VV.edit=id;render(false);$("#fveh")?.scrollIntoView({behavior:"smooth"});return}
+  if(a==="vehCancel"){VV.edit=null;render(false);return}
+  if(a==="vehBaja"){if(confirmBtn(b,a+id))db.doc("vehiculos/"+id).update({activo:false}).then(()=>{VV.edit=null;toast("Vehículo dado de baja");render(false)}).catch(fail);return}
+  if(a==="editSol"){S.editSol=1;render(false);return}
+  if(a==="ir"){e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:"smooth"});return}
+  if(a==="aprobarSol"){const x=S.sols[id];if(!x)return;const r=document.getElementById("sr-"+id)?.value||x.rol;
+    try{await db.doc("miembros/"+id).set({nombre:x.nombre,telefono:x.telefono||"",rol:r,permisos:PRESET[r],estado:"activo",alta:Date.now(),aprobadoPor:me});await db.doc("solicitudes/"+id).delete();toast(x.nombre+" ya puede ingresar")}catch(y){fail(y)}return}
+  if(a==="rechazarSol"){if(confirmBtn(b,a+id))db.doc("solicitudes/"+id).delete().then(()=>toast("Solicitud rechazada")).catch(fail);return}
+  if(a==="mestado"){const m=S.miembros[id];if(!m)return;if(id===me&&m.estado!=="inactivo")return toast("No podés desactivarte a vos mismo");db.doc("miembros/"+id).update({estado:m.estado==="inactivo"?"activo":"inactivo"}).then(()=>toast("Usuario actualizado")).catch(fail);return}
+  if(a==="dia"){F.dia=F.dia===b.dataset.d?"":b.dataset.d;render();return}
+  if(a==="verSin"){F.dia="";F.rango="proximas";F.estado="pendiente";F.tec="";render();return}
+  if(a==="more"){const mo=$("#more");mo.hidden=!mo.hidden;if(!mo.hidden){const T=tabs(),v=view(),keys=T.map(x=>x[0]);const r=rol(),pr={tecnico:["horas","agenda","pendientes"],comercial:["agenda","nueva","pendientes"],admin:["tablero","agenda","validacion"]}[r]||[];const main=pr.filter(k=>keys.includes(k)).slice(0,3);mo.innerHTML=moreHTML(T.filter(([k])=>!main.includes(k)),v)}return}
+  if(a==="moreclose"){$("#more").hidden=true;return}
+  if(a==="waclose"){$("#wa").hidden=true;return}
+  if(a==="sndon"){unlockAudio();setTimeout(()=>{sndHint();if(actx?.state==="running"){const s0=sonido;sonido=true;chime();sonido=s0;toast("Sonido de avisos activado")}},200);return}
+  if(a==="np"){const p=$("#np");p.hidden=!p.hidden;if(!p.hidden){renderNP();p.querySelector("button")?.focus()}return}
+  if(a==="npclose"){$("#np").hidden=true;$("#bell").focus();return}
+  if(a==="notifperm"){try{const r=await Notification.requestPermission();if(r==="granted"&&window.__pushSubscribe){const ok=await window.__pushSubscribe();toast(ok?"Notificaciones activadas: te llegan aunque la app esté cerrada":"Notificaciones activadas")}else toast(r==="granted"?"Notificaciones activadas":"El navegador no permitió las notificaciones; los avisos siguen sonando dentro de la app")}catch(x){toast("Este navegador no permite notificaciones aquí")}renderNP();return}
+  if(a==="abrirNov"&&id.startsWith("p_")){const pid=id.slice(2),pp=S.pends.find(x=>x.id===pid);marcarVisto([id]);$("#np").hidden=true;if(pp){VC.q="p:"+pid;if(pp.fecha){VC.dia=pp.fecha;VC.mes=pp.fecha.slice(0,7)}}location.hash="pendientes";render(false);
+    setTimeout(()=>document.getElementById("q-p-"+pid)?.scrollIntoView({behavior:"smooth",block:"center"}),80);return}
+  if(a==="abrirNov"&&v){marcarVisto([id]);openC.add(id);F.dia=v.fecha;F.estado="";F.tec="";F.q="";F.mias=false;$("#np").hidden=true;location.hash="agenda";render();setTimeout(()=>document.getElementById("vis-"+id)?.scrollIntoView({behavior:"smooth",block:"center"}),60);return}
+  if(a==="leidoTodo"){marcarVisto(unreadIds());render();return}
+  if(a==="sonido"){sonido=!sonido;lsSet("ag-sonido",sonido?"1":"0");renderNP();return}
+  if(a==="probar"){const s0=sonido;sonido=true;chime();sonido=s0;return}
+  if(a==="deskperm"){try{deskPerm=(await desktop.permissions.request(["notifications"])).notifications}catch(x){}renderNP();return}
+  if(a==="instalar"){try{const r=await desktop.install.request();if(r==="installed")toast("Instalando la app de escritorio")}catch(x){}return}
+  if(a==="toggleAsig"){openA.has(id)?openA.delete(id):openA.add(id);render();document.getElementById("as-"+id)?.focus();return}
+  if(a==="toggleCom"){if(openC.has(id))openC.delete(id);else{openC.add(id);marcarVisto([id])}render();if(openC.has(id))document.getElementById("cm-"+id)?.focus();return}
+  if(a==="tomar"&&v)return upd(id,{tecnicos:[...new Set([...(v.tecnicos||[]),me])],asign:{[me]:{por:me,ts:Date.now()}}});
+  if(a==="quitar"&&v)return upd(id,{tecnicos:(v.tecnicos||[]).filter(t=>t!==me)});
+  if(a==="desasignar"&&v)return upd(id,{tecnicos:(v.tecnicos||[]).filter(t=>t!==b.dataset.t)});
+  if(a==="realizada"&&v)return upd(id,{estado:"realizada"});
+  if(a==="reabrir"&&v)return upd(id,{estado:"activa"});
+  if(a==="cancelar"&&v){if(confirmBtn(b,a+id))upd(id,{estado:"cancelada"});return}
+  if(a==="editar"){editVis=id;location.hash="nueva";render(false);window.scrollTo(0,0);return}
+  if(a==="cancelEdit"){editVis=null;location.hash="agenda";render(false);return}
+  if(a==="horasVis"){prefVis=id;editHora=null;location.hash="horas";render(false);window.scrollTo(0,0);return}
+  if(a==="iniJornada"){try{await marcar("jornada");toast("Jornada iniciada "+hhmm(new Date()))}catch(x){fail(x)}return}
+  if(a==="iniTrabajo"){const vid=b.dataset.v||"",txt=vid?"":($("#ot-txt")?.value.trim()||"Otro trabajo").slice(0,80);
+    try{const mias=S.horas.filter(h=>h.tecnico===me&&!h.salida);const tA=mias.find(esTrab);if(tA&&!(await cerrarMarca(tA)))return;
+      let jA=mias.find(esJorn);if(!jA)await marcar("jornada");await marcar("trabajo",{visitaId:vid,notas:txt});toast("Trabajo iniciado "+hhmm(new Date()))}catch(x){fail(x)}return}
+  if(a==="finTrabajo"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{if(await cerrarMarca(x)){toast("Trabajo finalizado "+hhmm(new Date()));if(b.dataset.cierre&&x.visitaId)abrirCierre(x.visitaId)}}catch(y){fail(y)}return}
+  if(a==="finJornada"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{const tA=S.horas.find(h=>h.tecnico===me&&esTrab(h)&&!h.salida);if(tA&&!(await cerrarMarca(tA)))return;if(await cerrarMarca(x))toast("Jornada finalizada "+hhmm(new Date()))}catch(y){fail(y)}return}
+  if(a==="editHora"){editHora=id;VH.tipo="";VH.open=true;render(false);$("#fhora")?.scrollIntoView({behavior:"smooth"});return}
+  if(a==="cancelHora"){editHora=null;VH.tipo="";VH.open=false;render(false);return}
+  if(a==="borrarHora"){if(confirmBtn(b,a+id))db.doc("horas/"+id).delete().then(()=>toast("Registro borrado")).catch(fail);return}
+  if(a==="aprobar")return validar(id,"aprobada");
+  if(a==="rechazar")return validar(id,"rechazada");
+  if(a==="liqDet"){VL.det=VL.det===id?"":id;render();return}
+  if(a==="cfgToggle"){VL.cfg=!VL.cfg;render();return}
+  if(a==="pagar")return pagar(id,b.dataset.t);
+  if(a==="anularPago"){if(confirmBtn(b,a+id))db.doc("liquidaciones/"+id).delete().then(()=>toast("Pago anulado")).catch(fail);return}
+  if(a==="liqcsv"){const[d,h,nomP]=periodo(),c=cfg();const ids=[...new Set([...tecnicos(),...S.horas.filter(x=>x.fecha>=d&&x.fecha<=h).map(x=>x.tecnico)])];
+    const n2=x=>(Number(x)||0).toFixed(2).replace(".",",");
+    const rows=[["Período","Técnico","Valor hora","Hs normales","Hs extra +"+c.extra+"%","Hs fin de semana +"+c.finde+"%","Total hs","Importe hs","Adicionales","Adelantos","A pagar","Estado","Fecha pago","Nota"]].concat(ids.map(t=>{const key=safeId(d+"_"+h+"_"+t),p=S.liqs[key],r=calcTec(t,d,h),adj=VLadj[key]||{};
+      const adic=p?p.adicionales:Number(adj.adic)||0,adel=p?p.adelantos:Number(adj.adel)||0;
+      return p?[nomP,nom(t),n2(p.valorHora),n2(p.normMin/60),n2(p.extMin/60),n2(p.finMin/60),n2(p.totMin/60),n2(p.bruto),n2(p.adicionales),n2(p.adelantos),n2(p.neto),"Pagado",p?fcorta(ymd(new Date(p.pagado))):"",p.nota||""]
+       :[nomP,nom(t),n2(r.vh),n2(r.norm/60),n2(r.ext/60),n2(r.fin/60),n2(r.tot/60),n2(r.bruto),n2(adic),n2(adel),n2(r.bruto+adic-adel),"Pendiente","",""]}));
+    try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Copiado: pegalo en Excel")}catch(x){toast("No se pudo copiar")}return}
+  if(a==="csv"){const rows=[["Técnico","Fecha","Cliente","Tipo","Entrada","Salida","Horas","Estado","Observación"]].concat(filtHoras().map(x=>{const vis=visById(x.visitaId),val=S.val[x.id];return[nom(x.tecnico),x.fecha,vis?.cliente||"Otra tarea",vis?.tipo||"",x.entrada,x.salida,(durMin(x)/60).toFixed(2).replace(".",","),ESTH[estadoHora(x)],val?.sig===sig(x)?val.obs||"":""]}));
+    try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Copiado: pegalo en Excel")}catch(x){toast("No se pudo copiar")}return}
+});
+document.addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.dataset.f){if(t.dataset.f==="mias")F.mias=t.checked;else{F[t.dataset.f]=t.value;if(t.dataset.f==="rango")F.dia=""}render();return}
+  if(t.dataset.vf){VF[t.dataset.vf]=t.value;render();return}
+  if(t.dataset.vh){VH.tipo=t.value;VH.open=true;render();return}
+  if(t.dataset.fx){VFx[t.dataset.fx]=t.value;render();return}
+  if(t.dataset.tb){VT[t.dataset.tb]=t.value;render();return}
+  if(t.id==="v-pe"||t.id==="p-pe"){const w=document.getElementById(t.id.slice(0,1)+"-pmw");if(w)w.hidden=t.value!=="RECHAZADO";return}
+  if(t.id==="ck-f"){const fs=[...t.files].slice(0,4-CK.fotos.length);for(const f of fs){try{CK.fotos.push(await achicar(f))}catch(e){}}t.value="";const w=$("#ck-fp");w.innerHTML="";CK.fotos.forEach(c=>{const i=document.createElement("img");i.src=c.toDataURL("image/jpeg",.6);i.alt="Foto";w.appendChild(i)});return}
+  if(t.dataset.act==="factImp"){const v=visById(t.dataset.id);if(v)db.doc("visitas/"+v.id).update({importe:t.value?Number(t.value):""}).then(()=>toast("Importe guardado")).catch(fail);return}
+  if(t.dataset.act==="factEst"){const v=visById(t.dataset.id);if(!v)return;const f={...(v.fact||{}),estado:t.value};if(t.value==="facturada"&&!f.fechaFact)f.fechaFact=ymd(new Date());if(t.value==="cobrada")f.fechaCobro=ymd(new Date());db.doc("visitas/"+v.id).update({fact:f}).then(()=>toast("Estado: "+FACT_EST[t.value])).catch(fail);return}
+  if(t.dataset.act==="factNro"){const v=visById(t.dataset.id);if(v)db.doc("visitas/"+v.id).update({fact:{...(v.fact||{}),estado:factEst(v),nro:t.value.trim().slice(0,30)}}).then(()=>toast("Nº de factura guardado")).catch(fail);return}
+  if(t.dataset.vv){VV[t.dataset.vv]=t.value;render();return}
+  if(t.dataset.pf){VC[t.dataset.pf]=t.value;render();return}
+  if(t.dataset.vl){VL[t.dataset.vl]=t.value;if(t.dataset.vl==="tipo"&&t.value==="rango"){const[d,h]=[VL.mes+"-01",finMes(VL.mes)];VL.desde=VL.desde||d;VL.hasta=VL.hasta||h}render(false);return}
+  if(t.dataset.act==="tarifa"){const v=Math.max(0,Number(t.value)||0);db.doc("tarifas/"+safeId(t.dataset.id)).set({valorHora:v,ts:Date.now(),por:me}).then(()=>toast("Valor hora guardado")).catch(fail);return}
+  if(t.dataset.act==="adj"){(VLadj[t.dataset.id]=VLadj[t.dataset.id]||{})[t.dataset.k]=t.value;render();return}
+  if(t.dataset.act==="cfg"){const v=Number(t.value);if(!(v>=0))return;const n={...cfg(),[t.dataset.k]:v};db.doc("config/liquidacion").set(n).then(()=>toast("Parámetros guardados")).catch(fail);return}
+  if(t.dataset.act==="asignar"&&t.value){const v=visById(t.dataset.id);if(v)upd(v.id,{tecnicos:[...new Set([...(v.tecnicos||[]),t.value])]});return}
+  if(t.dataset.act==="mrol"){db.doc("miembros/"+t.dataset.id).update({rol:t.value,permisos:PRESET[t.value]}).then(()=>toast("Rol y permisos actualizados")).catch(fail);return}
+  if(t.dataset.act==="mperm"){db.doc("miembros/"+t.dataset.id).update({permisos:{...permsDe(S.miembros[t.dataset.id]),[t.dataset.k]:t.checked}}).then(()=>toast("Permiso actualizado")).catch(fail);return}
+  if(t.dataset.act==="mnombre"){const v=t.value.trim().slice(0,60);if(v)db.doc("miembros/"+t.dataset.id).update({nombre:v}).then(()=>toast("Nombre guardado")).catch(fail);return}
+});
+document.addEventListener("input",e=>{if(e.target.dataset.f==="q"){F.q=e.target.value;clearTimeout(F._t);F._t=setTimeout(render,250)}
+  if(e.target.id==="v-dir"||e.target.id==="v-loc"){const a=$("#v-maps");if(a)a.href=mapsRuta($("#v-dir").value,$("#v-loc").value);const k=kmSugerido($("#v-loc").value,$("#v-dir").value,editVis),km=$("#v-km");if(km)km.placeholder=k?"Sugerido: "+k:"Ej.: 40"}
+  if(e.target.id==="v-fecha"){const sv=$("#v-veh");if(sv){const val=sv.value;sv.outerHTML=vehSelect("v-veh",val,e.target.value,editVis)}}});
+document.addEventListener("submit",async e=>{const f=e.target;if(f.id==="fvis")return saveVis(e);if(f.id==="fhora")return saveHora(e);
+  if(f.classList.contains("fqv")){e.preventDefault();const id=f.dataset.id,v=visById(id);if(!v)return;const g=k=>document.getElementById(k+id)?.value?.trim()??"";
+    const d={},n=Date.now(),fe=g("qv-f-"),ho=g("qv-h-"),t=g("qv-t-"),c=g("qv-c-");
+    if(fe&&fe!==v.fecha)d.fecha=fe;if(ho&&ho!==v.hora)d.hora=ho;
+    const ve=document.getElementById("qv-v-"+id);if(ve&&ve.value!==(v.vehiculoId||""))d.vehiculoId=ve.value;
+    const kk=document.getElementById("qv-k-"+id);if(kk&&kk.value!==String(v.km??""))d.km=kk.value?Number(kk.value):"";
+    if(t){d.tecnicos=[...new Set([...(v.tecnicos||[]),t])];d.asign={[t]:{por:me,ts:n}}}
+    if(!Object.keys(d).length&&!c){VC.q="";render(false);return}
+    try{if(Object.keys(d).length)await db.doc("visitas/"+id).update({...conCambio(v,d),modificado:n});
+      if(c)await db.collection("comentarios").add({visitaId:id,autor:me,para:t||"",texto:c.slice(0,600),ts:n+1});
+      if(d.fecha){VC.dia=d.fecha;VC.mes=d.fecha.slice(0,7)}VC.q="";toast(t?"Asignado: "+nom(t)+" recibió el aviso":"Visita actualizada");render(false);
+      const nv={...v,...d};if(t)avisoWA([t],msgVis(nv,"te asigné una visita"+(c?" ("+c+")":"")));else if(d.fecha||d.hora)avisoWA(nv.tecnicos||[],msgVis(nv,"cambié el horario de la visita"))}catch(x){fail(x)}return}
+  if(f.classList.contains("fqp")){e.preventDefault();const id=f.dataset.id,g=k=>document.getElementById(k+id).value;
+    const d={fecha:g("qp-f-"),resp:g("qp-r-"),prioridad:g("qp-p-"),tipo:g("qp-t-"),modificado:Date.now()};
+    const pp=S.pends.find(x=>x.id===id);try{await db.doc("pendientes/"+id).update(conCambioP(pp,d));if(d.fecha&&VC.dia){VC.dia=d.fecha;VC.mes=d.fecha.slice(0,7)}VC.q="";toast("Pendiente actualizado");render(false)}catch(x){fail(x)}return}
+  if(f.id==="fpend"){e.preventDefault();const g=i=>$("#"+i).value.trim();const d={titulo:g("p-tit").slice(0,120),tipo:g("p-tipo"),cliente:g("p-cli"),telefono:g("p-tel"),direccion:g("p-dir"),fecha:g("p-fec"),prioridad:g("p-pri"),resp:g("p-resp"),notas:g("p-not").slice(0,1000),modificado:Date.now()};{const pr=leerPresu("p"),op=VC.edit&&S.pends.find(x=>x.id===VC.edit);if(pr)pr.ts=(op?.presu?.estado===pr.estado&&op?.presu?.ts)||Date.now();d.presu=pr}
+    if(!d.titulo)return toast("Escribí qué hay que hacer");
+    try{if(VC.edit)await db.doc("pendientes/"+VC.edit).update(conCambioP(S.pends.find(x=>x.id===VC.edit),d));else await db.collection("pendientes").add({...conCambioP(null,d),estado:"abierto",creadoPor:me,creado:Date.now()});
+      if(d.fecha)VC.mes=d.fecha.slice(0,7);VC.form=false;VC.edit=null;toast("Pendiente guardado");render(false)}catch(x){fail(x)}return}
+  if(f.classList.contains("fcierre")){e.preventDefault();return guardarCierre(f)}
+  if(f.classList.contains("fenc")){e.preventDefault();const id=f.dataset.id;if(!CK?.punt)return toast("Elegí un puntaje");try{await db.doc("visitas/"+id).update({encuesta:{puntaje:CK.punt,comentario:$("#en-c").value.trim().slice(0,300),ts:Date.now(),via:"Registrada por "+nom(me)}});toast("Encuesta guardada");abrirCierre(id,true)}catch(x){fail(x)}return}
+  if(f.classList.contains("fmat")){e.preventDefault();const g=i=>document.getElementById(i)?.value.trim()??"";const d={nombre:g("mt-n").slice(0,80),unidad:g("mt-u").slice(0,12)||"u.",costo:g("mt-c")?Number(g("mt-c")):"",minimo:g("mt-m")?Number(g("mt-m")):"",modificado:Date.now()};if(!d.nombre)return toast("Poné el nombre");
+    try{if(VS.edit)await db.doc("materiales/"+VS.edit).update(d);else{const r=await db.collection("materiales").add({...d,activo:true,creado:Date.now()});const ini=Number(g("mt-i"));if(ini)await db.collection("movstock").add({materialId:r.id,cant:ini,nota:"Stock inicial",ts:Date.now(),por:me})}VS.edit=null;toast("Material guardado");render(false)}catch(x){fail(x)}return}
+  if(f.classList.contains("fing")){e.preventDefault();const id=f.dataset.id,c=Number(document.getElementById("ig-"+id).value);if(!c)return toast("Poné la cantidad");try{await db.collection("movstock").add({materialId:id,cant:c,nota:document.getElementById("in-"+id).value.trim().slice(0,120)||"Ingreso",ts:Date.now(),por:me});toast("Stock actualizado");render(false)}catch(x){fail(x)}return}
+  if(f.classList.contains("fcostos")){e.preventDefault();try{await db.doc("config/costos").set({...costos(),costoKmExtra:Number($("#cx-km").value)||0});toast("Guardado")}catch(x){fail(x)}return}
+  if(f.id==="fveh"){e.preventDefault();const g=i=>$("#"+i).value.trim(),num=i=>g(i)===""?"":Number(g(i));
+    const d={nombre:g("ve-n").slice(0,40),patente:g("ve-p").toUpperCase().slice(0,12),modelo:g("ve-m").slice(0,60),consumo:num("ve-c"),kmInicial:num("ve-k"),kmService:num("ve-s"),vtv:g("ve-v"),seguro:g("ve-g"),notas:g("ve-o").slice(0,200),modificado:Date.now()};
+    if(!d.nombre)return toast("Poné un nombre al vehículo");
+    const old=VV.edit&&vehById(VV.edit);if(!old||String(old.kmInicial)!==String(d.kmInicial))d.altaFecha=addD(ymd(new Date()),1);
+    try{if(VV.edit)await db.doc("vehiculos/"+VV.edit).update(d);else await db.collection("vehiculos").add({...d,activo:true,creado:Date.now(),creadoPor:me});VV.edit=null;toast("Vehículo guardado");render(false)}catch(x){fail(x)}return}
+  if(f.classList.contains("fflota")){e.preventDefault();try{await db.doc("config/flota").set({base:$("#fl-b").value.trim().slice(0,160),precioLitro:Number($("#fl-p").value)||0});toast("Datos de flota guardados")}catch(x){fail(x)}return}
+  if(f.id==="fsol"){e.preventDefault();const n=$("#r-nombre").value.trim().slice(0,60);if(!n)return toast("Escribí tu nombre");
+    try{await db.doc("solicitudes/"+me).set({nombre:n,telefono:$("#r-tel").value.trim().slice(0,30),rol:$("#r-rol").value,ts:Date.now()});S.editSol=0;toast("Solicitud enviada");render(false)}catch(x){fail(x)}return}
+  if(f.classList.contains("fyo")){e.preventDefault();const n=$("#yo-nombre").value.trim().slice(0,60);if(!n)return;
+    try{await db.doc("miembros/"+me).set({nombre:n,rol:"admin",permisos:PRESET.admin,estado:"activo",alta:Date.now(),aprobadoPor:me});toast("Usuario registrado")}catch(x){fail(x)}return}
+  if(f.classList.contains("fcom")){e.preventDefault();const id=f.dataset.id,inp=document.getElementById("cm-"+id),t=inp.value.trim();if(!t)return;
+    try{await db.collection("comentarios").add({visitaId:id,autor:me,texto:t.slice(0,600),ts:Date.now()});inp.value="";marcarVisto([id]);render();document.getElementById("cm-"+id)?.focus()}catch(x){fail(x)}return}
+  if(f.classList.contains("fasig")){e.preventDefault();const id=f.dataset.id,v=visById(id),t=document.getElementById("as-"+id).value,c=document.getElementById("ac-"+id).value.trim();if(!v||!t)return;
+    try{const n=Date.now();await db.doc("visitas/"+id).update({tecnicos:[...new Set([...(v.tecnicos||[]),t])],asign:{[t]:{por:me,ts:n}},modificado:n});
+      if(c)await db.collection("comentarios").add({visitaId:id,autor:me,para:t,texto:c.slice(0,600),ts:n+1});
+      openA.delete(id);if(c)openC.add(id);render(false);toast("Asignado: "+nom(t)+" recibió el aviso");avisoWA([t],msgVis(v,"te asigné una visita"+(c?" ("+c+")":"")))}catch(x){fail(x)}}
+});
+document.addEventListener("pointerdown",unlockAudio,true);document.addEventListener("keydown",e=>{unlockAudio();if(e.key==="Escape"&&!$("#more").hidden){$("#more").hidden=true}if(e.key==="Escape"&&!$("#np").hidden){$("#np").hidden=true;$("#bell").focus()}if(e.key==="Escape"&&!$("#modal").hidden&&!CK?.firma){$("#modal").hidden=true;CK=null}},true);
+window.addEventListener("hashchange",()=>{if(view()!=="nueva"){editVis=null;fromPend=null;VC.preVis=""}render()});
+
+function sub(path,key,fn){
+  db.collection(path).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache){loaded[key]=1;if(Object.values(loaded).every(Boolean)){clearTimeout(timer);if(err.startsWith("No se pudo"))err=""}}if(key==="m")loaded.m=1;render();loadNames()},
+   e=>{loaded[key]=1;err="Se perdió la conexión con la base de datos. Recargá la página.";render()});
+}
+async function initDesktop(){
+  try{desktop=await claude.use("desktop");if(!desktop)return;
+    if(desktop.notification){deskPerm=await desktop.permissions.state("notifications").catch(()=>"");
+      const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle="#fff";x.beginPath();x.roundRect?x.roundRect(0,0,256,256,48):x.rect(0,0,256,256);x.fill();const s=img.height;x.drawImage(img,0,0,s,s,24,24,208,208);desktop.app.dock.setIcon(c.toDataURL("image/png")).catch(()=>{})};img.src="logo.png";}
+    else deskInst=await desktop.install?.state().catch(()=>"")||"";
+  }catch(e){}
+}
+(async()=>{
+  try{
+    [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(user){me=await user.id();isAdmin=!!(await user.canEdit());const w=await user.can("data.write");readOnly=w===false;S.names[me]=(await user.me())?.name||"Yo"}
+    if(!db||!me){db=null;render();return}
+    timer=setTimeout(()=>{err="No se pudo conectar con la base de datos todavía; los datos pueden estar desactualizados.";loaded.m=1;render()},10000);
+    sub("miembros","m",s=>{S.miembros={};s.docs.forEach(d=>S.miembros[d.id]=d.data())});
+    sub("visitas","v",s=>{S.visitas=s.docs.map(d=>({id:d.id,...d.data()}))});
+    sub("horas","h",s=>{S.horas=s.docs.map(d=>({id:d.id,...d.data()}))});
+    sub("validaciones","val",s=>{S.val={};s.docs.forEach(d=>S.val[d.id]=d.data())});
+    sub("materiales","mt",s=>{S.mats=s.docs.map(d=>({id:d.id,...d.data()}))});
+    sub("movstock","ms",s=>{S.movs=s.docs.map(d=>({id:d.id,...d.data()}))});
+    sub("cierres","ci",s=>{S.cierres={};s.docs.forEach(d=>S.cierres[d.id]=d.data())});
+    db.doc("config/costos").onSnapshot(d=>{S.costos=d.exists?d.data():null;render()},()=>{});
+    sub("vehiculos","vh",s=>{S.vehs=s.docs.map(d=>({id:d.id,...d.data()}))});
+    db.doc("config/flota").onSnapshot(d=>{S.flota=d.exists?d.data():null;render()},()=>{});
+    sub("pendientes","p",s=>{S.pends=s.docs.map(d=>({id:d.id,...d.data()}))});
+    sub("comentarios","c",s=>{S.coms=s.docs.map(d=>({id:d.id,...d.data()}))});
+    db.doc("solicitudes/"+me).onSnapshot(d=>{S.miSol=d.exists?d.data():null;render()},()=>{});
+    if(isAdmin){
+      db.collection("solicitudes").onSnapshot(s=>{S.sols={};s.docs.forEach(d=>{if(d.id!==me||!S.miembros[me])S.sols[d.id]=d.data()});render()},()=>{});
+      db.collection("tarifas").onSnapshot(s=>{S.tarifas={};s.docs.forEach(d=>S.tarifas[d.id]=d.data());render()},()=>{});
+      db.collection("liquidaciones").onSnapshot(s=>{S.liqs={};s.docs.forEach(d=>S.liqs[d.id]=d.data());render()},()=>{});
+      db.doc("config/liquidacion").onSnapshot(d=>{S.cfg=d.exists?d.data():null;render()},()=>{});
+    }
+    estRef=db.doc("data/users/"+me+"/estado");
+    estRef.onSnapshot(d=>{
+      if(d.exists)S.est=d.data();
+      else if(!d.metadata.fromCache&&!S._estInit){S._estInit=1;const o={desde:Date.now()-7*864e5,vistos:{}};S.est=o;estRef.set(o).catch(()=>{})}
+      if(!d.metadata.fromCache)loaded.e=1;render();
+    },()=>{loaded.e=1;render()});
+    initDesktop();
+  }catch(e){err="No se pudo iniciar la app.";render()}
+})();
+}
+</script>
+</body>
+</html>

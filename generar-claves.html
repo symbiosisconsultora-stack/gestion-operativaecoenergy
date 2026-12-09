@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generar claves de notificaciones</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px;color:#2f2f33}
+button{font:700 16px system-ui;padding:12px 18px;border:0;border-radius:10px;background:#0080bb;color:#fff;cursor:pointer}
+label{display:block;font-weight:700;margin:18px 0 4px}textarea{width:100%;box-sizing:border-box;font:14px ui-monospace,monospace;padding:10px;border:1px solid #ccc;border-radius:8px;min-height:64px}
+.n{font-size:14px;color:#666}.w{background:#fff4e5;border:1px solid #f0b46b;border-radius:10px;padding:10px 14px}</style></head>
+<body><h1>Claves de notificaciones (VAPID)</h1>
+<p>Esta página genera, en tu propio navegador, el par de claves que usa el servidor para enviar notificaciones. No se manda nada a internet.</p>
+<button id="g">Generar claves</button>
+<label for="pub">Clave PÚBLICA → va en <code>config.js</code> (VAPID_PUBLIC_KEY) y en los secretos de Supabase</label><textarea id="pub" readonly></textarea>
+<label for="priv">Clave PRIVADA → solo en los secretos de Supabase (VAPID_PRIVATE_KEY)</label><textarea id="priv" readonly></textarea>
+<label for="sec">Secreto del disparador → WEBHOOK_SECRET y en <code>supabase/push.sql</code></label><textarea id="sec" readonly></textarea>
+<p class="w">Guardá estas claves en un lugar seguro. La privada y el secreto <b>no</b> van en GitHub. Si las perdés, generá nuevas: los dispositivos tendrán que volver a activar las notificaciones.</p>
+<script>
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+document.getElementById("g").onclick=async()=>{
+  const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const raw=await crypto.subtle.exportKey("raw",kp.publicKey);const jwk=await crypto.subtle.exportKey("jwk",kp.privateKey);
+  document.getElementById("pub").value=b64u(raw);document.getElementById("priv").value=jwk.d;
+  document.getElementById("sec").value=b64u(crypto.getRandomValues(new Uint8Array(32)));
+};
+</script></body></html>

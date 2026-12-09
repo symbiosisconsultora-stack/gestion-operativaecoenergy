@@ -1,7 +1,7 @@
 // Completá con los datos de tu proyecto (ver GUIA.md)
 window.APP_CONFIG = {
   // Supabase > Project Settings > API
-  SUPABASE_URL: "https://iopgiyvwczbdrexkoimw.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://iopgiyvwczbdrexkoimw.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_zfuyrVlEUj-I90mPo-OXSg_XqfD8cch",
   STORAGE_BUCKET: "fotos",
   // Clave PÚBLICA de notificaciones (la generás con herramientas/generar-claves.html)

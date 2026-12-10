@@ -88,10 +88,11 @@ if(pushOK())window.__pushSubscribe=pushSubscribe;
 let ready;const listo=new Promise(r=>ready=r);
 function loginUI(msg){
   const w=document.createElement("div");w.id="login";w.innerHTML=`<style>
-  #login{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#eef7ef,#e5f3fb);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Nunito,system-ui,sans-serif}
+  #login{color-scheme:light;position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#eef7ef,#e5f3fb);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Nunito,system-ui,sans-serif}
   #login .box{background:#fff;color:#2f2f33;border-radius:18px;max-width:400px;width:100%;padding:26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.12)}
   #login img{height:54px;display:block;margin:0 auto 6px}#login h1{text-align:center;font-size:22px;margin:0 0 18px;color:#4d4c50}
   #login label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}#login input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid #d9d7d0;border-radius:10px;padding:8px 12px;font:16px Nunito,system-ui}
+  #login input{background:#fff;color:#2f2f33}#login input:-webkit-autofill{-webkit-text-fill-color:#2f2f33;box-shadow:0 0 0 1000px #fff inset}
   #login button{width:100%;min-height:48px;border-radius:10px;border:0;background:#0080bb;color:#fff;font:700 16px Nunito,system-ui;margin-top:16px;cursor:pointer}
   #login .lnk{background:none;color:#0080bb;margin-top:8px;min-height:40px}#login .m{margin-top:12px;font-size:14px;text-align:center;color:#b3261e}#login .ok{color:#137a43}</style>
   <form class="box" id="lf"><img src="logo.png" alt="EcoEnergy"><h1>Agenda técnica</h1>

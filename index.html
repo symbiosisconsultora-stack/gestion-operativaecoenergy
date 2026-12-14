@@ -199,6 +199,16 @@ body.orgon{overflow:hidden}body.orgon main{padding-bottom:0}
 .orghead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .orgup{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin:0}
 @media(max-width:700px){#orgwrap{bottom:calc(68px + env(safe-area-inset-bottom))}}
+#helpbtn{position:fixed;right:18px;bottom:20px;z-index:22;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 16px 6px 8px;border:0;border-radius:99px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+#helpbtn span{width:38px;height:38px;border-radius:50%;background:#fff;color:#1e9468;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+#helpbtn[hidden],#help[hidden]{display:none}
+#help{position:fixed;right:16px;bottom:84px;width:min(460px,calc(100vw - 32px));max-height:min(78vh,720px);overflow:auto;z-index:29;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:16px 18px}
+#help .man{max-width:none;margin-bottom:18px}#help .man h3{font-size:18px}#help h2{font-size:22px}#help .mancol{font-size:15px}
+.orgmas{position:relative}.orgmas summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px}.orgmas summary::-webkit-details-marker{display:none}
+.orgmas>div{position:absolute;right:0;top:42px;z-index:6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 26px rgba(0,0,0,.15);white-space:nowrap}
+.orgst{font-weight:700}
+body.orgon #helpbtn{right:auto;left:18px}
+@media(max-width:700px){#helpbtn{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;padding:6px}#helpbtn b{display:none}#help{left:0;right:0;bottom:0;top:0;width:100%;max-height:none;border-radius:0}}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:4px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 @media(max-width:760px){.vis{grid-template-columns:70px minmax(0,1fr)}.vis .a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}.vis .t b{font-size:26px}
@@ -218,6 +228,8 @@ body.orgon{overflow:hidden}body.orgon main{padding-bottom:0}
 <nav id="bnav" aria-label="Secciones"></nav>
 <div id="more" hidden role="dialog" aria-label="Todas las secciones"></div>
 <div id="np" hidden role="dialog" aria-label="Avisos"></div>
+<button id="helpbtn" hidden data-act="help" aria-label="Ayuda rápida"><span>?</span><b>Ayuda</b></button>
+<div id="help" hidden role="dialog" aria-label="Ayuda rápida"></div>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-label="Cierre de visita"></div>
 <script>
 {
@@ -241,6 +253,7 @@ const fdur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+" h"+(r?" "+pad(r):""
 const sig=h=>[h.fecha,h.entrada,h.salida,h.visitaId||""].join("|");
 
 let db=null,user=null,me=null,isAdmin=false,readOnly=false;
+const MOD={stock:false,facturacion:false};
 const S={mats:[],movs:[],cierres:{},costos:null,vehs:[],flota:null,pends:[],visitas:[],horas:[],val:{},miembros:{},names:{},coms:[],est:null,tarifas:{},liqs:{},cfg:null,sols:{},miSol:null},loaded={v:0,h:0,val:0,m:0,c:0,e:0,p:0,vh:0,mt:0,ms:0,ci:0};
 const F={rango:"semana",dia:"",estado:"",tec:"",q:"",mias:false};
 const VF={estado:"pendiente",tec:"",mes:ymd(new Date()).slice(0,7)};
@@ -378,12 +391,11 @@ function tabs(){
   if(can("agendar"))t.push(["nueva",editVis?"Editar visita":"Nueva visita"]);
   if(can("tomar"))t.push(["horas","Mis horas"]);
   if(can("validar"))t.push(["validacion","Validación de horas"]);
-  if(can("agendar")||can("validar"))t.push(["facturacion","Facturación"]);
-  t.push(["stock","Stock"+(stockBajo().length?` (${stockBajo().length}!)`:"")]);
+  if(MOD.facturacion&&(can("agendar")||can("validar")))t.push(["facturacion","Facturación"]);
+  if(MOD.stock)t.push(["stock","Stock"+(stockBajo().length?` (${stockBajo().length}!)`:"")]);
   if(can("agendar")||can("config")||can("tomar"))t.push(["vehiculos","Vehículos"]);
   if(can("liquidar"))t.push(["liquidacion","Liquidación"]);
   if(can("config"))t.push(["organigrama","Organigrama"],["config","Configuración"]);
-  t.push(["ayuda","Manual de uso"]);
   return t;
 }
 const ICO={tablero:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pendientes:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
@@ -413,7 +425,7 @@ function render(keep=true){
   $("#who").innerHTML=me?`${esc(nom(me))} <span>${esc(ROLES[r]||"Sin rol")}</span>`:"Sin sesión";
   const v=view();
   $("#nav").innerHTML=r?tabs().map(([k,l])=>`<a href="#${k}" ${k===v?'aria-current="page"':""}>${l}</a>`).join(""):"";
-  renderBnav(r,v);sndHint();
+  renderBnav(r,v);sndHint();$("#helpbtn").hidden=!r;
   let h=err?`<div class="msg err">${esc(err)}</div>`:"";
   if(!db){$("#main").innerHTML=h+`<div class="msg">Para usar la agenda tenés que ingresar con tu cuenta. Si ya ingresaste, esperá unos segundos.</div>`;return}
   if(!loaded.m){$("#main").innerHTML=h+`<div class="msg">Cargando agenda…</div>`;return}
@@ -507,7 +519,7 @@ function card(v){
   <div><h3>${esc(v.cliente)}</h3><span class="tag">${esc(v.tipo)}</span>${v.prioridad&&v.prioridad!=="Normal"?`<span class="tag p-${esc(v.prioridad)}">${esc(v.prioridad)}</span>`:""}
   <p>${esc(v.direccion)}${v.localidad?", "+esc(v.localidad):""} · <a href="${esc("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([v.direccion,v.localidad,"Argentina"].filter(Boolean).join(", ")))}" target="_blank" rel="noopener" style="white-space:nowrap;font-weight:700;color:var(--acc)">Cómo llegar</a>${v.telefono?` · <span style="white-space:nowrap">${esc(v.telefono)}</span>`:""}${v.contacto?" · "+esc(v.contacto):""}</p>
   ${v.vehiculoId||kmDe(v)?`<p class="n">${v.vehiculoId?`Vehículo: <b style="color:var(--ink)">${esc(vehNom(vehById(v.vehiculoId))||"dado de baja")}</b>`:"Sin vehículo"}${kmDe(v)?` · ≈ ${kmDe(v)} km ida y vuelta`:""}${choques(v).length?` · <span style="color:var(--bad);font-weight:700">también en ${choques(v).map(o=>esc(o.hora+" "+o.cliente)).join(", ")}</span>`:""}</p>`:""}
-  ${v.presu||st==="realizada"?`<p class="n">${presuTag(v.presu)}${st==="realizada"?`<span class="tag">${FACT_EST[factEst(v)]}${importeDe(v)?" · "+money(importeDe(v)):""}</span>${v.encuesta?.puntaje?`<span class="tag stars-t">${"★".repeat(v.encuesta.puntaje)}</span>`:""}`:""}</p>`:""}
+  ${v.presu||st==="realizada"?`<p class="n">${presuTag(v.presu)}${st==="realizada"?`${MOD.facturacion?`<span class="tag">${FACT_EST[factEst(v)]}${importeDe(v)?" · "+money(importeDe(v)):""}</span>`:""}${v.encuesta?.puntaje?`<span class="tag stars-t">${"★".repeat(v.encuesta.puntaje)}</span>`:""}`:""}</p>`:""}
   ${v.notas?`<p class="n">${esc(v.notas)}</p>`:""}<p class="n" style="font-size:13px">Agendó ${esc(nom(v.creadoPor))}</p>
   <div class="chips">${chips}</div>${asig}${coms}</div><div class="a">${a}</div></article>`;
 }
@@ -967,7 +979,7 @@ function vTablero(){
   <div class="kpis">${kp(`${R.length} <small style="font-size:16px;color:var(--mut)">de ${act.length}</small>`,"visitas realizadas / agendadas")}${kp(dias.length?avg(dias).toFixed(1).replace(".",",")+" días":"—","demora promedio pedido → visita")}
   ${kp(act.length?Math.round(reprog/act.length*100)+"%":"—",`visitas reprogramadas (${reprog})`)}${kp(enc.length?avg(enc.map(v=>v.encuesta.puntaje)).toFixed(1).replace(".",",")+" / 5":"—",`satisfacción del cliente (${enc.length} respuesta${enc.length===1?"":"s"})`)}
   ${kp(hsTot?Math.round(hsProd/hsTot*100)+"%":"—",`productividad: tiempo en trabajos sobre jornada (${fdur(hsProd)} de ${fdur(hsTot)})`)}${kp(efReal?Math.round(efReal/efEst*100)+"%":"—",`tiempo real sobre estimado (${efV.length} trabajo${efV.length===1?"":"s"})`,efReal?`<div class="note" style="color:${efReal>efEst*1.15?"var(--bad)":"var(--ok)"}">${efReal>efEst*1.15?"tardan más de lo previsto":efReal<efEst*.85?"más rápido que lo previsto":"dentro de lo previsto"}</div>`:"")}${kp(kmV.length?Math.round(avg(kmV.map(kmDe)))+" km":"—","km promedio por visita")}
-  ${kp(money0(fact),"facturable del mes",`<div class="note" style="color:var(--mut)">cobrado ${money0(cob)}</div>`)}${adm?kp(`<em style="font-style:normal;color:${marg<0?"var(--bad)":"var(--ok)"}">${money0(marg)}</em>`,"margen estimado del mes"):""}</div>`;
+  ${MOD.facturacion?kp(money0(fact),"facturable del mes",`<div class="note" style="color:var(--mut)">cobrado ${money0(cob)}</div>`)+(adm?kp(`<em style="font-style:normal;color:${marg<0?"var(--bad)":"var(--ok)"}">${money0(marg)}</em>`,"margen estimado del mes"):""):""}</div>`;
   const bars=(rows,unit="")=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(([l,n])=>`<div class="bar-row"><span>${esc(l)}</span><div class="bar-t"><i style="width:${n/mx*100}%"></i></div><b>${n}${unit}</b></div>`).join(""):`<p class="note">Sin datos este mes.</p>`};
   const porTec=tecnicos().map(t=>[nom(t),R.filter(v=>(v.tecnicos||[]).includes(t)).length]).sort((a,b)=>b[1]-a[1]);
   const porTipo=TIPOS.map(t=>[t,act.filter(v=>v.tipo===t).length]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
@@ -979,19 +991,19 @@ function vTablero(){
   const items=[...S.visitas,...S.pends].filter(x=>x.presu&&ymd(new Date(x.presu.ts||x.creado||0)).startsWith(m));
   const nP=items.filter(x=>["EMITIDO","ENVIADO","ACEPTADO","RECHAZADO"].includes(x.presu.estado)).length,nA=items.filter(x=>x.presu.estado==="ACEPTADO").length,nR=items.filter(x=>x.presu.estado==="RECHAZADO").length;
   const inst=R.filter(v=>INSTAL.includes(v.tipo)).length,cobr=R.filter(v=>INSTAL.includes(v.tipo)&&factEst(v)==="cobrada").length;
-  const fun=[["Consultas y relevamientos",cons],["Presupuestos emitidos",nP],["Presupuestos aceptados",nA],["Instalaciones realizadas",inst],["Instalaciones cobradas",cobr]],fmx=Math.max(1,...fun.map(f=>f[1]));
+  let fun=[["Consultas y relevamientos",cons],["Presupuestos emitidos",nP],["Presupuestos aceptados",nA],["Instalaciones realizadas",inst]],fmx=Math.max(1,...fun.map(f=>f[1]));if(MOD.facturacion)fun.push(["Instalaciones cobradas",cobr]);
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Embudo comercial · del pedido al cobro</h3><div class="fun">${fun.map(([l,n],i)=>`<div class="fun-r"><span>${l}</span><div class="fun-b"><i style="width:${Math.max(4,n/fmx*100)}%;opacity:${1-i*.12}"></i></div><b>${n}</b></div>`).join("")}</div>
    <p class="note">Conversión de presupuestos: ${nP?Math.round(nA/nP*100)+"% aceptados":"—"}${nR?` · ${nR} rechazado${nR>1?"s":""}`:""}. Los presupuestos se registran en cada visita o pendiente con el número del Presupuestador.</p></div>`;
   // alertas
   const mant=S.pends.filter(p=>p.estado!=="hecho"&&p.estado!=="coordinado"&&p.origen==="mantenimiento"&&p.fecha&&p.fecha<=addD(hoy,60)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const aFact=S.visitas.filter(v=>v.estado==="realizada"&&factEst(v)==="a_facturar"),vAl=vehs().flatMap(x=>alertas(x).map(a=>x.nombre+": "+a[1])),bajo=stockBajo(),malas=S.visitas.filter(v=>v.encuesta?.puntaje&&v.encuesta.puntaje<=3&&v.fecha?.startsWith(m));
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Para atender</h3><div class="alist">
-   ${aFact.length?`<a href="#facturacion" class="al">${aFact.length} trabajo${aFact.length>1?"s":""} realizado${aFact.length>1?"s":""} sin facturar · ${money(aFact.reduce((s,v)=>s+importeDe(v),0))}</a>`:""}
+   ${MOD.facturacion&&aFact.length?`<a href="#facturacion" class="al">${aFact.length} trabajo${aFact.length>1?"s":""} realizado${aFact.length>1?"s":""} sin facturar · ${money(aFact.reduce((s,v)=>s+importeDe(v),0))}</a>`:""}
    ${mant.map(p=>`<a href="#pendientes" class="al">Mantenimiento ${esc(fcorta(p.fecha))}: ${esc(p.cliente||p.titulo)}</a>`).join("")}
-   ${bajo.map(x=>`<a href="#stock" class="al">Reponer ${esc(x.nombre)}: quedan ${stockDe(x)} ${esc(x.unidad||"")}</a>`).join("")}
+   ${(MOD.stock?bajo:[]).map(x=>`<a href="#stock" class="al">Reponer ${esc(x.nombre)}: quedan ${stockDe(x)} ${esc(x.unidad||"")}</a>`).join("")}
    ${vAl.map(t=>`<a href="#vehiculos" class="al">${esc(t)}</a>`).join("")}
    ${malas.map(v=>`<a href="#agenda" class="al">Cliente insatisfecho (${v.encuesta.puntaje}/5): ${esc(v.cliente)}${v.encuesta.comentario?" — "+esc(v.encuesta.comentario):""}</a>`).join("")}
-   ${!aFact.length&&!mant.length&&!bajo.length&&!vAl.length&&!malas.length?`<p class="note">Nada pendiente de atención.</p>`:""}</div></div>`;
+   ${!(MOD.facturacion&&aFact.length)&&!mant.length&&!(MOD.stock&&bajo.length)&&!vAl.length&&!malas.length?`<p class="note">Nada pendiente de atención.</p>`:""}</div></div>`;
   return h;
 }
 
@@ -1014,17 +1026,18 @@ function abrirCierre(id,soloVer){
     md.innerHTML=`<form class="mbox fcierre" data-id="${esc(id)}"><div class="nphead"><h2>Cerrar visita · ${esc(v.cliente)}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
     <h3>1. Checklist</h3>${CHECK.map(([k,l])=>`<label class="chk ckl"><input type="checkbox" id="ck-${k}"> ${l}</label>`).join("")}
     <label for="ck-obs" style="margin-top:8px">Observaciones</label><textarea id="ck-obs" maxlength="800" placeholder="Qué se hizo, pendientes, recomendaciones"></textarea>
-    <h3>2. Materiales usados</h3><div id="ck-mats"></div>${mats.length?`<div class="acts"><select id="ck-ms" style="flex:1 1 200px">${mats.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)} (stock ${stockDe(m)})</option>`).join("")}</select><input id="ck-mc" type="number" min="0" step="1" placeholder="Cant." style="width:90px"><button type="button" class="sm" data-act="ckAddMat">Agregar</button></div>`:`<p class="note">No hay materiales cargados en Stock.</p>`}
-    <h3>3. Fotos del trabajo</h3><input type="file" id="ck-f" accept="image/*" capture="environment" multiple><div class="fotos" id="ck-fp"></div><p class="note">Hasta 4 fotos. Se achican antes de guardarse.</p>
-    <h3>4. Conformidad del cliente</h3><p class="note" style="margin:0 0 6px">Pedile al cliente que firme con el dedo.</p><canvas id="ck-sig" class="sig" width="600" height="200" aria-label="Recuadro para la firma del cliente"></canvas><div class="acts" style="margin-top:6px"><input id="ck-fn" placeholder="Aclaración (nombre del cliente)" maxlength="80" style="flex:1 1 200px"><button type="button" class="sm" data-act="ckSigClear">Borrar firma</button></div>
-    <h3>5. Encuesta para el cliente</h3><p class="note" style="margin:0 0 6px">¿Qué tan conforme quedó con el trabajo?</p>${starsInput()}<input id="en-c" placeholder="Comentario del cliente (opcional)" maxlength="300" style="margin-top:8px">
-    <h3>6. Kilómetros y mantenimiento</h3><div class="two"><div><label for="ck-km">Km reales ida y vuelta</label><input id="ck-km" type="number" min="0" value="${esc(v.kmReal||"")}" placeholder="${esc(v.km||"")}"></div>
+    ${MOD.stock?matsHTML(mats):""}
+    <h3>2. Fotos del trabajo</h3><input type="file" id="ck-f" accept="image/*" capture="environment" multiple><div class="fotos" id="ck-fp"></div><p class="note">Hasta 4 fotos. Se achican antes de guardarse.</p>
+    <h3>3. Conformidad del cliente</h3><p class="note" style="margin:0 0 6px">Pedile al cliente que firme con el dedo.</p><canvas id="ck-sig" class="sig" width="600" height="200" aria-label="Recuadro para la firma del cliente"></canvas><div class="acts" style="margin-top:6px"><input id="ck-fn" placeholder="Aclaración (nombre del cliente)" maxlength="80" style="flex:1 1 200px"><button type="button" class="sm" data-act="ckSigClear">Borrar firma</button></div>
+    <h3>4. Encuesta para el cliente</h3><p class="note" style="margin:0 0 6px">¿Qué tan conforme quedó con el trabajo?</p>${starsInput()}<input id="en-c" placeholder="Comentario del cliente (opcional)" maxlength="300" style="margin-top:8px">
+    <h3>5. Kilómetros y mantenimiento</h3><div class="two"><div><label for="ck-km">Km reales ida y vuelta</label><input id="ck-km" type="number" min="0" value="${esc(v.kmReal||"")}" placeholder="${esc(v.km||"")}"></div>
     ${inst?`<div><label class="chk" style="margin-top:22px"><input type="checkbox" id="ck-mant" checked> Programar mantenimiento en <input id="ck-mm" type="number" min="1" max="36" value="${MANT_MESES[v.tipo]||12}" style="width:70px;min-height:36px;display:inline-block"> meses</label></div>`:"<div></div>"}</div>
     <div class="acts" style="margin-top:16px;position:sticky;bottom:0;background:var(--bg);padding:10px 0"><button class="pri" type="submit" id="ck-ok">Cerrar visita como realizada</button><button type="button" data-act="mclose">Cancelar</button></div></form>`;
     initFirma();renderCkMats();
   }
   md.hidden=false;md.querySelector("button,input")?.focus();
 }
+const matsHTML=mats=>`<h3>Materiales usados</h3><div id="ck-mats"></div>${mats.length?`<div class="acts"><select id="ck-ms" style="flex:1 1 200px">${mats.map(m=>`<option value="${esc(m.id)}">${esc(m.nombre)} (stock ${stockDe(m)})</option>`).join("")}</select><input id="ck-mc" type="number" min="0" step="1" placeholder="Cant." style="width:90px"><button type="button" class="sm" data-act="ckAddMat">Agregar</button></div>`:`<p class="note">No hay materiales cargados en Stock.</p>`}`;
 const starsInput=()=>`<div class="starsin" role="radiogroup" aria-label="Puntaje">${[1,2,3,4,5].map(n=>`<button type="button" class="star ${CK&&CK.punt>=n?"on":""}" data-act="star" data-n="${n}" aria-label="${n} de 5">★</button>`).join("")}</div>`;
 function renderCkMats(){const w=$("#ck-mats");if(!w)return;w.innerHTML=CK.mats.length?CK.mats.map((x,i)=>`<div class="acts" style="align-items:center"><span style="flex:1">${esc(x.cant)} ${esc(matById(x.id)?.unidad||"")} ${esc(matById(x.id)?.nombre||"?")}</span><button type="button" class="sm" data-act="ckDelMat" data-n="${i}">Quitar</button></div>`).join(""):`<p class="note" style="margin:0 0 6px">Ninguno cargado.</p>`}
 function initFirma(){const c=$("#ck-sig");if(!c)return;const x=c.getContext("2d");x.lineWidth=2.5;x.lineCap="round";x.strokeStyle="#17181c";let dn=false,lp=null;
@@ -1060,20 +1073,40 @@ async function guardarCierre(f){
 
 /* ---------- ORGANIGRAMA (solo administración) ---------- */
 let ORG_URL="",ORG_TS=0;
+let ORG_LAST="",ORG_TIMER=null,ORG_SAVE=null,ORG_MSG="";
 function vOrg(){
   const o=S.org;
-  let h=`<div class="orghead"><h2 style="margin:0">Organigrama y funciones</h2><div class="acts">
-   ${o?`<span class="note">Actualizado ${esc(fcorta(ymd(new Date(o.ts||0))))}${o.por?" por "+esc(nom(o.por)):""}</span><button class="sm" data-act="orgFull">Pantalla completa</button>`:""}
-   <label class="sm orgup" tabindex="0">${o?"Reemplazar archivo":"Cargar organigrama"}<input type="file" id="org-file" accept=".html,text/html" hidden></label></div></div>`;
-  if(!o)h+=`<div class="empty">Todavía no se cargó el organigrama. Tocá <b>Cargar organigrama</b> y elegí el archivo HTML (por ejemplo <i>Organigrama_EcoEnergy.html</i>). Solo administración lo puede ver.</div>`;
-  else h+=`<p class="note" style="margin:6px 0 0">Si lo editás con su modo edición, descargá el archivo con cambios y subilo acá con <b>Reemplazar archivo</b>.</p>`;
+  let h=`<div class="orghead"><div><h2 style="margin:0">Organigrama y funciones</h2>${o?`<p class="note" style="margin:4px 0 0">Para cambiar algo tocá <b>✎ Editar</b> dentro del organigrama: se guarda solo.</p>`:""}</div><div class="acts" style="align-items:center">
+   ${o?`<span class="note orgst" id="orgst">${esc(ORG_MSG||("Guardado "+fcorta(ymd(new Date(o.ts||0)))+" "+hhmm(new Date(o.ts||0))+(o.por?" · "+nom(o.por):"")))}</span><button class="sm" data-act="orgFull">Pantalla completa</button>`:""}
+   ${o?`<details class="orgmas"><summary class="sm">Más</summary><div><label class="sm orgup" tabindex="0">Reemplazar por otro archivo<input type="file" id="org-file" accept=".html,text/html" hidden></label></div></details>`
+      :`<label class="sm orgup" tabindex="0">Cargar organigrama<input type="file" id="org-file" accept=".html,text/html" hidden></label>`}</div></div>`;
+  if(!o)h+=`<div class="empty">Todavía no se cargó el organigrama. Tocá <b>Cargar organigrama</b> y elegí el archivo HTML. Solo administración lo puede ver.</div>`;
   return h;
 }
+function orgStatus(t){ORG_MSG=t;const e=document.getElementById("orgst");if(e)e.textContent=t}
+function orgWin(){try{const w=$("#orgframe").contentWindow;w.eval("S");return w}catch(e){return null}}
+function orgWatch(){
+  clearInterval(ORG_TIMER);ORG_LAST="";
+  ORG_TIMER=setInterval(()=>{
+    if($("#orgwrap").hidden||readOnly)return;const w=orgWin();if(!w)return;
+    let j;try{j=w.eval("JSON.stringify(S)")}catch(e){return}
+    if(!ORG_LAST){ORG_LAST=j;return}
+    if(j!==ORG_LAST){ORG_LAST=j;orgStatus("Cambios sin guardar…");clearTimeout(ORG_SAVE);ORG_SAVE=setTimeout(orgGuardar,1500)}
+  },1200);
+}
+async function orgGuardar(){
+  const w=orgWin();if(!w)return;let html;
+  try{html=w.eval("htmlWith(S)")}catch(e){return orgStatus("No se pudo leer el organigrama")}
+  const ts=Date.now();ORG_TS=ts;orgStatus("Guardando…");
+  try{await db.doc("organigrama/actual").set({html,nombre:S.org?.nombre||"Organigrama",ts,por:me});orgStatus("✓ Cambios guardados "+hhmm(new Date(ts)))}
+  catch(x){orgStatus("No se pudo guardar: revisá la conexión");fail(x)}
+}
+window.addEventListener("beforeunload",e=>{if(ORG_MSG==="Cambios sin guardar…"||ORG_MSG==="Guardando…"){e.preventDefault();e.returnValue=""}});
 function syncOrg(v){
   const w=$("#orgwrap"),on=v==="organigrama"&&!!S.org?.html&&can("config");
   w.hidden=!on;document.body.classList.toggle("orgon",on);
   if(on){window.scrollTo(0,0);requestAnimationFrame(()=>{const l=$("#main").lastElementChild;if(l)document.documentElement.style.setProperty("--orgtop",Math.round(l.getBoundingClientRect().bottom+10)+"px")})}
-  if(on&&(S.org.ts||0)!==ORG_TS){ORG_TS=S.org.ts||0;if(ORG_URL)URL.revokeObjectURL(ORG_URL);ORG_URL=URL.createObjectURL(new Blob([S.org.html],{type:"text/html"}));$("#orgframe").src=ORG_URL}
+  if(on&&(S.org.ts||0)!==ORG_TS){ORG_TS=S.org.ts||0;if(ORG_URL)URL.revokeObjectURL(ORG_URL);ORG_URL=URL.createObjectURL(new Blob([S.org.html],{type:"text/html"}));const fr=$("#orgframe");fr.onload=orgWatch;fr.src=ORG_URL;ORG_MSG=""}
 }
 /* ---------- CONFIGURACIÓN ---------- */
 function vConfig(){
@@ -1106,16 +1139,17 @@ function vConfig(){
 function vAyuda(){
   const S1=(t,body)=>`<section class="man"><h3>${t}</h3>${body}</section>`;
   return `<h2>Manual de uso</h2><p class="note" style="max-width:760px">Qué hace cada área en la Agenda técnica de EcoEnergy. Vos estás como <b>${esc(ROLES[rol()]||"")}</b>.</p>
-  <nav class="scroll mannav">${[["m-ingreso","Ingreso"],["m-agenda","Agenda"],["m-pend","Pendientes"],["m-veh","Vehículos"],["m-gest","Cierre y gestión"],["m-comercial","Comercial"],["m-tecnico","Técnicos"],["m-admin","Administración"],["m-avisos","Avisos"],["m-faq","Preguntas frecuentes"]].map(([k,l])=>`<a href="#ayuda" data-act="ir" data-id="${k}">${l}</a>`).join("")}</nav>
+  <div class="nphead" style="position:sticky;top:-16px;background:var(--bg);padding:6px 0;z-index:1"><b style="font-size:13px;color:var(--mut)">Ayuda rápida</b><button class="sm" data-act="helpclose">Cerrar</button></div>
+  <nav class="scroll mannav">${[["m-ingreso","Ingreso"],["m-agenda","Agenda"],["m-pend","Pendientes"],["m-veh","Vehículos"],["m-gest","Cierre y tablero"],["m-comercial","Comercial"],["m-tecnico","Técnicos"],["m-admin","Administración"],["m-avisos","Avisos"],["m-faq","Preguntas frecuentes"]].map(([k,l])=>`<a href="#ayuda" data-act="ir" data-id="${k}">${l}</a>`).join("")}</nav>
   <div class="mancol">
   <div id="m-ingreso">${S1("1. Ingreso y registro",`<ol><li>Administración te comparte el link de la app.</li><li>Entrás con tu cuenta y completás <b>Registro de usuario</b> con tu nombre, teléfono y área.</li><li>Esperás la aprobación: cuando administración la aprueba, la app se abre sola con las secciones que te corresponden.</li></ol>`)}</div>
   <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
   <div id="m-pend">${S1("Pendientes y calendario",`<ul><li>En <b>Pendientes</b> cargá lo que todavía no tiene fecha confirmada: visitas a coordinar, posibles trabajos, tareas internas o recordatorios. Podés ponerles fecha tentativa, prioridad y responsable.</li><li>El calendario del mes muestra las visitas agendadas (en azul) y los pendientes con fecha tentativa (borde punteado). Tocá un día para ver el detalle o agregar algo ese día.</li><li>Cuando se confirma, tocá <b>Agendar visita</b>: se abre el formulario con los datos cargados y el pendiente queda como coordinado. Si no era una visita, tocá <b>Hecho</b>.</li></ul>`)}</div>
   <div id="m-veh">${S1("Vehículos y kilómetros",`<ul><li>En <b>Vehículos</b> cargá cada vehículo con patente, consumo, odómetro, próximo service y vencimientos de VTV y seguro.</li><li>En cada visita elegí el vehículo y los km aproximados de ida y vuelta. <b>Calcular km en Google Maps</b> abre la ruta desde la base; si ya fueron a esa localidad, la app sugiere los km.</li><li>La pestaña muestra km y combustible del mes por vehículo, el odómetro aproximado, alertas de service, VTV y seguro, y el uso de los próximos 7 días (en rojo si un vehículo tiene dos visitas el mismo día).</li></ul>`)}</div>
-  <div id="m-gest">${S1("Cierre, stock, facturación y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, materiales usados, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Stock</b>: cada material tiene stock mínimo; lo usado en los cierres se descuenta solo y las compras se suman con <b>Sumar</b>.</li><li><b>Facturación</b>: cada trabajo realizado queda <b>A facturar</b>; cargá el importe, pasalo a <b>Facturada</b> con el número y luego a <b>Cobrada</b>. Administración ve el costo (horas, km y materiales) y el margen de cada trabajo.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto del Presupuestador (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, embudo comercial del pedido al cobro y una lista de cosas para atender.</li></ul>`)}</div>
+  <div id="m-gest">${S1("Cierre de visita y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, productividad por técnico, embudo comercial y una lista de cosas para atender.</li><li><b>Organigrama</b> (administración): tocá <b>✎ Editar</b> dentro del organigrama y cambiá lo que necesites; se guarda solo.</li></ul>`)}</div>
   <div id="m-comercial">${S1("3. Comercial: agendar y asignar",`<ol><li>En <b>Nueva visita</b> cargá cliente, dirección, fecha, hora, tipo de trabajo, prioridad y el detalle.</li><li>Podés asignar técnicos en el mismo formulario y dejarles un comentario: les llega un aviso con sonido.</li><li>Para asignar después, tocá <b>+ Asignar técnico</b> en la visita, elegí el técnico, escribí el comentario (opcional) y tocá <b>Asignar y avisar</b>.</li><li>Con <b>Editar</b> cambiás datos; con <b>Cancelar visita</b> (tocando dos veces para confirmar) la anulás.</li></ol>`)}</div>
   <div id="m-tecnico">${S1("4. Técnicos: visitas y horas",`<ol><li>Cuando te asignan una visita suena un aviso y aparece un número en la campana. Tocá el aviso para ir a la visita.</li><li>También podés tomar visitas libres con <b>Asignarme</b>, o soltarlas con <b>Quitarme</b>.</li><li>Respondé o consultá en <b>Comentarios</b> de cada visita.</li><li>En <b>Mis horas</b>, al llegar tocá <b>Iniciar jornada</b>. Cuando empezás cada visita tocá <b>Iniciar trabajo</b> (también desde la tarjeta de la visita) y al terminarla <b>Finalizar trabajo</b> (o <b>Finalizar y cerrar visita</b>). Al irte, <b>Finalizar jornada</b>. Si te olvidaste de marcar algo, cargalo a mano.</li><li>La <b>jornada</b> es lo que se valida y se paga; los <b>trabajos</b> miden cuánto tiempo lleva cada visita contra lo estimado. La línea del día muestra jornada, trabajos y el tiempo de traslados.</li><li>Cada jornada queda <b>A validar</b>. Si administración lo rechaza vas a ver el motivo: corregilo y se reenvía solo.</li><li>Al terminar el trabajo tocá <b>Marcar realizada</b>.</li></ol>`)}</div>
-  <div id="m-admin">${S1("5. Administración",`<ul><li><b>Validación de horas</b>: aprobá o rechazá cada registro (para rechazar hay que escribir el motivo). <b>Copiar para Excel</b> copia la tabla.</li><li><b>Liquidación</b>: elegí mes o quincena, cargá el valor hora de cada técnico, sumá adicionales o descontá adelantos y tocá <b>Marcar pagado</b>. Solo cuentan horas aprobadas: las de un pago registrado ya no se pueden cambiar. Las horas extra (más de la jornada diaria) y las de fin de semana llevan recargo; los porcentajes se cambian en <b>Cambiar parámetros</b>.</li><li><b>Configuración</b>: aprobá las solicitudes de registro, cambiá nombres, roles y permisos, o desactivá usuarios.</li></ul>`)}</div>
+  <div id="m-admin">${S1("5. Administración",`<ul><li><b>Validación de horas</b>: aprobá o rechazá cada registro (para rechazar hay que escribir el motivo). <b>Copiar para Excel</b> copia la tabla.</li><li><b>Liquidación</b>: elegí mes o quincena, cargá el valor hora de cada técnico, sumá adicionales o descontá adelantos y tocá <b>Marcar pagado</b>. Solo cuentan horas aprobadas: las de un pago registrado ya no se pueden cambiar. Las horas extra (más de la jornada diaria) y las de fin de semana llevan recargo; los porcentajes se cambian en <b>Cambiar parámetros</b>.</li><li><b>Configuración</b>: aprobá las solicitudes de registro, cambiá nombres, roles y permisos, o desactivá usuarios.</li><li><b>Organigrama</b>: solo lo ve administración; se edita desde la misma pantalla.</li></ul>`)}</div>
   <div id="m-avisos">${S1("6. Avisos y sonido",`<ul><li>El aviso suena mientras la app esté abierta, aunque estés en otra pestaña. El navegador recién deja sonar después del primer toque en la página.</li><li>En la campana podés apagar el sonido, probarlo y marcar todo como leído.</li><li>Para recibir avisos con la app cerrada, instalala como app de escritorio desde la campana (desde la app de escritorio de Claude).</li></ul>`)}</div>
   <div id="m-faq">${S1("7. Preguntas frecuentes",`<p><b>No veo una sección.</b> Depende de tus permisos: pedile a administración que la habilite.</p><p><b>No me deja guardar.</b> Tu acceso puede ser de solo lectura: pedí que te compartan la app como Colaborador.</p><p><b>Me equivoqué en una hora aprobada.</b> Avisale a administración: si todavía no está pagada, la puede rechazar para que la corrijas.</p><p><b>¿Registra mi ubicación?</b> No. La app abre la dirección del cliente en Google Maps, pero no toma la ubicación del teléfono.</p>`)}</div>
   </div>`;
@@ -1170,6 +1204,8 @@ document.addEventListener("click",async e=>{
   if(a==="mestado"){const m=S.miembros[id];if(!m)return;if(id===me&&m.estado!=="inactivo")return toast("No podés desactivarte a vos mismo");db.doc("miembros/"+id).update({estado:m.estado==="inactivo"?"activo":"inactivo"}).then(()=>toast("Usuario actualizado")).catch(fail);return}
   if(a==="dia"){F.dia=F.dia===b.dataset.d?"":b.dataset.d;render();return}
   if(a==="verSin"){F.dia="";F.rango="proximas";F.estado="pendiente";F.tec="";render();return}
+  if(a==="help"){const hp=$("#help");hp.hidden=!hp.hidden;if(!hp.hidden){hp.innerHTML=vAyuda();hp.scrollTop=0;hp.querySelector("button")?.focus()}return}
+  if(a==="helpclose"){$("#help").hidden=true;$("#helpbtn").focus();return}
   if(a==="more"){const mo=$("#more");mo.hidden=!mo.hidden;if(!mo.hidden){const T=tabs(),v=view(),keys=T.map(x=>x[0]);const r=rol(),pr={tecnico:["horas","agenda","pendientes"],comercial:["agenda","nueva","pendientes"],admin:["tablero","agenda","validacion"]}[r]||[];const main=pr.filter(k=>keys.includes(k)).slice(0,3);mo.innerHTML=moreHTML(T.filter(([k])=>!main.includes(k)),v)}return}
   if(a==="moreclose"){$("#more").hidden=true;return}
   if(a==="sndon"){unlockAudio();setTimeout(()=>{sndHint();if(actx?.state==="running"){const s0=sonido;sonido=true;chime();sonido=s0;toast("Sonido de avisos activado")}},200);return}
@@ -1227,7 +1263,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset.vh){VH.tipo=t.value;VH.open=true;render();return}
   if(t.id==="org-file"){const f=t.files?.[0];if(!f)return;if(f.size>8e6)return toast("El archivo es muy grande (máx. 8 MB)");
     const html=await f.text();if(!/<html|<!doctype/i.test(html))return toast("Elegí el archivo HTML del organigrama");
-    try{await db.doc("organigrama/actual").set({html,nombre:f.name.slice(0,120),ts:Date.now(),por:me});toast("Organigrama guardado")}catch(x){fail(x)}t.value="";return}
+    try{await db.doc("organigrama/actual").set({html,nombre:f.name.slice(0,120),ts:Date.now(),por:me});ORG_MSG="";toast("Organigrama cargado")}catch(x){fail(x)}t.value="";return}
   if(t.dataset.fx){VFx[t.dataset.fx]=t.value;render();return}
   if(t.dataset.tb){VT[t.dataset.tb]=t.value;render();return}
   if(t.id==="v-pe"||t.id==="p-pe"){const w=document.getElementById(t.id.slice(0,1)+"-pmw");if(w)w.hidden=t.value!=="RECHAZADO";return}
@@ -1290,7 +1326,7 @@ document.addEventListener("submit",async e=>{const f=e.target;if(f.id==="fvis")r
       if(c)await db.collection("comentarios").add({visitaId:id,autor:me,para:t,texto:c.slice(0,600),ts:n+1});
       openA.delete(id);if(c)openC.add(id);render(false);toast("Asignado: "+nom(t)+" recibió el aviso")}catch(x){fail(x)}}
 });
-document.addEventListener("pointerdown",unlockAudio,true);document.addEventListener("keydown",e=>{unlockAudio();if(e.key==="Escape"&&!$("#more").hidden){$("#more").hidden=true}if(e.key==="Escape"&&!$("#np").hidden){$("#np").hidden=true;$("#bell").focus()}if(e.key==="Escape"&&!$("#modal").hidden&&!CK?.firma){$("#modal").hidden=true;CK=null}},true);
+document.addEventListener("pointerdown",unlockAudio,true);document.addEventListener("keydown",e=>{unlockAudio();if(e.key==="Escape"&&!$("#more").hidden){$("#more").hidden=true}if(e.key==="Escape"&&!$("#help").hidden){$("#help").hidden=true}if(e.key==="Escape"&&!$("#np").hidden){$("#np").hidden=true;$("#bell").focus()}if(e.key==="Escape"&&!$("#modal").hidden&&!CK?.firma){$("#modal").hidden=true;CK=null}},true);
 window.addEventListener("resize",()=>{if(!$("#orgwrap").hidden)syncOrg("organigrama")});
 window.addEventListener("hashchange",()=>{if(view()!=="nueva"){editVis=null;fromPend=null;VC.preVis=""}render()});
 

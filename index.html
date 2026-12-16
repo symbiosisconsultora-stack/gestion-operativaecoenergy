@@ -260,6 +260,8 @@ i.lv{background:var(--acc)}i.lp{border:2px dashed var(--warn)}
 b.men{color:var(--acc);font-weight:800}
 .chip .star{min-height:0!important;min-width:0!important;width:auto;padding:0 2px!important;margin:0;border:0!important;background:none!important;color:inherit!important;font-size:14px;line-height:1;box-shadow:none}
 .cv.cvpas{opacity:.55}
+.credito{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:36px auto 18px;padding:14px 16px 0;max-width:1100px;border-top:1px solid var(--line);color:var(--mut);font-size:13px;font-weight:600}
+.symlogo{display:inline-flex;align-items:center}.symlogo img{height:40px;width:auto;display:block}@media(max-width:700px){.credito{margin-bottom:76px}}.symtx{font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#4d4c50;line-height:1.15}.symtx small{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--mut)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:4px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 @media(max-width:760px){.vis{grid-template-columns:70px minmax(0,1fr)}.vis .a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}.vis .t b{font-size:26px}
@@ -273,6 +275,7 @@ b.men{color:var(--acc);font-weight:800}
   <nav id="nav"></nav>
 </div></header>
 <main class="wrap" id="main"><div class="msg">Cargando agenda…</div></main>
+<footer class="credito">Desarrollada por <span class="symlogo"><img src="symbiosis.png" alt="Symbiosis Consultora" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><span class="symtx">Symbiosis<small>Consultora</small></span></span></footer>
 <div class="toast" id="toast" role="status"></div>
 <button id="sndhint" hidden data-act="sndon">Tocá acá para activar el sonido de los avisos</button>
 <nav id="bnav" aria-label="Secciones"></nav>

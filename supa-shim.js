@@ -94,13 +94,14 @@ function loginUI(msg){
   #login label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}#login input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid #d9d7d0;border-radius:10px;padding:8px 12px;font:16px Nunito,system-ui}
   #login input{background:#fff;color:#2f2f33}#login input:-webkit-autofill{-webkit-text-fill-color:#2f2f33;box-shadow:0 0 0 1000px #fff inset}
   #login button{width:100%;min-height:48px;border-radius:10px;border:0;background:#0080bb;color:#fff;font:700 16px Nunito,system-ui;margin-top:16px;cursor:pointer}
-  #login .lnk{background:none;color:#0080bb;margin-top:8px;min-height:40px}#login .m{margin-top:12px;font-size:14px;text-align:center;color:#b3261e}#login .ok{color:#137a43}</style>
+  #login .lnk{background:none;color:#0080bb;margin-top:8px;min-height:40px}#login .m{margin-top:12px;font-size:14px;text-align:center;color:#b3261e}#login .cr{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #ecebe6;font-size:12.5px;font-weight:600;color:#77767a}#login .cr span{display:inline-flex;align-items:center}#login .cr img{height:30px;margin:0}#login .cr b{font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#4d4c50;line-height:1.15}#login .cr small{display:block;font-size:9px;letter-spacing:.12em;color:#77767a}#login .ok{color:#137a43}</style>
   <form class="box" id="lf"><img src="logo.png" alt="EcoEnergy"><h1>Agenda técnica</h1>
   <div id="lf-n" hidden><label for="l-nom">Nombre y apellido</label><input id="l-nom" autocomplete="name"></div>
   <label for="l-em">Email</label><input id="l-em" type="email" required autocomplete="email">
   <label for="l-pw">Contraseña</label><input id="l-pw" type="password" required minlength="6" autocomplete="current-password">
   <button type="submit" id="l-go">Ingresar</button><button type="button" class="lnk" id="l-sw">No tengo cuenta: crear una</button><button type="button" class="lnk" id="l-rs">Olvidé mi contraseña</button>
-  <div class="m" id="l-m">${msg||""}</div></form>`;
+  <div class="m" id="l-m">${msg||""}</div>
+  <div class="cr">Desarrollada por <span><img src="symbiosis.png" alt="Symbiosis Consultora" onload="this.nextElementSibling.hidden=true" onerror="this.remove()"><b>Symbiosis<small>Consultora</small></b></span></div></form>`;
   document.body.appendChild(w);let alta=false;const $=s=>w.querySelector(s),M=(t,ok)=>{$("#l-m").textContent=t;$("#l-m").className="m"+(ok?" ok":"")};
   $("#l-sw").onclick=()=>{alta=!alta;$("#lf-n").hidden=!alta;$("#l-go").textContent=alta?"Crear cuenta":"Ingresar";$("#l-sw").textContent=alta?"Ya tengo cuenta: ingresar":"No tengo cuenta: crear una";$("#l-pw").autocomplete=alta?"new-password":"current-password";M("")};
   $("#l-rs").onclick=async()=>{const em=$("#l-em").value.trim();if(!em)return M("Escribí tu email primero");const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});M(error?error.message:"Te enviamos un email para cambiar la contraseña.",!error)};
@@ -132,5 +133,7 @@ document.addEventListener("DOMContentLoaded",async()=>{const{data}=await sb.auth
 /* ---------- app instalable (PWA) ---------- */
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
+window.__edge=async(nombre,body)=>{await listo;const{data,error}=await sb.functions.invoke(nombre,{body});
+  if(error){let m=error.message;try{const j=await error.context?.json?.();if(j?.error)m=j.error}catch(e){}throw new Error(m)}if(data?.error)throw new Error(data.error);return data};
 window.claude={use:async n=>{if(n==="desktop")return null;await listo;if(n==="db")return db;if(n==="user")return user;if(n==="assets")return MEMBER||ADMIN?assets:null;return null}};
 })();

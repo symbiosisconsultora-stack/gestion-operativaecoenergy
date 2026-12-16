@@ -267,6 +267,9 @@ b.men{color:var(--acc);font-weight:800}
 .cfotos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cfotos img{width:84px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
 .vfotos{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}.vfotos button{padding:0;border:0;background:none;min-height:0;border-radius:8px;overflow:hidden}.vfotos img{width:72px;height:56px;object-fit:cover;display:block;border:1px solid var(--line);border-radius:8px}
 .vfotos .vfmas{width:72px;height:56px;border:1.5px dashed var(--line);border-radius:8px;font-size:12px;font-weight:700;color:var(--acc);line-height:1.2}
+.dotc{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.acclist{display:grid;gap:0}.accd{font-size:16px;margin:16px 0 4px;color:var(--mut)}.accrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.accrow b{min-width:48px}.accn{font-weight:700;min-width:140px}
+.tag.accin{background:#e3f4ea;color:#14613f;border-color:#bfe3cd}.tag.accout{background:#f4f4f2;color:var(--mut)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:4px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 @media(max-width:760px){.vis{grid-template-columns:70px minmax(0,1fr)}.vis .a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}.vis .t b{font-size:26px}
@@ -456,16 +459,16 @@ function tabs(){
   if(MOD.stock)t.push(["stock","Stock"+(stockBajo().length?` (${stockBajo().length}!)`:"")]);
   if(can("agendar")||can("config")||can("tomar"))t.push(["vehiculos","Vehículos"]);
   if(can("liquidar"))t.push(["liquidacion","Liquidación"]);
-  if(can("config"))t.push(["organigrama","Organigrama"],["config","Configuración"]);
+  if(can("config"))t.push(["organigrama","Organigrama"],["accesos","Accesos"],["config","Configuración"]);
   return t;
 }
 const ICO={tablero:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',agenda:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',pendientes:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
  nueva:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',horas:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',validacion:'<path d="M20 6L9 17l-5-5"/>',facturacion:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/>',
  stock:'<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/>',vehiculos:'<path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',liquidacion:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/>',
  config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
- organigrama:'<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/>',ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',mas:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+ accesos:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h1M16 15v3l2 1"/><circle cx="17" cy="18" r="4"/>',organigrama:'<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/>',ayuda:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',mas:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||ICO.mas}</svg>`;
-const CORTO={organigrama:"Organigrama",tablero:"Tablero",agenda:"Agenda",pendientes:"Pendientes",nueva:"Nueva",horas:"Mis horas",validacion:"Validar",facturacion:"Facturar",stock:"Stock",vehiculos:"Vehículos",liquidacion:"Liquidar",config:"Config.",ayuda:"Manual"};
+const CORTO={accesos:"Accesos",organigrama:"Organigrama",tablero:"Tablero",agenda:"Agenda",pendientes:"Pendientes",nueva:"Nueva",horas:"Mis horas",validacion:"Validar",facturacion:"Facturar",stock:"Stock",vehiculos:"Vehículos",liquidacion:"Liquidar",config:"Config.",ayuda:"Manual"};
 function renderBnav(r,v){
   const bn=$("#bnav");if(!r){bn.innerHTML="";document.body.classList.remove("hasb");return}
   const T=tabs(),keys=T.map(x=>x[0]),pr={tecnico:["horas","agenda","pendientes"],comercial:["agenda","nueva","pendientes"],admin:["tablero","agenda","validacion"]}[r]||["agenda","pendientes","ayuda"];
@@ -492,7 +495,7 @@ function render(keep=true){
   if(!loaded.m){$("#main").innerHTML=h+`<div class="msg">Cargando agenda…</div>`;return}
   if(!r){$("#main").innerHTML=h+onboarding();avisar();return}
   if(readOnly)h+=`<div class="msg">Tenés acceso de solo lectura. Pedí al administrador acceso de Colaborador para poder cargar datos.</div>`;
-  h+=({agenda:vAgenda,nueva:vNueva,horas:vHoras,validacion:vValid,liquidacion:vLiq,pendientes:vPend,vehiculos:vVeh,organigrama:vOrg,facturacion:vFact,stock:vStock,tablero:vTablero,config:vConfig,ayuda:vAyuda}[v])();
+  h+=({agenda:vAgenda,nueva:vNueva,horas:vHoras,validacion:vValid,liquidacion:vLiq,pendientes:vPend,vehiculos:vVeh,organigrama:vOrg,accesos:()=>can("config")?vAccesos():"",facturacion:vFact,stock:vStock,tablero:vTablero,config:vConfig,ayuda:vAyuda}[v])();
   const f=document.activeElement?.id,pos=f&&document.activeElement.selectionStart;
   $("#main").innerHTML=h;
   for(const k in kv){const e=k.includes(":")?document.querySelector(`#main [name="${CSS.escape(k.split(":")[0])}"][value="${CSS.escape(k.slice(k.indexOf(":")+1))}"]`):document.getElementById(k);if(!e)continue;if(e.type==="checkbox")e.checked=kv[k];else e.value=kv[k]}
@@ -569,6 +572,7 @@ function card(v){
     }
     {const nf=(v.fotosOD||[]).length;if(st!=="cancelada"&&(puedeFotos(v)||nf))a+=`<button class="sm" data-act="fotos" data-id="${esc(v.id)}">📷 Fotos${nf?` (${nf})`:""}</button>`}
     if(st==="cancelada"&&adm)a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reactivar</button>`;
+    if(adm&&(st==="cancelada"||st==="pendiente"))a+=`<button class="sm bad" data-act="visDel" data-id="${esc(v.id)}">Eliminar</button>`;
   }
   const ac=aCargoDe(v),multi=tecs.length>1;
   const chips=tecs.length?tecs.map(t=>`<span class="chip" style="background:${colorDe(t)};color:#fff">${multi&&t===ac?`<span title="A cargo de informar el avance" aria-label="a cargo">★</span> `:multi&&asg&&!cerr&&!readOnly?`<button class="sm star" aria-label="Poner a ${esc(nom(t))} a cargo" title="Poner a cargo" data-act="aCargo" data-id="${esc(v.id)}" data-t="${esc(t)}">☆</button>`:""}${esc(nom(t))}${asg&&!cerr&&!readOnly?` <button class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar técnico" data-act="desasignar" data-id="${esc(v.id)}" data-t="${esc(t)}">×</button>`:""}</span>`).join(""):`<span class="chip none">Sin técnico asignado</span>`;
@@ -855,7 +859,7 @@ function qVis(v){
    <div style="flex:2 1 220px"><label for="qv-c-${vid}">Comentario para el técnico</label><input id="qv-c-${vid}" placeholder="Opcional, le llega con el aviso"></div>`:""}
    ${ag?`<div><label for="qv-v-${vid}">Vehículo</label>${vehSelect("qv-v-"+vid,v.vehiculoId||"",v.fecha,v.id)}</div><div style="flex:0 1 130px"><label for="qv-k-${vid}">Km aprox.</label><input id="qv-k-${vid}" type="number" min="0" value="${esc(v.km)}" placeholder="${kmSugerido(v.localidad,v.direccion,v.id)||""}"></div>`:""}</div>
    ${tecs.length?`<div class="chips" style="margin:0">${tecs.map(t=>`<span class="chip">${esc(nom(t))}${asg?` <button type="button" class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar ${esc(nom(t))}" data-act="desasignar" data-id="${vid}" data-t="${esc(t)}">×</button>`:""}</span>`).join("")}</div>`:""}
-   <div class="acts"><button class="sm pri" type="submit">Guardar</button>${ag?`<button type="button" class="sm" data-act="editar" data-id="${vid}">Editar todo</button>`:""}<button type="button" class="sm" data-act="qclose">Cerrar</button></div></form>`;
+   <div class="acts"><button class="sm pri" type="submit">Guardar</button>${ag?`<button type="button" class="sm" data-act="editar" data-id="${vid}">Editar todo</button>`:""}<button type="button" class="sm" data-act="qclose">Cerrar</button>${ag?`<button type="button" class="sm bad" data-act="visDel" data-id="${vid}" style="margin-left:auto">Eliminar</button>`:""}</div></form>`;
 }
 function qPend(p){
   if(readOnly||!(p.creadoPor===me||can("agendar")||p.resp===me))return "";
@@ -865,7 +869,7 @@ function qPend(p){
    <div><label for="qp-r-${pid}">Responsable</label><select id="qp-r-${pid}"><option value="">Sin asignar</option>${gente.map(id=>`<option value="${esc(id)}" ${p.resp===id?"selected":""}>${esc(nom(id))}</option>`).join("")}</select></div>
    <div><label for="qp-p-${pid}">Prioridad</label><select id="qp-p-${pid}">${["Normal","Alta","Urgente"].map(x=>`<option ${p.prioridad===x?"selected":""}>${x}</option>`).join("")}</select></div>
    <div><label for="qp-t-${pid}">Tipo</label><select id="qp-t-${pid}">${PTIPOS.map(x=>`<option ${p.tipo===x?"selected":""}>${x}</option>`).join("")}</select></div></div>
-   <div class="acts"><button class="sm pri" type="submit">Guardar</button><button type="button" class="sm" data-act="pendEdit" data-id="${pid}">Editar todo</button>${can("agendar")&&p.tipo!=="Tarea interna"&&p.tipo!=="Recordatorio"?`<button type="button" class="sm" data-act="pendAVisita" data-id="${pid}">Agendar visita</button>`:""}<button type="button" class="sm ok" data-act="pendHecho" data-id="${pid}">Hecho</button><button type="button" class="sm" data-act="qclose">Cerrar</button></div></form>`;
+   <div class="acts"><button class="sm pri" type="submit">Guardar</button><button type="button" class="sm" data-act="pendEdit" data-id="${pid}">Editar todo</button>${can("agendar")&&p.tipo!=="Tarea interna"&&p.tipo!=="Recordatorio"?`<button type="button" class="sm" data-act="pendAVisita" data-id="${pid}">Agendar visita</button>`:""}<button type="button" class="sm ok" data-act="pendHecho" data-id="${pid}">Hecho</button><button type="button" class="sm" data-act="qclose">Cerrar</button><button type="button" class="sm bad" data-act="pendDel" data-id="${pid}" style="margin-left:auto">Eliminar</button></div></form>`;
 }
 function dRow(kind,x){
   const q=kind+":"+x.id,open=VC.q===q;
@@ -1218,6 +1222,35 @@ function trasFinTrabajo(x,sal){const v=visById(x.visitaId);if(!v||estadoVis(v)!=
   if(ac===me||!trabajoHoy(ac,v.id)){abrirAvance(v.id,sal);return}
   toast(`Salida ${sal} marcada · El avance lo informa ${nom(ac)}`,5000)}
 
+/* ---------- ACCESOS DE USUARIOS ---------- */
+const VA={res:null,hist:null,uid:"",dias:30,cargando:false,err:""};
+async function accCargar(soloHist){if(!window.__accesos){VA.err="Disponible en la versión publicada de la app.";VA.res=[];render();return}
+  VA.cargando=true;VA.err="";render();
+  try{const[r,hh]=await Promise.all([soloHist&&VA.res?VA.res:window.__accesos.resumen(),window.__accesos.historial(VA.uid,VA.dias)]);VA.res=r;VA.hist=hh}
+  catch(e){VA.err="No se pudieron leer los accesos: "+(e.message||e)}VA.cargando=false;render()}
+const hace=ts=>{const m=(Date.now()-new Date(ts))/60000;if(m<2)return"recién";if(m<60)return`hace ${Math.round(m)} min`;const h=m/60;if(h<24)return`hace ${Math.round(h)} h`;const d=Math.floor(h/24);return d<2?"ayer":`hace ${d} días`};
+const fh=ts=>{const d=new Date(ts);return fcorta(ymd(d))+" "+hhmm(d)};
+const TIPO_ACC={ingreso:"Inició sesión",apertura:"Abrió la app",salida:"Cerró sesión"};
+function vAccesos(){
+  if(VA.res===null&&!VA.cargando&&!VA.err)setTimeout(()=>accCargar());
+  let h=`<div class="orghead"><div><h2 style="margin:0">Accesos de usuarios</h2><p class="note" style="margin:4px 0 0">Cuándo entró cada persona a la app y desde qué dispositivo. Solo lo ve administración.</p></div><div class="acts"><button class="sm" data-act="accRef">Actualizar</button></div></div>`;
+  if(VA.err)return h+`<div class="msg err">${esc(VA.err)}</div>`;
+  if(VA.res===null)return h+`<div class="msg">Cargando accesos…</div>`;
+  const R=new Map(VA.res.map(r=>[r.user_id,r]));
+  const us=Object.entries(S.miembros).filter(([,m])=>m.estado!=="inactivo").sort((a,b)=>String(R.get(b[0])?.ultimo||"").localeCompare(String(R.get(a[0])?.ultimo||"")));
+  h+=`<div class="sec" style="margin-top:14px"><table class="stack"><thead><tr><th>Usuario</th><th>Rol</th><th>Último ingreso</th><th>Dispositivo</th><th class="num">Últimos 7 días</th><th class="num">Últimos 30 días</th><th>Historial</th></tr></thead><tbody>${us.map(([id,m])=>{const r=R.get(id),viejo=!r||Date.now()-new Date(r.ultimo)>7*86400000;
+    return`<tr><td><span class="dotc" style="background:${colorDe(id)}"></span><b>${esc(m.nombre||nom(id))}</b></td><td>${esc(ROLES[m.rol]||"")}</td><td>${r?`${esc(fh(r.ultimo))} <span class="note" style="${viejo?"color:var(--bad);font-weight:700":""}">· ${esc(hace(r.ultimo))}</span>`:`<span class="note" style="color:var(--bad);font-weight:700">Sin ingresos registrados</span>`}</td><td>${esc(r?.ultimo_disp||"—")}</td><td class="num">${r?.n7||0}</td><td class="num">${r?.n30||0}</td><td><button class="sm ${VA.uid===id?"pri":""}" data-act="accUser" data-id="${esc(id)}">Ver</button></td></tr>`}).join("")}</tbody></table>
+  <p class="note">Se cuenta un acceso cada vez que la persona inicia sesión o abre la app después de 30 minutos sin usarla. El registro empezó el 16/12/2026.</p></div>`;
+  h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:8px">Historial</h3><div class="filters"><div><label for="acc-u">Usuario</label><select id="acc-u"><option value="">Todos</option>${us.map(([id,m])=>`<option value="${esc(id)}" ${VA.uid===id?"selected":""}>${esc(m.nombre||nom(id))}</option>`).join("")}</select></div>
+   <div><label for="acc-d">Período</label><select id="acc-d">${[[1,"Últimas 24 horas"],[7,"Últimos 7 días"],[30,"Últimos 30 días"],[90,"Últimos 90 días"],[365,"Último año"]].map(([d,l])=>`<option value="${d}" ${VA.dias===d?"selected":""}>${l}</option>`).join("")}</select></div></div>`;
+  const H=VA.hist||[];
+  if(VA.cargando)h+=`<p class="note">Cargando…</p>`;
+  else if(!H.length)h+=`<div class="empty">No hay accesos en este período.</div>`;
+  else{let last="";h+=`<div class="acclist">`;for(const a of H){const d=ymd(new Date(a.ts));if(d!==last){last=d;h+=`<h4 class="accd">${esc(fdia(d))}</h4>`}
+      h+=`<div class="accrow"><b>${esc(hhmm(new Date(a.ts)))}</b><span class="dotc" style="background:${colorDe(a.user_id)}"></span><span class="accn">${esc(nom(a.user_id))}</span><span class="tag ${a.tipo==="ingreso"?"accin":a.tipo==="salida"?"accout":""}">${esc(TIPO_ACC[a.tipo]||a.tipo)}</span><span class="note">${esc(a.dispositivo||"")}</span></div>`}
+    h+=`</div>${H.length>=500?`<p class="note">Se muestran los últimos 500 registros. Elegí un usuario o un período más corto para ver el resto.</p>`:""}`}
+  return h+`</div>`}
+
 /* ---------- ORGANIGRAMA (nativo) ---------- */
 const OG={edit:false,vista:"org",q:"",st:"",mig:0};
 let OGF=null,OGC=null;
@@ -1555,6 +1588,10 @@ document.addEventListener("click",async e=>{
   if((a.startsWith("av")||a==="aCargo"||a==="menIns")&&avAccion(a,b))return;
   if(a.startsWith("od")&&await odAccion(a))return;
   if(a==="fotos"){FV=null;verFotos(id);return}
+  if(a==="accRef"){VA.res=null;accCargar();return}
+  if(a==="accUser"){VA.uid=VA.uid===id?"":id;accCargar(true);setTimeout(()=>document.getElementById("acc-u")?.scrollIntoView({behavior:"smooth",block:"center"}),300);return}
+  if(a==="visDel"&&v){if(!confirmBtn(b,a+id))return;try{const cs=S.coms.filter(c=>c.visitaId===id);for(const c of cs)await db.doc("comentarios/"+c.id).delete().catch(()=>{});
+      await db.doc("cierres/"+id).delete().catch(()=>{});await db.doc("visitas/"+id).delete();if(VC.q==="v:"+id)VC.q="";toast("Visita eliminada");render()}catch(x){fail(x)}return}
   if(a==="cfQuitar"){delete CF[id];const p=document.getElementById("cfp-"+id);if(p)p.innerHTML="";return}
   if(a==="calMes"){const[y,m]=VC.mes.split("-").map(Number),d=new Date(y,m-1+Number(b.dataset.d),1);VC.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);render();return}
   if(a==="calHoy"){VC.mes=ymd(new Date()).slice(0,7);VC.dia=ymd(new Date());render();return}
@@ -1652,6 +1689,8 @@ document.addEventListener("change",async e=>{
   const t=e.target;
   if((t.id==="og-foto"||t.id==="og-file")&&await ogArchivo(t))return;
   if(t.id==="vf-file"&&await fotosArchivo(t))return;
+  if(t.id==="acc-u"){VA.uid=t.value;accCargar(true);return}
+  if(t.id==="acc-d"){VA.dias=+t.value;accCargar(true);return}
   if(t.id?.startsWith("cf-")){const vid=t.id.slice(3),fs=[...t.files].slice(0,6);t.value="";if(!fs.length)return;const cs=[];for(const f of fs){try{cs.push(await achicar(f,1600))}catch(e){}}
     CF[vid]=[...(CF[vid]||[]),...cs].slice(0,6);const p=document.getElementById("cfp-"+vid);if(p)p.innerHTML=`${CF[vid].length} foto${CF[vid].length>1?"s":""} para adjuntar <button type="button" class="sm" data-act="cfQuitar" data-id="${esc(vid)}">Quitar</button>`;document.getElementById("cm-"+vid)?.focus();return}
   if(t.dataset.act==="mcolor"){const c=t.value;if(/^#[0-9a-f]{6}$/i.test(c))db.doc("miembros/"+t.dataset.id).update({color:c}).then(()=>{toast("Color guardado");render()}).catch(fail);return}

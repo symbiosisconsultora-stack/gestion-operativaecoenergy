@@ -108,7 +108,7 @@ function loginUI(msg){
   $("#lf").onsubmit=async e=>{e.preventDefault();const em=$("#l-em").value.trim(),pw=$("#l-pw").value;$("#l-go").disabled=true;
     try{if(alta){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{nombre:$("#l-nom").value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
         if(!data.session){M("Cuenta creada. Revisá tu email y confirmala para ingresar.",true);$("#l-go").disabled=false;return}}
-      else{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
+      else{try{sessionStorage.setItem("acc_login","1")}catch(e){}const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
     }catch(x){M(/Invalid login/i.test(x.message)?"Email o contraseña incorrectos":x.message);$("#l-go").disabled=false}};
 }
 async function arrancar(session){
@@ -116,12 +116,32 @@ async function arrancar(session){
   try{await refreshRole()}catch(e){}
   document.getElementById("login")?.remove();
   // botón salir
-  const top=document.querySelector("header .top");if(top&&!document.getElementById("logout")){const b=document.createElement("button");b.id="logout";b.textContent="Salir";b.className="sm";b.style.cssText="min-height:36px;padding:4px 12px";b.onclick=async()=>{await pushUnsubscribe();await sb.auth.signOut();location.reload()};top.appendChild(b)}
+  const top=document.querySelector("header .top");if(top&&!document.getElementById("logout")){const b=document.createElement("button");b.id="logout";b.textContent="Salir";b.className="sm";b.style.cssText="min-height:36px;padding:4px 12px";b.onclick=async()=>{await registrarAcceso("salida",true);await pushUnsubscribe();await sb.auth.signOut();location.reload()};top.appendChild(b)}
   // al ser aprobado, recargar para traer todos los datos
   if(!MEMBER){const p="miembros/"+UID;let s=docL.get(p);if(!s)docL.set(p,s=new Set());s.add(sn=>{if(sn.exists&&!MEMBER)location.reload()});startRealtime()}
   ready();
   if(pushOK()&&Notification.permission==="granted")pushSubscribe();
+  let lg=false;try{lg=sessionStorage.getItem("acc_login")==="1";sessionStorage.removeItem("acc_login")}catch(e){}
+  registrarAcceso(lg?"ingreso":"apertura",lg);
 }
+/* ---------- registro de accesos (solo administración lo ve) ---------- */
+function dispositivo(){const u=navigator.userAgent;
+  const so=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac OS X/.test(u)?"Mac":/Linux/.test(u)?"Linux":"Otro";
+  const nav=/Edg\//.test(u)?"Edge":/OPR\//.test(u)?"Opera":/SamsungBrowser/.test(u)?"Samsung":/CriOS|Chrome\//.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/Safari/.test(u)?"Safari":"Navegador";
+  let app=false;try{app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
+  return so+" · "+(app?"app instalada":nav)}
+let ultimoAcc=0;
+async function registrarAcceso(tipo,forzar){if(!UID)return;const k="acc_ult_"+UID,now=Date.now();let prev=0;try{prev=+localStorage.getItem(k)||0}catch(e){}
+  if(!forzar&&tipo==="apertura"&&now-Math.max(prev,ultimoAcc)<30*60*1000){ultimoAcc=now;try{localStorage.setItem(k,String(now))}catch(e){}return}
+  ultimoAcc=now;try{localStorage.setItem(k,String(now))}catch(e){}
+  try{await sb.from("accesos").insert({user_id:UID,tipo,dispositivo:dispositivo()})}catch(e){}}
+let ocultoDesde=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden){ocultoDesde=Date.now();try{localStorage.setItem("acc_ult_"+UID,String(Date.now()))}catch(e){}}
+  else if(UID&&ocultoDesde&&Date.now()-ocultoDesde>30*60*1000){ocultoDesde=0;registrarAcceso("apertura",true)}});
+window.__accesos={
+  resumen:async()=>{const{data,error}=await sb.rpc("accesos_resumen");if(error)throw error;return data||[]},
+  historial:async(uid,dias)=>{let q=sb.from("accesos").select("user_id,ts,tipo,dispositivo").order("ts",{ascending:false}).limit(500);
+    if(uid)q=q.eq("user_id",uid);if(dias)q=q.gte("ts",new Date(Date.now()-dias*86400000).toISOString());const{data,error}=await q;if(error)throw error;return data||[]}};
 let started=false;
 sb.auth.onAuthStateChange((ev,session)=>{
   if(ev==="PASSWORD_RECOVERY"){const np=prompt("Nueva contraseña (mínimo 6 caracteres):");if(np)sb.auth.updateUser({password:np}).then(()=>alert("Contraseña actualizada"))}

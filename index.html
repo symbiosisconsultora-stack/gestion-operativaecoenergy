@@ -193,12 +193,8 @@ i.lv{background:var(--acc)}i.lp{border:2px dashed var(--warn)}
  .kpi b{font-size:24px}.kpis{gap:8px}
  #demobar{font-size:12px!important;padding:6px 12px!important}#demobar span:last-child{display:none}
 }
-#orgwrap{position:fixed;left:0;right:0;top:var(--orgtop,190px);bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line)}#orgwrap[hidden]{display:none}
-#orgframe{width:100%;height:100%;border:0;display:block}
-body.orgon{overflow:hidden}body.orgon main{padding-bottom:0}
 .orghead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .orgup{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin:0}
-@media(max-width:700px){#orgwrap{bottom:calc(68px + env(safe-area-inset-bottom))}}
 #helpbtn{position:fixed;right:18px;bottom:20px;z-index:22;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 16px 6px 8px;border:0;border-radius:99px;background:var(--grad);color:#fff;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.22)}
 #helpbtn span{width:38px;height:38px;border-radius:50%;background:#fff;color:#1e9468;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
 #helpbtn[hidden],#help[hidden]{display:none}
@@ -207,8 +203,63 @@ body.orgon{overflow:hidden}body.orgon main{padding-bottom:0}
 .orgmas{position:relative}.orgmas summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:14px}.orgmas summary::-webkit-details-marker{display:none}
 .orgmas>div{position:absolute;right:0;top:42px;z-index:6;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 26px rgba(0,0,0,.15);white-space:nowrap}
 .orgst{font-weight:700}
-body.orgon #helpbtn{right:auto;left:18px}
 @media(max-width:700px){#helpbtn{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;padding:6px}#helpbtn b{display:none}#help{left:0;right:0;bottom:0;top:0;width:100%;max-height:none;border-radius:0}}
+.ogbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 14px}.ogbar #og-q{flex:1 1 220px;max-width:340px;min-height:42px}
+.ogseg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ogseg button{border:0;border-radius:0;min-height:42px;padding:6px 16px;background:var(--bg);font-weight:700;color:var(--mut)}.ogseg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.ogtip{margin:0 0 14px;font-size:15px}
+.ogwrap{overflow-x:auto;padding:4px 2px 8px}.ogtree{min-width:min(100%,calc(var(--n)*230px))}
+.ogtop{display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;padding-bottom:28px}
+.ogtop::after{content:"";position:absolute;bottom:0;left:50%;height:28px;border-left:2px solid #c9d3cc}
+.ogchip{display:inline-flex;flex-direction:column;align-items:center;gap:1px;background:var(--ac);color:#fff;font-weight:800;letter-spacing:.06em;font-size:13px;padding:6px 14px;border-radius:10px;text-align:center;line-height:1.25}
+.ogchip small{font-weight:600;letter-spacing:0;font-size:11.5px;opacity:.92}.ogchip.sm{font-size:11.5px;padding:3px 10px;margin-top:6px;flex-direction:row;letter-spacing:.03em}
+.ogchip i{font-style:normal;font-size:11px;opacity:.85;margin-top:1px}.ogchip[data-act]{cursor:pointer}.ogchip[data-act]:hover{filter:brightness(1.1)}
+.ogpeople{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ac) 6%,var(--bg))}
+.ogareas{display:grid;grid-template-columns:repeat(var(--n),minmax(210px,1fr));gap:18px;position:relative;padding-top:28px;align-items:start}
+.ogareas::before{content:"";position:absolute;top:0;left:calc((100% - (var(--n) - 1) * 18px) / (var(--n) * 2));right:calc((100% - (var(--n) - 1) * 18px) / (var(--n) * 2));border-top:2px solid #c9d3cc}
+.ogarea{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;background:color-mix(in srgb,var(--ac) 6%,var(--bg));border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line));border-radius:16px;padding:14px 10px}
+.ogarea::before{content:"";position:absolute;top:-29px;left:50%;height:28px;border-left:2px solid #c9d3cc}
+.ogcol{display:flex;flex-direction:column;gap:8px;width:100%}
+.oggrp{width:100%;display:flex;flex-direction:column;gap:8px;align-items:center;border-top:1.5px dashed color-mix(in srgb,var(--ac) 40%,var(--line));padding-top:6px}
+.ogc{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:12px;padding:8px 10px;min-height:58px;font-weight:500;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:border-color .15s,opacity .15s}
+.ogtop .ogc{width:220px}.ogc:hover{border-color:var(--ac)}.ogc.dim{opacity:.28}.ogc.hit{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent)}
+.ogc img,.ogi{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;border:2px solid var(--ac);background:#fff}
+.ogi{display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ac) 14%,#fff);color:var(--ac);font-weight:800;font-size:15px}
+.ogct{min-width:0}.ogc b{display:block;font-size:15px;color:var(--head);line-height:1.2}.ogc small{display:block;font-size:12.5px;color:var(--mut);line-height:1.25;margin-top:1px}
+.ogc em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--ac);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.ogadd{border:1.5px dashed #b9c4bd;background:var(--bg);color:var(--mut);font-weight:700;border-radius:12px;min-height:40px;font-size:14px;width:100%}.ogadd:hover{border-color:var(--acc);color:var(--acc)}
+.ogpeople .ogadd{width:auto;padding:0 18px}
+.ogrel{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ogrel li{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.ogarrow{color:var(--warn);font-weight:800}
+.ogwho{display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border-radius:99px;border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--bg));font-weight:700;font-size:13.5px;cursor:pointer}span.ogwho{cursor:default}
+.ogcircs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ogcirc{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}.ogcirc h3{font-size:18px;margin:0}
+.ogcirc ol{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}.ogcirc li span:first-child{display:block}.ogwhos{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.ogficha h3{font-size:17px;margin:18px 0 6px;color:var(--ac)}.ogficha ul{margin:0;padding-left:20px}.ogficha li{margin:3px 0}
+.ogfh{display:flex;gap:14px;align-items:center}.ogfh img,.ogfh .ogi,.ogfoto img,.ogfoto .ogi{width:76px;height:76px;font-size:24px;border-width:3px}
+.ogform{display:grid;gap:12px}.ogform h3{margin:6px 0 0}.ogfoto{display:flex;gap:14px;align-items:center;--ac:var(--acc)}
+.ogrelrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.ogrelrow b{min-width:140px}.ogrelrow input,.ogrelrow select{flex:1 1 200px}
+.ogpasos{padding-left:22px;display:grid;gap:12px;margin:0}.ogpr{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ogpr select{flex:1 1 160px}
+.leyc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--mut);margin:-2px 0 10px}.leyc span{display:inline-flex;align-items:center;gap:6px;font-weight:600}.leyc i{display:inline-block;width:12px;height:12px;border-radius:4px}
+.vis.tc{box-shadow:inset 5px 0 0 var(--vc);padding-left:14px}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.fgal a{display:block;text-decoration:none;color:var(--mut);font-size:12.5px}.fgal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin-bottom:4px}
+.fotoup{min-height:44px;padding:8px 16px;font-size:15px}.fotoup.dis{opacity:.5;pointer-events:none}.btnlink{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-weight:700;color:var(--acc)}
+.selcode{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:6px;background:var(--card);user-select:all;word-break:break-all}
+@media(max-width:760px){.ogtree{min-width:0}.ogareas{grid-template-columns:1fr;padding-top:0;gap:14px}.ogareas::before,.ogarea::before,.ogtop::after{display:none}.ogtop{padding-bottom:14px}.ogtop .ogc{width:100%}.ogpeople{flex-direction:column;width:100%}.ogpeople .ogadd{width:100%}.ogcircs{grid-template-columns:1fr}.ogbar #og-q{max-width:none}}
+.st-proc{color:var(--warn)}
+.avb{display:flex;align-items:center;gap:10px;margin:8px 0 2px;max-width:420px}.avbar{flex:1;height:9px;border-radius:99px;background:var(--line);overflow:hidden}.avbar i{display:block;height:100%;border-radius:99px}.avb b{font-size:15px}
+.avt{margin-top:2px}.avh{font-size:14px;color:var(--mut);margin:2px 0 6px}.avh summary{cursor:pointer;font-weight:700}.avh ul{margin:6px 0 0;padding-left:18px}
+.avbox h3{font-size:17px;margin:16px 0 8px}
+.avop{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;margin-bottom:10px;min-height:72px;border:1.5px solid}
+.avop span{font-size:26px;font-weight:900;width:34px;text-align:center}.avop b{display:block;font-size:18px}.avop small{display:block;font-size:14px;font-weight:500;opacity:.85}
+.avok{background:#e3f4ea;border-color:#1e9468;color:#14613f}.avsig{background:#fdf1dc;border-color:#c77d10;color:#7a4b05}
+.avcs{display:flex;flex-wrap:wrap;gap:8px}.avc{min-height:44px;padding:6px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:15px;color:var(--ink)}
+.avc small{font-weight:500;color:var(--mut);margin-left:4px}.avc[aria-pressed=true]{background:#e3f4ea;border-color:#1e9468;color:#14613f}.avc[aria-pressed=true] small{color:#14613f}
+.menwrap{position:relative;flex:1}.menwrap input{width:100%}.favance .menwrap{margin-top:10px}
+.menlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.15);padding:4px;max-height:260px;overflow:auto}
+.menlist button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;min-height:42px;padding:6px 10px;border-radius:8px}.menlist button:hover,.menlist button:focus{background:var(--card)}.menlist small{color:var(--mut);font-weight:500}
+.menq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.menq .sm{min-height:32px;padding:2px 10px;font-size:13px}
+b.men{color:var(--acc);font-weight:800}
+.chip .star{min-height:0!important;min-width:0!important;width:auto;padding:0 2px!important;margin:0;border:0!important;background:none!important;color:inherit!important;font-size:14px;line-height:1;box-shadow:none}
+.cv.cvpas{opacity:.55}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-left:4px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){.bell.ring svg{animation:none}}
 @media(max-width:760px){.vis{grid-template-columns:70px minmax(0,1fr)}.vis .a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;min-width:0}.vis .t b{font-size:26px}
@@ -222,7 +273,6 @@ body.orgon #helpbtn{right:auto;left:18px}
   <nav id="nav"></nav>
 </div></header>
 <main class="wrap" id="main"><div class="msg">Cargando agenda…</div></main>
-<div id="orgwrap" hidden><iframe id="orgframe" title="Organigrama EcoEnergy"></iframe></div>
 <div class="toast" id="toast" role="status"></div>
 <button id="sndhint" hidden data-act="sndon">Tocá acá para activar el sonido de los avisos</button>
 <nav id="bnav" aria-label="Secciones"></nav>
@@ -279,7 +329,7 @@ function chime(){
   [[784,0],[1046.5,.16],[1318.5,.32],[784,.75],[1046.5,.91],[1318.5,1.07]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.6,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.5);o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.55)});
 }
-const TIT={asig:"Te asignaron una visita",mod:"Cambió una visita tuya",quit:"Te quitaron de una visita",com:"Nuevo comentario",tarea:"Te asignaron una tarea",tmod:"Cambió una tarea tuya"};
+const TIT={av:"Avance de obra",menav:"Te mencionaron en un avance",men:"Te mencionaron",asig:"Te asignaron una visita",mod:"Cambió una visita tuya",quit:"Te quitaron de una visita",com:"Nuevo comentario",tarea:"Te asignaron una tarea",tmod:"Cambió una tarea tuya"};
 function novedades(){
   if(!S.est)return[];const out=[],vistos=S.est.vistos||{},desde=S.est.desde||0;
   for(const v of S.visitas){
@@ -287,12 +337,15 @@ function novedades(){
     if(v.estado!=="cancelada"&&tecs.includes(me)&&a&&a.por!==me)out.push({tipo:"asig",v,ts:a.ts,por:a.por});
     if(tecs.includes(me)&&uc&&uc.por!==me&&(!a||uc.ts>a.ts+1500))out.push({tipo:"mod",v,ts:uc.ts,por:uc.por,texto:uc.txt});
     if(!tecs.includes(me)&&q&&q.por!==me&&(!a||q.ts>a.ts))out.push({tipo:"quit",v,ts:q.ts,por:q.por});
+    const av=v.avance;if(av&&av.por!==me&&v.estado!=="cancelada"){const mm=(av.menciones||[]).includes(me);
+      if(mm||tecs.includes(me)||v.creadoPor===me||rol()==="admin")out.push({tipo:mm?"menav":"av",v,ts:av.ts,por:av.por,texto:`${av.pct}%${av.pct<100&&av.sigue?" · sigue "+fcorta(av.sigue):""}${(av.falta||[]).length?" · falta "+av.falta.join(", ").toLowerCase():""}${av.nota?" — "+av.nota:""}`})}
   }
   for(const c of S.coms){
     if(c.autor===me)continue;const v=visById(c.visitaId);if(!v||v.estado==="cancelada")continue;
     const as=out.find(n=>n.tipo==="asig"&&n.v.id===v.id&&c.para===me&&c.autor===n.por&&Math.abs(c.ts-n.ts)<10000);
     if(as){as.texto=c.texto;continue}
-    if((v.tecnicos||[]).includes(me)||v.creadoPor===me||c.para===me)out.push({tipo:"com",v,ts:c.ts,por:c.autor,texto:c.texto});
+    if((c.menciones||[]).includes(me))out.push({tipo:"men",v,ts:c.ts,por:c.autor,texto:c.texto});
+    else if((v.tecnicos||[]).includes(me)||v.creadoPor===me||c.para===me)out.push({tipo:"com",v,ts:c.ts,por:c.autor,texto:c.texto});
   }
   for(const p of S.pends){
     if(p.resp!==me)continue;const pv={id:"p_"+p.id,cliente:p.titulo,fecha:p.fecha||"",hora:"",pend:p.id},ra=p.respAsig,uc=p.ultimoCambio;
@@ -319,7 +372,7 @@ function conCambioP(p,d){const o={...d},n=Date.now();if(d.resp&&d.resp!==p?.resp
   if(p&&p.resp&&p.resp!==me&&(!d.resp||d.resp===p.resp)){const txt=cambioPend(p,d);if(txt)o.ultimoCambio={por:me,ts:n,txt}}return o}
 const txtNov=n=>{const w=n.v.fecha?` · ${fcorta(n.v.fecha)}${n.v.hora?" "+n.v.hora:""}`:"";
   return {asig:`${nom(n.por)} te asignó: ${n.v.cliente}${w}${n.texto?" — "+n.texto:""}`,mod:`${nom(n.por)} cambió ${n.v.cliente}: ${n.texto}`,quit:`${nom(n.por)} te quitó de ${n.v.cliente}${w}`,
-   com:`${nom(n.por)} comentó en ${n.v.cliente}: ${n.texto}`,tarea:`${nom(n.por)} te asignó la tarea: ${n.v.cliente}${w}`,tmod:`${nom(n.por)} cambió la tarea ${n.v.cliente}: ${n.texto}`}[n.tipo]};
+   com:`${nom(n.por)} comentó en ${n.v.cliente}: ${n.texto}`,men:`${nom(n.por)} te mencionó en ${n.v.cliente}: ${n.texto}`,av:`${nom(n.por)}: ${n.v.cliente} quedó al ${n.texto}`,menav:`${nom(n.por)} te mencionó en el avance de ${n.v.cliente}: ${n.texto}`,tarea:`${nom(n.por)} te asignó la tarea: ${n.v.cliente}${w}`,tmod:`${nom(n.por)} cambió la tarea ${n.v.cliente}: ${n.texto}`}[n.tipo]};
 function notifSistema(txt){
   if(window.__pushOn)return;
   if(desktop?.notification&&deskPerm==="granted"){desktop.notification.show({body:txt.slice(0,300)}).catch(()=>{});return}
@@ -433,7 +486,7 @@ function render(keep=true){
   if(readOnly)h+=`<div class="msg">Tenés acceso de solo lectura. Pedí al administrador acceso de Colaborador para poder cargar datos.</div>`;
   h+=({agenda:vAgenda,nueva:vNueva,horas:vHoras,validacion:vValid,liquidacion:vLiq,pendientes:vPend,vehiculos:vVeh,organigrama:vOrg,facturacion:vFact,stock:vStock,tablero:vTablero,config:vConfig,ayuda:vAyuda}[v])();
   const f=document.activeElement?.id,pos=f&&document.activeElement.selectionStart;
-  $("#main").innerHTML=h;syncOrg(v);
+  $("#main").innerHTML=h;
   for(const k in kv){const e=k.includes(":")?document.querySelector(`#main [name="${CSS.escape(k.split(":")[0])}"][value="${CSS.escape(k.slice(k.indexOf(":")+1))}"]`):document.getElementById(k);if(!e)continue;if(e.type==="checkbox")e.checked=kv[k];else e.value=kv[k]}
   avisar();
   if(f){const e=document.getElementById(f);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(x){}}}
@@ -462,7 +515,7 @@ function filtVis(){
     else if(F.rango==="semana"&&(f<hoy||f>fin))return false;
     else if(F.rango==="proximas"&&f<hoy)return false;
     else if(F.rango==="pasadas"&&f>=hoy)return false;
-    if(F.estado&&estadoVis(v)!==F.estado)return false;
+    if(F.estado==="enproceso"){if(!enProc(v))return false}else if(F.estado&&estadoVis(v)!==F.estado)return false;
     if(F.tec==="_sin"&&(v.tecnicos||[]).length)return false;
     if(F.tec&&F.tec!=="_sin"&&!(v.tecnicos||[]).includes(F.tec))return false;
     if(F.mias&&!(v.tecnicos||[]).includes(me)&&v.creadoPor!==me)return false;
@@ -479,7 +532,7 @@ function vAgenda(){
   const tc=tecnicos();
   h+=`<div class="filters">
    <div><label for="f-rango">Período</label><select id="f-rango" data-f="rango">${[["hoy","Hoy"],["semana","Próximos 7 días"],["proximas","Todas las próximas"],["pasadas","Pasadas"],["todas","Todas"]].map(([k,l])=>`<option value="${k}" ${F.rango===k&&!F.dia?"selected":""}>${l}</option>`).join("")}${F.dia?`<option selected>${fdia(F.dia)}</option>`:""}</select></div>
-   <div><label for="f-estado">Estado</label><select id="f-estado" data-f="estado"><option value="">Todos</option>${["pendiente","asignada","realizada","cancelada"].map(k=>`<option value="${k}" ${F.estado===k?"selected":""}>${k==="pendiente"?"Sin asignar":k[0].toUpperCase()+k.slice(1)}</option>`).join("")}</select></div>
+   <div><label for="f-estado">Estado</label><select id="f-estado" data-f="estado"><option value="">Todos</option>${["pendiente","asignada","enproceso","realizada","cancelada"].map(k=>`<option value="${k}" ${F.estado===k?"selected":""}>${k==="pendiente"?"Sin asignar":k==="enproceso"?"En proceso":k[0].toUpperCase()+k.slice(1)}</option>`).join("")}</select></div>
    <div><label for="f-tec">Técnico</label><select id="f-tec" data-f="tec"><option value="">Todos</option><option value="_sin" ${F.tec==="_sin"?"selected":""}>Sin técnico</option>${tc.map(t=>`<option value="${esc(t)}" ${F.tec===t?"selected":""}>${esc(nom(t))}</option>`).join("")}</select></div>
    <div><label for="f-q">Buscar</label><input id="f-q" data-f="q" type="search" placeholder="Cliente, dirección…" value="${esc(F.q)}"></div>
    <label class="chk"><input type="checkbox" data-f="mias" id="f-mias" ${F.mias?"checked":""}> Solo mis visitas</label></div>`;
@@ -492,11 +545,12 @@ function vAgenda(){
 }
 function card(v){
   const st=estadoVis(v),tecs=v.tecnicos||[],mine=tecs.includes(me),r=rol(),adm=can("agendar"),asg=can("asignar"),cerr=st==="cancelada"||st==="realizada";
-  let a=`<span class="st st-${st}">${st==="pendiente"?"Sin asignar":st[0].toUpperCase()+st.slice(1)}</span>`;
+  let a=enProc(v)?`<span class="st st-proc">En proceso · ${v.avance.pct}%</span>`:`<span class="st st-${st}">${st==="pendiente"?"Sin asignar":st[0].toUpperCase()+st.slice(1)}</span>`;
   if(!readOnly){
     if(can("tomar")&&!cerr)a+=mine?`<button class="sm" data-act="quitar" data-id="${esc(v.id)}">Quitarme</button>`:`<button class="sm pri" data-act="tomar" data-id="${esc(v.id)}">Asignarme</button>`;
     if(mine&&st==="asignada"&&can("tomar")){const tA=S.horas.find(h=>h.tecnico===me&&esTrab(h)&&!h.salida&&h.visitaId===v.id);
       a+=tA?`<button class="sm" style="border-color:var(--warn);color:var(--warn)" data-act="finTrabajo" data-id="${esc(tA.id)}">Finalizar trabajo</button>`:`<button class="sm" data-act="iniTrabajo" data-v="${esc(v.id)}">Iniciar trabajo</button>`}
+    if((mine||adm)&&st==="asignada"&&(v.avance||mine))a+=`<button class="sm" data-act="avance" data-id="${esc(v.id)}">${v.avance?"Actualizar avance":"Informar avance"}</button>`;
     if((mine||adm)&&st==="asignada")a+=`<button class="sm ok" data-act="cierre" data-id="${esc(v.id)}">Cerrar visita</button>`;
     if(st==="realizada")a+=`<button class="sm" data-act="verCierre" data-id="${esc(v.id)}">${S.cierres[v.id]?"Ver cierre":"Cierre y encuesta"}</button>`;
     if(st==="realizada"&&(mine||adm))a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reabrir</button>`;
@@ -505,22 +559,24 @@ function card(v){
       if(asg&&libres.length)a+=`<button class="sm pri" data-act="toggleAsig" data-id="${esc(v.id)}" aria-expanded="${openA.has(v.id)}">+ Asignar técnico</button>`;
       if(adm)a+=`<button class="sm" data-act="editar" data-id="${esc(v.id)}">Editar</button><button class="sm bad" data-act="cancelar" data-id="${esc(v.id)}">Cancelar visita</button>`;
     }
+    {const nf=(v.fotosOD||[]).length;if(st!=="cancelada"&&(puedeFotos(v)||nf))a+=`<button class="sm" data-act="fotos" data-id="${esc(v.id)}">📷 Fotos${nf?` (${nf})`:""}</button>`}
     if(st==="cancelada"&&adm)a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reactivar</button>`;
   }
-  const chips=tecs.length?tecs.map(t=>`<span class="chip">${esc(nom(t))}${asg&&!cerr&&!readOnly?` <button class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar técnico" data-act="desasignar" data-id="${esc(v.id)}" data-t="${esc(t)}">×</button>`:""}</span>`).join(""):`<span class="chip none">Sin técnico asignado</span>`;
+  const ac=aCargoDe(v),multi=tecs.length>1;
+  const chips=tecs.length?tecs.map(t=>`<span class="chip" style="background:${colorDe(t)};color:#fff">${multi&&t===ac?`<span title="A cargo de informar el avance" aria-label="a cargo">★</span> `:multi&&asg&&!cerr&&!readOnly?`<button class="sm star" aria-label="Poner a ${esc(nom(t))} a cargo" title="Poner a cargo" data-act="aCargo" data-id="${esc(v.id)}" data-t="${esc(t)}">☆</button>`:""}${esc(nom(t))}${asg&&!cerr&&!readOnly?` <button class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar técnico" data-act="desasignar" data-id="${esc(v.id)}" data-t="${esc(t)}">×</button>`:""}</span>`).join(""):`<span class="chip none">Sin técnico asignado</span>`;
   const libres=tecnicos().filter(t=>!tecs.includes(t)),vid=esc(v.id);
   const asig=asg&&openA.has(v.id)&&libres.length&&!readOnly&&!cerr?`<form class="asig fasig" data-id="${vid}"><select id="as-${vid}" aria-label="Técnico a asignar">${libres.map(t=>`<option value="${esc(t)}">${esc(nom(t))}</option>`).join("")}</select><input id="ac-${vid}" placeholder="Comentario para el técnico (opcional)" aria-label="Comentario para el técnico"><button class="sm pri" type="submit">Asignar y avisar</button></form>`:"";
   const cs=S.coms.filter(c=>c.visitaId===v.id).sort((x,y)=>x.ts-y.ts),un=unreadIds().has(v.id),open=openC.has(v.id);
   const puedeCom=!readOnly&&(adm||asg||mine);
   const coms=`<div style="margin-top:8px"><button class="sm" data-act="toggleCom" data-id="${vid}" aria-expanded="${open}">Comentarios (${cs.length})${un?`<span class="dot" aria-label="nuevo"></span>`:""}</button></div>`+
-   (open?`<div class="coms">${cs.map(c=>`<div class="com"><b>${esc(nom(c.autor))}</b>${c.para?` → ${esc(nom(c.para))}`:""}<small>${esc(fcorta(ymd(new Date(c.ts))))} ${esc(hhmm(new Date(c.ts)))}</small><p>${esc(c.texto)}</p></div>`).join("")||`<p class="note" style="margin:0 0 6px">Todavía no hay comentarios.</p>`}
-   ${puedeCom?`<form class="fcom" data-id="${vid}"><input id="cm-${vid}" placeholder="Escribí un comentario…" aria-label="Comentario" maxlength="600"><button class="sm pri" type="submit">Enviar</button></form>`:""}</div>`:"");
-  return `<article class="vis ${st} ${un?"nuevo":""}" id="vis-${vid}"><div class="t"><b>${esc(v.hora||"--:--")}</b>${v.duracion?`<small>≈ ${esc(v.duracion)} h</small>`:""}</div>
+   (open?`<div class="coms">${cs.map(c=>`<div class="com"><b>${esc(nom(c.autor))}</b>${c.para?` → ${esc(nom(c.para))}`:""}<small>${esc(fcorta(ymd(new Date(c.ts))))} ${esc(hhmm(new Date(c.ts)))}</small><p>${fmtMen(c.texto)}</p></div>`).join("")||`<p class="note" style="margin:0 0 6px">Todavía no hay comentarios.</p>`}
+   ${puedeCom?`<form class="fcom" data-id="${vid}"><div class="menwrap"><input id="cm-${vid}" data-men="1" autocomplete="off" placeholder="Escribí un comentario. Con @ avisás a alguien" aria-label="Comentario" maxlength="600"><div class="menlist" id="ml-cm-${vid}" hidden></div></div><button class="sm pri" type="submit">Enviar</button></form>${menRapido("cm-"+vid)}`:""}</div>`:"");
+  return `<article class="vis tc ${st} ${un?"nuevo":""}" style="--vc:${tecs.length?colorDe(tecs[0]):SINCOL}" id="vis-${vid}"><div class="t"><b>${esc(v.hora||"--:--")}</b>${v.duracion?`<small>≈ ${esc(v.duracion)} h</small>`:""}</div>
   <div><h3>${esc(v.cliente)}</h3><span class="tag">${esc(v.tipo)}</span>${v.prioridad&&v.prioridad!=="Normal"?`<span class="tag p-${esc(v.prioridad)}">${esc(v.prioridad)}</span>`:""}
   <p>${esc(v.direccion)}${v.localidad?", "+esc(v.localidad):""} · <a href="${esc("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([v.direccion,v.localidad,"Argentina"].filter(Boolean).join(", ")))}" target="_blank" rel="noopener" style="white-space:nowrap;font-weight:700;color:var(--acc)">Cómo llegar</a>${v.telefono?` · <span style="white-space:nowrap">${esc(v.telefono)}</span>`:""}${v.contacto?" · "+esc(v.contacto):""}</p>
   ${v.vehiculoId||kmDe(v)?`<p class="n">${v.vehiculoId?`Vehículo: <b style="color:var(--ink)">${esc(vehNom(vehById(v.vehiculoId))||"dado de baja")}</b>`:"Sin vehículo"}${kmDe(v)?` · ≈ ${kmDe(v)} km ida y vuelta`:""}${choques(v).length?` · <span style="color:var(--bad);font-weight:700">también en ${choques(v).map(o=>esc(o.hora+" "+o.cliente)).join(", ")}</span>`:""}</p>`:""}
   ${v.presu||st==="realizada"?`<p class="n">${presuTag(v.presu)}${st==="realizada"?`${MOD.facturacion?`<span class="tag">${FACT_EST[factEst(v)]}${importeDe(v)?" · "+money(importeDe(v)):""}</span>`:""}${v.encuesta?.puntaje?`<span class="tag stars-t">${"★".repeat(v.encuesta.puntaje)}</span>`:""}`:""}</p>`:""}
-  ${v.notas?`<p class="n">${esc(v.notas)}</p>`:""}<p class="n" style="font-size:13px">Agendó ${esc(nom(v.creadoPor))}</p>
+  ${v.notas?`<p class="n">${esc(v.notas)}</p>`:""}${st==="asignada"?avBloque(v):st==="realizada"&&(v.avances||[]).length?`<p class="n">Obra hecha en ${v.avances.length+1} días · empezó el ${esc(fcorta(v.inicio||v.avances[0].dia))}</p>`:""}<p class="n" style="font-size:13px">Agendó ${esc(nom(v.creadoPor))}${v.inicio&&v.inicio!==v.fecha?` · empezó el ${esc(fcorta(v.inicio))}`:""}${multi?` · ★ ${esc(nom(ac))} informa el avance`:""}</p>
   <div class="chips">${chips}</div>${asig}${coms}</div><div class="a">${a}</div></article>`;
 }
 
@@ -764,9 +820,9 @@ function vPend(){
   const sel=VC.dia;
   let h=`<h2>Pendientes y calendario</h2>
   <div class="calhead"><button class="sm" data-act="calMes" data-d="-1" aria-label="Mes anterior">‹</button><b>${esc(mesNom(VC.mes))}</b><button class="sm" data-act="calMes" data-d="1" aria-label="Mes siguiente">›</button><button class="sm" data-act="calHoy">Hoy</button>
-   <span class="leg"><i class="lv"></i>Visita agendada <i class="lp"></i>Pendiente con fecha tentativa</span></div>
+   </div>${leyendaColores(vis.filter(v=>v.fecha&&v.fecha.startsWith(VC.mes)).flatMap(v=>v.tecnicos||[]).concat(ab.filter(p=>p.fecha&&p.fecha.startsWith(VC.mes)).map(p=>p.resp)))}
   <div class="cal" role="grid">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div class="cdh">${d}</div>`).join("")}
-  ${cells.map(f=>{if(!f)return`<div class="cd off"></div>`;const vv=vis.filter(v=>v.fecha===f).sort((a,b)=>a.hora.localeCompare(b.hora)),pp=ab.filter(p=>p.fecha===f),it=[...vv.map(v=>`<button class="cv ${VC.q==="v:"+v.id?"sel":""}" data-act="qsel" data-q="v:${esc(v.id)}" data-d="${f}" title="${esc(v.hora+" "+v.cliente)}">${esc(v.hora)} ${esc(v.cliente)}</button>`),...pp.map(p=>`<button class="cp ${VC.q==="p:"+p.id?"sel":""}" data-act="qsel" data-q="p:${esc(p.id)}" data-d="${f}" title="${esc(p.titulo)}">${esc(p.titulo)}</button>`)];
+  ${cells.map(f=>{if(!f)return`<div class="cd off"></div>`;const vv=vis.filter(v=>v.fecha===f||(v.avances||[]).some(x=>x.dia===f)).sort((a,b)=>(a.hora||"").localeCompare(b.hora||"")),pp=ab.filter(p=>p.fecha===f),it=[...vv.map(v=>`<button class="cv ${v.fecha!==f?"cvpas":""} ${VC.q==="v:"+v.id?"sel":""}" style="background:${bgVis(v)}" data-act="qsel" data-q="v:${esc(v.id)}" data-d="${f}" title="${esc(v.hora+" "+v.cliente+((v.tecnicos||[]).length?" · "+v.tecnicos.map(nom).join(", "):" · sin técnico")+(v.avance?" · avance "+v.avance.pct+"%":""))}">${v.fecha!==f?`✓ ${esc(v.cliente)} ${(v.avances.find(x=>x.dia===f)||{}).pct||""}%`:`${enProc(v)?"↻ ":""}${esc(v.hora)} ${esc(v.cliente)}`}</button>`),...pp.map(p=>`<button class="cp ${VC.q==="p:"+p.id?"sel":""}" ${p.resp?`style="border-color:${colorDe(p.resp)};color:${colorDe(p.resp)}"`:""} data-act="qsel" data-q="p:${esc(p.id)}" data-d="${f}" title="${esc(p.titulo)}">${esc(p.titulo)}</button>`)];
     return`<div class="cd ${f===hoy?"hoy":""} ${f===sel?"on":""}" data-act="calDia" data-d="${f}"><button class="cn" data-act="calDia" data-d="${f}" aria-label="${esc(fdia(f))}: ${vv.length} visitas, ${pp.length} pendientes">${Number(f.slice(8))}</button>${it.slice(0,3).join("")}${it.length>3?`<span class="cm">+${it.length-3} más</span>`:""}<span class="cdots">${vv.length?`<i class="lv"></i>${vv.length}`:""}${pp.length?` <i class="lp"></i>${pp.length}`:""}</span></div>`}).join("")}</div>`;
   if(sel){
     const vv=vis.filter(v=>v.fecha===sel).sort((a,b)=>a.hora.localeCompare(b.hora)),pp=ab.filter(p=>p.fecha===sel);
@@ -997,13 +1053,16 @@ function vTablero(){
   // alertas
   const mant=S.pends.filter(p=>p.estado!=="hecho"&&p.estado!=="coordinado"&&p.origen==="mantenimiento"&&p.fecha&&p.fecha<=addD(hoy,60)).sort((a,b)=>a.fecha.localeCompare(b.fecha));
   const aFact=S.visitas.filter(v=>v.estado==="realizada"&&factEst(v)==="a_facturar"),vAl=vehs().flatMap(x=>alertas(x).map(a=>x.nombre+": "+a[1])),bajo=stockBajo(),malas=S.visitas.filter(v=>v.encuesta?.puntaje&&v.encuesta.puntaje<=3&&v.fecha?.startsWith(m));
+  const atras=S.visitas.filter(v=>enProc(v)&&v.fecha&&v.fecha<hoy),enCurso=S.visitas.filter(enProc);
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Para atender</h3><div class="alist">
+   ${atras.map(v=>`<a href="#agenda" class="al" data-act="irVis" data-id="${esc(v.id)}">Trabajo atrasado: ${esc(v.cliente)} · ${v.avance.pct}%, debía seguir ${esc(fcorta(v.fecha))}</a>`).join("")}
+   ${enCurso.length?`<a href="#agenda" class="al" data-act="verProc">${enCurso.length} obra${enCurso.length>1?"s":""} en proceso · promedio ${Math.round(enCurso.reduce((s,v)=>s+v.avance.pct,0)/enCurso.length)}%</a>`:""}
    ${MOD.facturacion&&aFact.length?`<a href="#facturacion" class="al">${aFact.length} trabajo${aFact.length>1?"s":""} realizado${aFact.length>1?"s":""} sin facturar · ${money(aFact.reduce((s,v)=>s+importeDe(v),0))}</a>`:""}
    ${mant.map(p=>`<a href="#pendientes" class="al">Mantenimiento ${esc(fcorta(p.fecha))}: ${esc(p.cliente||p.titulo)}</a>`).join("")}
    ${(MOD.stock?bajo:[]).map(x=>`<a href="#stock" class="al">Reponer ${esc(x.nombre)}: quedan ${stockDe(x)} ${esc(x.unidad||"")}</a>`).join("")}
    ${vAl.map(t=>`<a href="#vehiculos" class="al">${esc(t)}</a>`).join("")}
    ${malas.map(v=>`<a href="#agenda" class="al">Cliente insatisfecho (${v.encuesta.puntaje}/5): ${esc(v.cliente)}${v.encuesta.comentario?" — "+esc(v.encuesta.comentario):""}</a>`).join("")}
-   ${!(MOD.facturacion&&aFact.length)&&!mant.length&&!(MOD.stock&&bajo.length)&&!vAl.length&&!malas.length?`<p class="note">Nada pendiente de atención.</p>`:""}</div></div>`;
+   ${!atras.length&&!enCurso.length&&!(MOD.facturacion&&aFact.length)&&!mant.length&&!(MOD.stock&&bajo.length)&&!vAl.length&&!malas.length?`<p class="note">Nada pendiente de atención.</p>`:""}</div></div>`;
   return h;
 }
 
@@ -1012,7 +1071,7 @@ let CK=null;
 function abrirCierre(id,soloVer){
   const v=visById(id);if(!v)return;const ci=S.cierres[id];const md=$("#modal");CK={id,fotos:[],firma:false,mats:[...(v.materiales||[])].map(x=>({...x})),punt:v.encuesta?.puntaje||0};
   if(soloVer||v.estado==="realizada"){
-    md.innerHTML=`<div class="mbox"><div class="nphead"><h2>Cierre · ${esc(v.cliente)}</h2><button class="sm" data-act="mclose">Cerrar</button></div>
+    md.dataset.kind="";md.innerHTML=`<div class="mbox"><div class="nphead"><h2>Cierre · ${esc(v.cliente)}</h2><button class="sm" data-act="mclose">Cerrar</button></div>
     ${ci?`<p class="note">Cerrada el ${esc(fcorta(ymd(new Date(ci.ts))))} ${esc(hhmm(new Date(ci.ts)))} por ${esc(nom(ci.por))}</p>
      <ul class="cl">${CHECK.map(([k,l])=>`<li class="${ci.checklist?.[k]?"ok":"no"}">${ci.checklist?.[k]?"✓":"✗"} ${l}</li>`).join("")}</ul>
      ${ci.obs?`<p><b>Observaciones:</b> ${esc(ci.obs)}</p>`:""}
@@ -1023,7 +1082,7 @@ function abrirCierre(id,soloVer){
     ${!readOnly&&(can("agendar")||(v.tecnicos||[]).includes(me))?`<form class="fenc" data-id="${esc(id)}"><p class="note" style="margin:0 0 6px">${v.encuesta?.puntaje?"Corregir respuesta":"Registrar la respuesta del cliente (por teléfono o mensaje)"}</p>${starsInput()}<input id="en-c" placeholder="Comentario del cliente" maxlength="300" value="${esc(v.encuesta?.comentario||"")}" style="margin:8px 0"><button class="sm pri" type="submit">Guardar encuesta</button></form>`:""}</div>`;
   }else{
     const inst=INSTAL.includes(v.tipo),mats=S.mats.filter(m=>m.activo!==false);
-    md.innerHTML=`<form class="mbox fcierre" data-id="${esc(id)}"><div class="nphead"><h2>Cerrar visita · ${esc(v.cliente)}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+    md.dataset.kind="";md.innerHTML=`<form class="mbox fcierre" data-id="${esc(id)}"><div class="nphead"><h2>Cerrar visita · ${esc(v.cliente)}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
     <h3>1. Checklist</h3>${CHECK.map(([k,l])=>`<label class="chk ckl"><input type="checkbox" id="ck-${k}"> ${l}</label>`).join("")}
     <label for="ck-obs" style="margin-top:8px">Observaciones</label><textarea id="ck-obs" maxlength="800" placeholder="Qué se hizo, pendientes, recomendaciones"></textarea>
     ${MOD.stock?matsHTML(mats):""}
@@ -1067,47 +1126,364 @@ async function guardarCierre(f){
     await db.doc("visitas/"+id).update(conCambio(v,d));
     if($("#ck-mant")?.checked){const meses=Math.max(1,Number($("#ck-mm").value)||12),dt=new Date(v.fecha+"T12:00");dt.setMonth(dt.getMonth()+meses);
       await db.collection("pendientes").add({titulo:`Mantenimiento programado: ${v.tipo==="Instalación paneles FV"?"limpieza y control de paneles":"service de "+v.tipo.toLowerCase()}`,tipo:"Visita a coordinar",origen:"mantenimiento",visitaOrigen:id,cliente:v.cliente,telefono:v.telefono||"",direccion:[v.direccion,v.localidad].filter(Boolean).join(", "),fecha:ymd(dt),prioridad:"Normal",resp:"",notas:`Instalación del ${fcorta(v.fecha)}. Mantenimiento a los ${meses} meses.`,estado:"abierto",creadoPor:me,creado:n})}
+    {const cf=CK.fotos.slice();if(cf.length&&window.__edge)subirFotos(id,cf,"cierre").then(r=>{if(r.total)toast(r.ok===r.total?"Fotos del cierre subidas a OneDrive":"Fotos del cierre guardadas; quedaron pendientes de OneDrive",3500)})}
     $("#modal").hidden=true;CK=null;toast("Visita cerrada"+($("#ck-mant")?.checked?" y mantenimiento programado":""));
   }catch(e){ok.disabled=false;ok.textContent="Cerrar visita como realizada";fail(e)}
 }
 
 /* ---------- ORGANIGRAMA (solo administración) ---------- */
-let ORG_URL="",ORG_TS=0;
-let ORG_LAST="",ORG_TIMER=null,ORG_SAVE=null,ORG_MSG="";
+/* ---------- AVANCE DE OBRA Y MENCIONES ---------- */
+const FALTA=["Material","Montaje","Cableado","Puesta en marcha","Terminaciones","Otro"];
+const PCTS=[25,50,75,90];
+const aCargoDe=v=>{const t=(v.tecnicos||[]).filter(Boolean);return t.includes(v.aCargo)?v.aCargo:(t[0]||"")};
+const enProc=v=>estadoVis(v)==="asignada"&&!!v.avance&&v.avance.pct<100;
+const hoyS=()=>ymd(new Date());
+function habil(d,n){let x=d;for(let i=0;i<n;){x=addD(x,1);if(new Date(x+"T12:00").getDay()!==0)i++}return x}
+const avHoy=v=>!!v.avance&&v.avance.dia===hoyS();
+const trabajoHoy=(uid,vid)=>S.horas.some(h=>h.tecnico===uid&&esTrab(h)&&h.visitaId===vid&&h.fecha===hoyS());
+const GRUPOS=[["Comercial","comercial"],["Administración","admin"]];
+const sinAc=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function menciones(txt){const t=sinAc(txt),out=new Set();if(!t.includes("@"))return[];
+  const act=Object.entries(S.miembros).filter(([,m])=>m.estado!=="inactivo"&&m.estado!=="pendiente"&&m.nombre);
+  GRUPOS.forEach(([lab,r])=>{const k=sinAc(lab);if(t.includes("@"+k)||(r==="admin"&&/@admin\b/.test(t)))act.filter(([,m])=>m.rol===r).forEach(([u])=>out.add(u))});
+  act.forEach(([u,m])=>{const full=sinAc(m.nombre),pri=full.split(/\s+/)[0];if(t.includes("@"+full)||(pri.length>2&&new RegExp("@"+pri.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z])").test(t)))out.add(u)});
+  out.delete(me);return[...out]}
+const fmtMen=t=>esc(t).replace(/@([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúüñ]+)?)/g,'<b class="men">@$1</b>');
+function menCands(q){const k=sinAc(q);const L=GRUPOS.map(([l,r])=>({n:l,s:"todo el área"}));
+  Object.entries(S.miembros).filter(([u,m])=>u!==me&&m.nombre&&m.estado!=="inactivo"&&m.estado!=="pendiente").sort((a,b)=>a[1].nombre.localeCompare(b[1].nombre)).forEach(([u,m])=>L.push({n:m.nombre,s:ROLES[m.rol]||m.rol||""}));
+  return L.filter(x=>!k||sinAc(x.n).split(/\s+/).some(w=>w.startsWith(k))||sinAc(x.n).startsWith(k)).slice(0,6)}
+function menSugerir(inp){const box=document.getElementById("ml-"+inp.id);if(!box)return;const pre=inp.value.slice(0,inp.selectionStart??inp.value.length),m=/(^|\s)@([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*)$/.exec(pre);
+  if(!m){box.hidden=true;box.innerHTML="";return}const L=menCands(m[2]);if(!L.length){box.hidden=true;return}
+  box.innerHTML=L.map(x=>`<button type="button" data-act="menIns" data-for="${esc(inp.id)}" data-n="${esc(x.n)}"><b>@${esc(x.n)}</b><small>${esc(x.s)}</small></button>`).join("");box.hidden=false}
+function menInsertar(id,n){const inp=document.getElementById(id);if(!inp)return;const pos=inp.selectionStart??inp.value.length,pre=inp.value.slice(0,pos),post=inp.value.slice(pos);
+  const p2=/(^|\s)@[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*$/.test(pre)?pre.replace(/@[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]*$/,"@"+n+" "):pre+(pre&&!/\s$/.test(pre)?" ":"")+"@"+n+" ";
+  inp.value=p2+post;inp.focus();try{inp.setSelectionRange(p2.length,p2.length)}catch(e){}const b=document.getElementById("ml-"+id);if(b){b.hidden=true;b.innerHTML=""}}
+const menRapido=id=>`<div class="menq"><span class="note">Pedir ayuda:</span>${GRUPOS.map(([l])=>`<button type="button" class="sm" data-act="menIns" data-for="${esc(id)}" data-n="${esc(l)}">@${esc(l)}</button>`).join("")}</div>`;
+
+function avBloque(v){const a=v.avance;if(!a)return"";const c=a.pct>=100?"var(--ok)":"var(--warn)";
+  return`<div class="avb" aria-label="Avance ${a.pct}%"><div class="avbar"><i style="width:${Math.min(100,a.pct)}%;background:${c}"></i></div><b>${a.pct}%</b></div>
+  <p class="n avt">${esc(nom(a.por))} informó el ${esc(fcorta(a.dia))}${(a.falta||[]).length?` · Falta: ${esc(a.falta.join(", ").toLowerCase())}`:""}${a.sigue&&a.pct<100?` · <b style="color:var(--ink)">Sigue ${esc(fdia(a.sigue).toLowerCase())}</b>`:""}${a.nota?`<br>“${fmtMen(a.nota)}”`:""}</p>
+  ${(v.avances||[]).length>1?`<details class="avh"><summary>Historial de avance (${v.avances.length} días)</summary><ul>${v.avances.slice().reverse().map(x=>`<li><b>${esc(fcorta(x.dia))}</b> · ${esc(nom(x.por))}: ${x.pct}%${(x.falta||[]).length?" · falta "+esc(x.falta.join(", ").toLowerCase()):""}${x.nota?" · "+fmtMen(x.nota):""}</li>`).join("")}</ul></details>`:""}`}
+
+let AV=null;
+function abrirAvance(vid,salida,directo){const v=visById(vid);if(!v)return;const last=v.avance&&v.avance.pct<100?v.avance:null;
+  AV={vid,salida:salida||"",paso:directo?"form":"elegir",pct:last?(PCTS.find(p=>p>last.pct)||90):50,falta:last?[...(last.falta||[])]:[],sigue:habil(hoyS(),1),otra:false,fecha:"",nota:""};renderAv()}
+function renderAv(){const v=visById(AV?.vid);if(!v)return;const md=$("#modal");md.dataset.kind="avance";md.setAttribute("aria-label","Cómo quedó el trabajo");
+  const otros=(v.tecnicos||[]).filter(t=>t!==me),sub=[AV.salida?"Salida marcada "+AV.salida:"",otros.length?"con "+otros.map(nom).join(", "):""].filter(Boolean).join(" · ");
+  const head=`<div class="nphead"><div><h2 style="margin:0">${esc(v.cliente)}</h2>${sub?`<p class="note" style="margin:2px 0 0">${esc(sub)}</p>`:""}</div><button type="button" class="sm" data-act="mclose">${AV.paso==="elegir"?"Después":"Cancelar"}</button></div>`;
+  if(AV.paso==="elegir"){md.innerHTML=`<div class="mbox avbox">${head}<h3>¿Cómo quedó el trabajo?</h3>
+    <button class="avop avok" data-act="avFin"><span aria-hidden="true">✓</span><div><b>Terminado</b><small>Paso al cierre con la firma del cliente</small></div></button>
+    <button class="avop avsig" data-act="avSigue"><span aria-hidden="true">↻</span><div><b>Sigue otro día</b><small>Informo cuánto quedó hecho y qué falta</small></div></button>
+    ${v.avance&&v.avance.pct<100?`<p class="note">Último avance: ${v.avance.pct}% el ${esc(fcorta(v.avance.dia))}.</p>`:""}</div>`;md.hidden=false;return}
+  const s1=habil(hoyS(),1),s2=habil(hoyS(),2),chip=(act,val,on,txt,extra="")=>`<button type="button" class="avc" data-act="${act}" data-x="${esc(val)}" aria-pressed="${on}" ${extra}>${txt}</button>`;
+  md.innerHTML=`<form class="mbox avbox favance">${head}
+   <h3>¿Cuánto quedó hecho?</h3><div class="avcs">${PCTS.map(p=>chip("avPct",p,AV.pct===p,p+"%")).join("")}</div>
+   <h3>¿Qué falta?</h3><div class="avcs">${FALTA.map(f=>chip("avFalta",f,AV.falta.includes(f),esc(f))).join("")}</div>
+   <div class="menwrap"><input id="av-nota" data-men="1" maxlength="400" autocomplete="off" placeholder="Nota opcional. Escribí @ para avisar a alguien" value="${esc(AV.nota)}" aria-label="Nota del avance"><div class="menlist" id="ml-av-nota" hidden></div></div>
+   ${menRapido("av-nota")}
+   <h3>¿Cuándo sigue?</h3><div class="avcs">${chip("avSig",s1,!AV.otra&&AV.sigue===s1,"Mañana <small>"+esc(fcorta(s1))+"</small>")}${chip("avSig",s2,!AV.otra&&AV.sigue===s2,"Pasado <small>"+esc(fcorta(s2))+"</small>")}${chip("avOtra","",AV.otra,"Elegir fecha")}</div>
+   ${AV.otra?`<input type="date" id="av-fecha" min="${esc(s1)}" value="${esc(AV.fecha||"")}" aria-label="Fecha en que sigue el trabajo" style="max-width:220px">`:""}
+   <p class="note" style="margin:4px 0 0">La visita pasa a esa fecha con los mismos técnicos. Comercial puede cambiarla después.</p>
+   <button class="pri" type="submit" style="width:100%;margin-top:14px">Guardar avance</button></form>`;
+  md.hidden=false}
+function avLeer(){if(!AV)return;const n=$("#av-nota");if(n)AV.nota=n.value;const f=$("#av-fecha");if(f)AV.fecha=f.value}
+async function guardarAvance(){avLeer();const v=visById(AV?.vid);if(!v)return;const sigue=AV.otra?AV.fecha:AV.sigue;
+  if(!sigue||sigue<=hoyS()){toast("Elegí cuándo sigue: a partir de mañana");return}
+  const nota=(AV.nota||"").trim().slice(0,400),a={pct:AV.pct,falta:AV.falta.slice(),nota,sigue,por:me,ts:Date.now(),dia:hoyS(),menciones:menciones(nota)};
+  const hist=(v.avances||[]).filter(x=>x.dia!==a.dia).concat([a]);
+  const d={avance:a,avances:hist,fecha:sigue,inicio:v.inicio||v.fecha,modificado:Date.now()};
+  try{await db.doc("visitas/"+v.id).update(d);Object.assign(v,d);$("#modal").hidden=true;AV=null;toast(`Avance ${a.pct}% guardado · sigue ${fdia(sigue).toLowerCase()}`,4500);render()}catch(x){fail(x)}}
+function avAccion(a,b){
+  if(a==="avFin"){const id=AV.vid;$("#modal").hidden=true;AV=null;abrirCierre(id);return true}
+  if(a==="avSigue"){AV.paso="form";renderAv();return true}
+  if(a==="avPct"){avLeer();AV.pct=+b.dataset.x;renderAv();return true}
+  if(a==="avFalta"){avLeer();const f=b.dataset.x,i=AV.falta.indexOf(f);i<0?AV.falta.push(f):AV.falta.splice(i,1);renderAv();return true}
+  if(a==="avSig"){avLeer();AV.otra=false;AV.sigue=b.dataset.x;renderAv();return true}
+  if(a==="avOtra"){avLeer();AV.otra=true;renderAv();setTimeout(()=>$("#av-fecha")?.focus());return true}
+  if(a==="avance"){abrirAvance(b.dataset.id,"",true);return true}
+  if(a==="aCargo"){const v=visById(b.dataset.id);if(!v)return true;db.doc("visitas/"+v.id).update({aCargo:b.dataset.t}).then(()=>toast(`${nom(b.dataset.t)} queda a cargo de informar el avance`)).catch(fail);return true}
+  if(a==="menIns"){menInsertar(b.dataset.for,b.dataset.n);return true}
+  return false}
+function trasFinTrabajo(x,sal){const v=visById(x.visitaId);if(!v||estadoVis(v)!=="asignada"||!(v.tecnicos||[]).includes(me)){toast("Trabajo finalizado "+sal);return}
+  const ac=aCargoDe(v);
+  if(avHoy(v)){toast(`Salida ${sal} · ${nom(v.avance.por)} ya informó ${v.avance.pct}%`,5000);return}
+  if(ac===me||!trabajoHoy(ac,v.id)){abrirAvance(v.id,sal);return}
+  toast(`Salida ${sal} marcada · El avance lo informa ${nom(ac)}`,5000)}
+
+/* ---------- ORGANIGRAMA (nativo) ---------- */
+const OG={edit:false,vista:"org",q:"",st:"",mig:0};
+let OGF=null,OGC=null;
+const OG_DEF=()=>({empresa:"ECOENERGY",subtitulo:"División de trabajo",direccion:{id:"gerencia",nombre:"GERENCIA",color:"#1F5E14",personas:[]},areas:[],customEdges:[],circuitos:[]});
+const ogId=()=>"p"+Math.random().toString(36).slice(2,9);
+const ogL=a=>Array.isArray(a)?a.filter(Boolean):[];
+const okCol=c=>/^#[0-9a-f]{3,8}$/i.test(String(c||""))?c:"#1e9468";
+const ogIni=n=>String(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+function ogTodos(E){const L=[];if(!E)return L;
+  ogL(E.direccion?.personas).forEach((p,i)=>L.push({p,ar:E.direccion,donde:"g",i}));
+  ogL(E.areas).forEach(a=>{if(a.lider)L.push({p:a.lider,ar:a,donde:"l"});ogL(a.personas).forEach((p,i)=>L.push({p,ar:a,donde:"a",i}));ogL(a.subgrupos).forEach(g=>ogL(g.personas).forEach((p,i)=>L.push({p,ar:a,gr:g,donde:"s",i})))});
+  return L}
+const ogFind=(E,id)=>ogTodos(E).find(x=>x.p.id===id);
+const ogP=id=>ogFind(S.orgE,id);
+const ogUbic=x=>x.donde==="g"?"__g":x.donde==="l"?x.ar.id+"|lider":x.donde==="s"?x.ar.id+"|"+x.gr.id:x.ar.id;
+function ogEnt(id){const E=S.orgE;if(!E||!id)return null;const x=ogP(id);if(x)return{nombre:x.p.nombre,color:okCol((x.gr||x.ar).color||x.ar.color),pid:id};
+  for(const a of ogL(E.areas)){if(a.id===id)return{nombre:a.nombre,color:okCol(a.color)};for(const g of ogL(a.subgrupos))if(g.id===id)return{nombre:g.nombre,color:okCol(g.color||a.color)}}
+  if(E.direccion?.id===id)return{nombre:E.direccion.nombre,color:okCol(E.direccion.color)};return null}
+function ogMatch(p){const q=OG.q.trim().toLowerCase();if(!q)return true;return[p.nombre,p.puesto,p.mision,...ogL(p.funciones),...ogL(p.actividades)].join(" ").toLowerCase().includes(q)}
+function ogCard(p,col,lider){const m=ogMatch(p);
+  return`<button class="ogc ${m?"":"dim"} ${OG.q.trim()&&m?"hit":""}" style="--ac:${okCol(col)}" data-act="ogVer" data-id="${esc(p.id)}">${p.foto?`<img src="${esc(p.foto)}" alt="">`:`<span class="ogi">${esc(ogIni(p.nombre))}</span>`}<span class="ogct"><b>${esc(p.nombre||"Sin nombre")}</b><small>${esc(p.puesto||"")}</small>${lider?`<em>Responsable</em>`:""}</span></button>`}
+function ogParse(html){const m=String(html||"").match(/\/\*STRUCT_START\*\/\s*const STRUCTURE\s*=\s*([\s\S]*?);\s*\/\*STRUCT_END\*\//);if(!m)return null;try{return JSON.parse(m[1])}catch(e){return null}}
+function ogLimpiar(d){d={...OG_DEF(),...d};delete d.logos;delete d.ts;delete d.por;return d}
+function ogMut(fn,msg){const E=JSON.parse(JSON.stringify(S.orgE||OG_DEF()));fn(E);S.orgE=E;OG.st="Guardando…";render();
+  db.doc("organigrama/estructura").set({...E,ts:Date.now(),por:me}).then(()=>{OG.st="✓ Guardado "+hhmm(new Date());if(msg)toast(msg);render()}).catch(x=>{OG.st="No se pudo guardar";fail(x);render()})}
+function ogMigrar(){if(OG.mig||S.orgE!==null||readOnly||!isAdmin)return;OG.mig=1;
+  db.doc("organigrama/actual").get().then(d=>{const o=d.exists?d.data():null,E=o&&ogParse(o.html);if(!E)return;
+    S.orgE=ogLimpiar(E);render();db.doc("organigrama/estructura").set({...S.orgE,ts:Date.now(),por:me}).catch(fail)}).catch(()=>{})}
+
 function vOrg(){
-  const o=S.org;
-  let h=`<div class="orghead"><div><h2 style="margin:0">Organigrama y funciones</h2>${o?`<p class="note" style="margin:4px 0 0">Para cambiar algo tocá <b>✎ Editar</b> dentro del organigrama: se guarda solo.</p>`:""}</div><div class="acts" style="align-items:center">
-   ${o?`<span class="note orgst" id="orgst">${esc(ORG_MSG||("Guardado "+fcorta(ymd(new Date(o.ts||0)))+" "+hhmm(new Date(o.ts||0))+(o.por?" · "+nom(o.por):"")))}</span><button class="sm" data-act="orgFull">Pantalla completa</button>`:""}
-   ${o?`<details class="orgmas"><summary class="sm">Más</summary><div><label class="sm orgup" tabindex="0">Reemplazar por otro archivo<input type="file" id="org-file" accept=".html,text/html" hidden></label></div></details>`
-      :`<label class="sm orgup" tabindex="0">Cargar organigrama<input type="file" id="org-file" accept=".html,text/html" hidden></label>`}</div></div>`;
-  if(!o)h+=`<div class="empty">Todavía no se cargó el organigrama. Tocá <b>Cargar organigrama</b> y elegí el archivo HTML. Solo administración lo puede ver.</div>`;
+  const E=S.orgE,ed=OG.edit&&!readOnly;
+  let h=`<div class="orghead"><div><h2 style="margin:0">Organigrama y funciones</h2><p class="note" style="margin:4px 0 0">${esc(E?.subtitulo||"División de trabajo")}</p></div>
+   <div class="acts" style="align-items:center">${OG.st?`<span class="note orgst">${esc(OG.st)}</span>`:""}${E&&!readOnly?`<button class="sm ${ed?"pri":""}" data-act="ogEdit" aria-pressed="${ed}">${ed?"✓ Terminar edición":"✎ Editar organigrama"}</button>`:""}</div></div>`;
+  if(E===undefined)return h+`<div class="msg">Cargando organigrama…</div>`;
+  if(!E)return h+`<div class="empty">Todavía no hay organigrama cargado.${readOnly?"":`<div class="acts" style="justify-content:center;margin-top:12px"><button class="pri" data-act="ogNuevo">Empezar organigrama</button><label class="sm orgup" tabindex="0">Importar archivo<input type="file" id="og-file" accept=".html,.json,text/html,application/json" hidden></label></div>`}</div>`;
+  h+=`<div class="ogbar"><div class="ogseg" role="group" aria-label="Vista"><button data-act="ogVista" data-v="org" aria-pressed="${OG.vista==="org"}">Organigrama</button><button data-act="ogVista" data-v="circ" aria-pressed="${OG.vista==="circ"}">Circuitos de trabajo</button></div>
+   <input id="og-q" type="search" placeholder="Buscar persona, puesto o tarea…" value="${esc(OG.q)}" aria-label="Buscar en el organigrama">
+   ${ed?`<details class="orgmas"><summary class="sm">Más</summary><div><button class="sm" data-act="ogExport">Descargar copia</button><label class="sm orgup" tabindex="0">Importar archivo<input type="file" id="og-file" accept=".html,.json,text/html,application/json" hidden></label></div></details>`:""}</div>`;
+  if(ed)h+=`<div class="msg ogtip">Modo edición: tocá una persona o un encabezado para cambiarlo y usá los botones <b>+</b> para agregar. Cada cambio se guarda solo.</div>`;
+  return h+(OG.vista==="circ"?ogCircuitos(E,ed):ogArbol(E,ed));
+}
+function ogArbol(E,ed){
+  const g=E.direccion||{},areas=ogL(E.areas);
+  const chip=(t,sub,act,extra="")=>`<div class="ogchip" ${ed?`role="button" tabindex="0" data-act="${act}" ${extra}`:""}><span>${esc(t)}${ed?` <i aria-hidden="true">✎</i>`:""}</span>${sub?`<small>${esc(sub)}</small>`:""}</div>`;
+  let h=`<div class="ogwrap ${ed?"oged":""}"><div class="ogtree" style="--n:${Math.max(1,areas.length)}">
+   <section class="ogtop" style="--ac:${okCol(g.color)}">${chip(g.nombre||"GERENCIA","","ogArea",`data-id="__g"`)}
+    <div class="ogpeople">${ogL(g.personas).map(p=>ogCard(p,g.color)).join("")}${ed?`<button class="ogadd" data-act="ogNuevaP" data-u="__g">+ Persona</button>`:""}</div></section>
+   <div class="ogareas">${areas.map(a=>`<section class="ogarea" style="--ac:${okCol(a.color)}">${chip(a.nombre,a.sub,"ogArea",`data-id="${esc(a.id)}"`)}
+     ${a.lider?ogCard(a.lider,a.color,true):""}
+     ${ogL(a.personas).length?`<div class="ogcol">${ogL(a.personas).map(p=>ogCard(p,a.color)).join("")}</div>`:""}
+     ${ogL(a.subgrupos).map(s=>`<div class="oggrp" style="--ac:${okCol(s.color||a.color)}">${chip(s.nombre,"","ogGrupo",`data-a="${esc(a.id)}" data-id="${esc(s.id)}"`)}
+       <div class="ogcol">${ogL(s.personas).map(p=>ogCard(p,s.color||a.color)).join("")}${ed?`<button class="ogadd" data-act="ogNuevaP" data-u="${esc(a.id+"|"+s.id)}">+ Persona en ${esc(s.nombre)}</button>`:""}</div></div>`).join("")}
+     ${ed?`<div class="ogcol"><button class="ogadd" data-act="ogNuevaP" data-u="${esc(a.id)}">+ Persona${ogL(a.subgrupos).length?" en el área":""}</button><button class="ogadd" data-act="ogGrupo" data-a="${esc(a.id)}">+ Subgrupo</button></div>`:""}
+    </section>`).join("")}</div></div>
+   ${ed?`<div style="text-align:center;margin-top:14px"><button class="ogadd" style="padding:8px 22px" data-act="ogArea">+ Agregar área</button></div>`:""}</div>`;
+  const rel=ogL(E.customEdges).map(e=>{const a=ogP(e.from),b=ogP(e.to);return a&&b?`<li><button class="ogwho" style="--ac:${okCol(a.ar.color)}" data-act="ogVer" data-id="${esc(e.from)}">${esc(a.p.nombre)}</button><span class="ogarrow" aria-label="coordina con">⇢</span><button class="ogwho" style="--ac:${okCol(b.ar.color)}" data-act="ogVer" data-id="${esc(e.to)}">${esc(b.p.nombre)}</button>${e.label?`<span class="note">${esc(e.label)}</span>`:""}</li>`:""}).join("");
+  if(rel)h+=`<div class="sec"><h3 style="font-size:20px;margin:0 0 8px">Coordinación entre puestos</h3><ul class="ogrel">${rel}</ul><p class="note">Se cambia desde la ficha de cada persona.</p></div>`;
   return h;
 }
-function orgStatus(t){ORG_MSG=t;const e=document.getElementById("orgst");if(e)e.textContent=t}
-function orgWin(){try{const w=$("#orgframe").contentWindow;w.eval("S");return w}catch(e){return null}}
-function orgWatch(){
-  clearInterval(ORG_TIMER);ORG_LAST="";
-  ORG_TIMER=setInterval(()=>{
-    if($("#orgwrap").hidden||readOnly)return;const w=orgWin();if(!w)return;
-    let j;try{j=w.eval("JSON.stringify(S)")}catch(e){return}
-    if(!ORG_LAST){ORG_LAST=j;return}
-    if(j!==ORG_LAST){ORG_LAST=j;orgStatus("Cambios sin guardar…");clearTimeout(ORG_SAVE);ORG_SAVE=setTimeout(orgGuardar,1500)}
-  },1200);
+function ogCircuitos(E,ed){
+  const C=ogL(E.circuitos),q=OG.q.trim().toLowerCase();
+  const vis=C.map((c,i)=>[c,i]).filter(([c])=>!q||[c.nombre,...ogL(c.pasos).map(p=>p[0]+" "+String(p[1]||"").split("|").map(id=>ogEnt(id)?.nombre||"").join(" "))].join(" ").toLowerCase().includes(q));
+  let h=`<div class="ogcircs">${vis.map(([c,i])=>`<article class="ogcirc"><div class="nphead"><h3>${esc(c.nombre)}</h3>${ed?`<button class="sm" data-act="ogCirc" data-i="${i}">✎ Editar</button>`:""}</div>
+   <ol>${ogL(c.pasos).map(p=>`<li><span>${esc(p[0])}</span><span class="ogwhos">${String(p[1]||"").split("|").filter(Boolean).map(id=>{const e=ogEnt(id);return e?(e.pid?`<button class="ogwho" style="--ac:${e.color}" data-act="ogVer" data-id="${esc(e.pid)}">${esc(e.nombre)}</button>`:`<span class="ogwho" style="--ac:${e.color}">${esc(e.nombre)}</span>`):""}).join("")}</span></li>`).join("")}</ol></article>`).join("")}</div>`;
+  if(!vis.length)h+=`<div class="empty">${C.length?"Ningún circuito coincide con la búsqueda.":"Todavía no hay circuitos de trabajo."}</div>`;
+  if(ed)h+=`<div style="text-align:center;margin-top:14px"><button class="ogadd" style="padding:8px 22px" data-act="ogCirc">+ Agregar circuito</button></div>`;
+  return h;
 }
-async function orgGuardar(){
-  const w=orgWin();if(!w)return;let html;
-  try{html=w.eval("htmlWith(S)")}catch(e){return orgStatus("No se pudo leer el organigrama")}
-  const ts=Date.now();ORG_TS=ts;orgStatus("Guardando…");
-  try{await db.doc("organigrama/actual").set({html,nombre:S.org?.nombre||"Organigrama",ts,por:me});orgStatus("✓ Cambios guardados "+hhmm(new Date(ts)))}
-  catch(x){orgStatus("No se pudo guardar: revisá la conexión");fail(x)}
-}
-window.addEventListener("beforeunload",e=>{if(ORG_MSG==="Cambios sin guardar…"||ORG_MSG==="Guardando…"){e.preventDefault();e.returnValue=""}});
-function syncOrg(v){
-  const w=$("#orgwrap"),on=v==="organigrama"&&!!S.org?.html&&can("config");
-  w.hidden=!on;document.body.classList.toggle("orgon",on);
-  if(on){window.scrollTo(0,0);requestAnimationFrame(()=>{const l=$("#main").lastElementChild;if(l)document.documentElement.style.setProperty("--orgtop",Math.round(l.getBoundingClientRect().bottom+10)+"px")})}
-  if(on&&(S.org.ts||0)!==ORG_TS){ORG_TS=S.org.ts||0;if(ORG_URL)URL.revokeObjectURL(ORG_URL);ORG_URL=URL.createObjectURL(new Blob([S.org.html],{type:"text/html"}));const fr=$("#orgframe");fr.onload=orgWatch;fr.src=ORG_URL;ORG_MSG=""}
-}
+const ogLi=(t,a)=>ogL(a).length?`<h3>${t}</h3><ul>${ogL(a).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"";
+function ogFicha(id){const x=ogP(id);if(!x)return;const p=x.p,col=okCol((x.gr||x.ar).color||x.ar.color),E=S.orgE;
+  const rel=ogL(E.customEdges).filter(e=>e.from===id||e.to===id).map(e=>{const o=ogP(e.from===id?e.to:e.from);return o?`<li><button class="ogwho" style="--ac:${okCol(o.ar.color)}" data-act="ogVer" data-id="${esc(o.p.id)}">${esc(o.p.nombre)}</button> ${esc(e.label||"")}</li>`:""}).join("");
+  const ids=new Set([id,x.gr?.id,x.ar.id].filter(Boolean));
+  const circ=ogL(E.circuitos).flatMap(c=>ogL(c.pasos).filter(s=>String(s[1]||"").split("|").some(k=>ids.has(k))).map(s=>`<li><b>${esc(c.nombre)}:</b> ${esc(s[0])}</li>`)).join("");
+  const md=$("#modal");md.setAttribute("aria-label","Ficha de "+(p.nombre||"puesto"));
+  md.dataset.kind="";md.innerHTML=`<div class="mbox ogficha" style="--ac:${col}"><div class="nphead"><div class="ogfh">${p.foto?`<img src="${esc(p.foto)}" alt="">`:`<span class="ogi">${esc(ogIni(p.nombre))}</span>`}<div><h2 style="margin:0">${esc(p.nombre)}</h2><p class="note" style="margin:2px 0 0">${esc(p.puesto||"")}</p><span class="ogchip sm">${esc(x.ar.nombre)}${x.gr?" · "+esc(x.gr.nombre):""}${x.donde==="l"?" · Responsable":""}</span></div></div>
+   <span class="acts">${!readOnly?`<button class="sm pri" data-act="ogEditP" data-id="${esc(id)}">✎ Editar</button>`:""}<button class="sm" data-act="mclose">Cerrar</button></span></div>
+   ${p.mision?`<h3>Misión</h3><p>${esc(p.mision)}</p>`:""}${ogLi("Funciones",p.funciones)}${ogLi("Actividades",p.actividades)}${ogLi("Tareas sugeridas · a validar",p.sugeridas)}
+   ${rel?`<h3>Coordina con</h3><ul class="ogrel">${rel}</ul>`:""}${circ?`<h3>Participa en los circuitos</h3><ul>${circ}</ul>`:""}
+   ${p.origen||p.observaciones?`<h3>Observaciones</h3><p class="note">${p.origen?`<b>${esc(p.origen)}.</b> `:""}${esc(p.observaciones||"")}</p>`:""}</div>`;
+  md.hidden=false;md.scrollTop=0}
+function ogUbicOpts(sel){const E=S.orgE;const o=[["__g",(E.direccion?.nombre||"Gerencia")]];
+  ogL(E.areas).forEach(a=>{o.push([a.id,a.nombre]);o.push([a.id+"|lider",a.nombre+" · responsable del área"]);ogL(a.subgrupos).forEach(g=>o.push([a.id+"|"+g.id,a.nombre+" · "+g.nombre]))});
+  return o.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(l)}</option>`).join("")}
+function ogFormP(id,u){const x=id?ogP(id):null,p=x?x.p:{id:ogId()};
+  if(!OGF||OGF.id!==p.id)OGF={id:p.id,nuevo:!x,foto:p.foto||"",rel:ogL(S.orgE.customEdges).filter(e=>e.from===p.id||e.to===p.id).map(e=>({...e}))};
+  const otros=ogTodos(S.orgE).filter(o=>o.p.id!==p.id);
+  const ta=(k,l,a,ph)=>`<div><label for="og-${k}">${l}</label><textarea id="og-${k}" placeholder="${ph||"Una por línea"}">${esc(ogL(a).join("\n"))}</textarea></div>`;
+  const md=$("#modal");md.setAttribute("aria-label","Editar puesto");
+  md.dataset.kind="";md.innerHTML=`<form class="mbox ogform fogp"><div class="nphead"><h2>${x?"Editar puesto":"Nueva persona"}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+   <div class="ogfoto">${OGF.foto?`<img src="${esc(OGF.foto)}" alt="Foto">`:`<span class="ogi">${esc(ogIni(p.nombre))}</span>`}<div class="acts"><label class="sm orgup" tabindex="0">${OGF.foto?"Cambiar foto":"Agregar foto"}<input type="file" id="og-foto" accept="image/*" hidden></label>${OGF.foto?`<button type="button" class="sm" data-act="ogSinFoto">Quitar foto</button>`:""}</div></div>
+   <div class="two"><div><label for="og-nombre">Nombre y apellido</label><input id="og-nombre" required value="${esc(p.nombre||"")}"></div><div><label for="og-puesto">Puesto</label><input id="og-puesto" value="${esc(p.puesto||"")}"></div></div>
+   <div><label for="og-ubic">Ubicación en el organigrama</label><select id="og-ubic">${ogUbicOpts(x?ogUbic(x):(u||"__g"))}</select></div>
+   <div><label for="og-mision">Misión del puesto</label><textarea id="og-mision" placeholder="Para qué está este puesto">${esc(p.mision||"")}</textarea></div>
+   ${ta("fun","Funciones",p.funciones)}${ta("act","Actividades",p.actividades)}${ta("sug","Tareas sugeridas · a validar",p.sugeridas)}
+   <div class="two"><div><label for="og-origen">Origen de la información</label><input id="og-origen" value="${esc(p.origen||"")}" placeholder="Ej.: Relevado, Propuesto · a validar"></div><div><label for="og-obs">Observaciones</label><input id="og-obs" value="${esc(p.observaciones||"")}"></div></div>
+   <h3>Coordina con</h3><div id="og-rels">${OGF.rel.map((e,i)=>{const o=ogP(e.from===p.id?e.to:e.from);return o?`<div class="ogrelrow"><b>${esc(o.p.nombre)}</b><input data-ogrel="${i}" value="${esc(e.label||"")}" placeholder="Para qué (ej.: Técnicos y visitas)" aria-label="Motivo de la coordinación con ${esc(o.p.nombre)}"><button type="button" class="sm" data-act="ogRelDel" data-i="${i}" aria-label="Quitar">×</button></div>`:""}).join("")}</div>
+   <div class="ogrelrow"><select id="og-relp" aria-label="Persona"><option value="">+ Agregar persona con quien coordina…</option>${otros.map(o=>`<option value="${esc(o.p.id)}">${esc(o.p.nombre)}</option>`).join("")}</select><button type="button" class="sm" data-act="ogRelAdd">Agregar</button></div>
+   <div class="acts" style="margin-top:18px"><button class="pri" type="submit">Guardar</button>${x?`<button type="button" class="bad" data-act="ogDelP" data-id="${esc(p.id)}">Eliminar persona</button>`:""}</div></form>`;
+  md.hidden=false}
+function ogLeerRels(){document.querySelectorAll("[data-ogrel]").forEach(i=>{const r=OGF.rel[+i.dataset.ogrel];if(r)r.label=i.value.trim()})}
+function ogQuitar(E,id){E.direccion.personas=ogL(E.direccion.personas).filter(p=>p.id!==id);
+  ogL(E.areas).forEach(a=>{if(a.lider?.id===id)a.lider=null;a.personas=ogL(a.personas).filter(p=>p.id!==id);ogL(a.subgrupos).forEach(g=>g.personas=ogL(g.personas).filter(p=>p.id!==id))})}
+function ogLista(E,u){if(u==="__g")return E.direccion.personas=ogL(E.direccion.personas);const[aid,gid]=u.split("|"),a=ogL(E.areas).find(x=>x.id===aid);if(!a)return E.direccion.personas;
+  if(gid&&gid!=="lider"){const g=ogL(a.subgrupos).find(x=>x.id===gid);if(g)return g.personas=ogL(g.personas)}return a.personas=ogL(a.personas)}
+function ogPoner(E,p,u,i){const[aid,gid]=u.split("|");if(gid==="lider"){const a=ogL(E.areas).find(x=>x.id===aid);if(a){if(a.lider&&a.lider.id!==p.id)(a.personas=ogL(a.personas)).unshift(a.lider);a.lider=p;return}}
+  const L=ogLista(E,u);if(i!=null&&i<=L.length)L.splice(i,0,p);else L.push(p)}
+function ogGuardarP(){const g=k=>($("#og-"+k)?.value||"").trim(),lines=k=>g(k).split("\n").map(s=>s.replace(/^\s*[-•*·]\s*/,"").trim()).filter(Boolean);
+  const nombre=g("nombre");if(!nombre)return toast("Poné el nombre de la persona");ogLeerRels();const u=$("#og-ubic").value,F=OGF;
+  ogMut(E=>{const old=ogFind(E,F.id),base=old?old.p:{id:F.id},mismo=old&&ogUbic(old)===u;ogQuitar(E,F.id);
+    const p={...base,nombre,puesto:g("puesto"),mision:g("mision"),funciones:lines("fun"),actividades:lines("act"),sugeridas:lines("sug"),origen:g("origen"),observaciones:g("obs")};
+    if(F.foto)p.foto=F.foto;else delete p.foto;ogPoner(E,p,u,mismo?old.i:null);
+    E.customEdges=ogL(E.customEdges).filter(e=>e.from!==F.id&&e.to!==F.id).concat(F.rel)},F.nuevo?"Persona agregada":"Cambios guardados");
+  const id=F.id;OGF=null;ogFicha(id)}
+function ogFormArea(id){const E=S.orgE,esG=id==="__g",a=esG?E.direccion:ogL(E.areas).find(x=>x.id===id),nuevo=!a,ar=a||{nombre:"",sub:"",color:PAL[ogL(E.areas).length%PAL.length]};
+  const n=a?(esG?ogL(a.personas).length:ogL(a.personas).length+(a.lider?1:0)+ogL(a.subgrupos).reduce((s,g)=>s+ogL(g.personas).length,0)):0,idx=ogL(E.areas).indexOf(a);
+  const md=$("#modal");md.setAttribute("aria-label","Editar área");
+  md.dataset.kind="";md.innerHTML=`<form class="mbox ogform fogarea" data-id="${esc(id||"")}"><div class="nphead"><h2>${nuevo?"Nueva área":esG?"Encabezado de la dirección":"Editar área"}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+   <div class="two"><div><label for="oga-nombre">Nombre</label><input id="oga-nombre" required value="${esc(ar.nombre||"")}" placeholder="Ej.: ÁREA TÉCNICA"></div>${esG?`<div><label for="oga-sub">Subtítulo del organigrama</label><input id="oga-sub" value="${esc(E.subtitulo||"")}"></div>`:`<div><label for="oga-sub">Aclaración (opcional)</label><input id="oga-sub" value="${esc(ar.sub||"")}" placeholder="Ej.: Atención al público"></div>`}</div>
+   <div><label for="oga-color">Color</label><input id="oga-color" type="color" value="${esc(okCol(ar.color))}" style="width:90px;min-height:44px;padding:2px"></div>
+   <div class="acts" style="margin-top:18px"><button class="pri" type="submit">Guardar</button>
+   ${!nuevo&&!esG?`${idx>0?`<button type="button" class="sm" data-act="ogMoverA" data-id="${esc(id)}" data-d="-1">◀ Mover a la izquierda</button>`:""}${idx<ogL(E.areas).length-1?`<button type="button" class="sm" data-act="ogMoverA" data-id="${esc(id)}" data-d="1">Mover a la derecha ▶</button>`:""}<button type="button" class="bad" data-act="ogDelA" data-id="${esc(id)}" data-n="${n}">Eliminar área</button>`:""}</div></form>`;
+  md.hidden=false}
+function ogFormGrupo(aid,gid){const a=ogL(S.orgE.areas).find(x=>x.id===aid);if(!a)return;const g=ogL(a.subgrupos).find(x=>x.id===gid),nuevo=!g;
+  const md=$("#modal");md.setAttribute("aria-label","Editar subgrupo");
+  md.dataset.kind="";md.innerHTML=`<form class="mbox ogform foggrupo" data-a="${esc(aid)}" data-id="${esc(gid||"")}"><div class="nphead"><h2>${nuevo?"Nuevo subgrupo":"Editar subgrupo"} · ${esc(a.nombre)}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+   <div class="two"><div><label for="ogg-nombre">Nombre</label><input id="ogg-nombre" required value="${esc(g?.nombre||"")}" placeholder="Ej.: CUADRILLA 3"></div><div><label for="ogg-color">Color</label><input id="ogg-color" type="color" value="${esc(okCol(g?.color||a.color))}" style="width:90px;min-height:44px;padding:2px"></div></div>
+   <div class="acts" style="margin-top:18px"><button class="pri" type="submit">Guardar</button>${!nuevo?`<button type="button" class="bad" data-act="ogDelG" data-a="${esc(aid)}" data-id="${esc(gid)}">Eliminar subgrupo</button>`:""}</div>
+   ${!nuevo?`<p class="note">Si eliminás el subgrupo, sus personas pasan al área ${esc(a.nombre)}.</p>`:""}</form>`;
+  md.hidden=false}
+function ogRespOpts(sel){const E=S.orgE,o=[];ogTodos(E).forEach(x=>o.push([x.p.id,x.p.nombre]));ogL(E.areas).forEach(a=>{o.push([a.id,"Área: "+a.nombre]);ogL(a.subgrupos).forEach(g=>o.push([g.id,a.nombre+" · "+g.nombre]))});
+  return`<option value="">—</option>`+o.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?"selected":""}>${esc(l)}</option>`).join("")}
+function ogFormCirc(i){const c=i!=null?ogL(S.orgE.circuitos)[i]:null;if(!OGC||OGC.i!==i)OGC={i,nombre:c?.nombre||"",pasos:(c?ogL(c.pasos):[["",""]]).map(p=>{const r=String(p[1]||"").split("|");return[p[0]||"",r[0]||"",r[1]||""]})};
+  const md=$("#modal");md.setAttribute("aria-label","Editar circuito");
+  md.dataset.kind="";md.innerHTML=`<form class="mbox ogform fogcirc"><div class="nphead"><h2>${c?"Editar circuito":"Nuevo circuito"}</h2><button type="button" class="sm" data-act="mclose">Cancelar</button></div>
+   <div><label for="ogc-nombre">Nombre del circuito</label><input id="ogc-nombre" required value="${esc(OGC.nombre)}" placeholder="Ej.: Visita técnica o servicio"></div>
+   <h3>Pasos</h3><ol class="ogpasos">${OGC.pasos.map((p,k)=>`<li><input data-ogp="${k}" value="${esc(p[0])}" placeholder="Qué se hace" aria-label="Paso ${k+1}">
+    <div class="ogpr"><select data-ogr1="${k}" aria-label="Responsable del paso ${k+1}">${ogRespOpts(p[1])}</select><select data-ogr2="${k}" aria-label="Otro responsable del paso ${k+1}">${ogRespOpts(p[2]).replace("<option value=\"\">—</option>","<option value=\"\">y también… (opcional)</option>")}</select>
+    <span class="acts"><button type="button" class="sm" data-act="ogPaso" data-op="up" data-k="${k}" aria-label="Subir" ${k?"":"disabled"}>↑</button><button type="button" class="sm" data-act="ogPaso" data-op="down" data-k="${k}" aria-label="Bajar" ${k<OGC.pasos.length-1?"":"disabled"}>↓</button><button type="button" class="sm" data-act="ogPaso" data-op="del" data-k="${k}" aria-label="Quitar paso">×</button></span></div></li>`).join("")}</ol>
+   <button type="button" class="sm" data-act="ogPaso" data-op="add">+ Agregar paso</button>
+   <div class="acts" style="margin-top:18px"><button class="pri" type="submit">Guardar</button>${c?`<button type="button" class="bad" data-act="ogDelC" data-i="${i}">Eliminar circuito</button>`:""}</div></form>`;
+  md.hidden=false}
+function ogLeerCirc(){if(!OGC)return;OGC.nombre=($("#ogc-nombre")?.value||"").trim();OGC.pasos=OGC.pasos.map((p,k)=>[document.querySelector(`[data-ogp="${k}"]`)?.value.trim()??p[0],document.querySelector(`[data-ogr1="${k}"]`)?.value??p[1],document.querySelector(`[data-ogr2="${k}"]`)?.value??p[2]])}
+function ogAccion(a,t){
+  const d=t.dataset;
+  if(a==="ogEdit"){OG.edit=!OG.edit;render();return true}
+  if(a==="ogVista"){OG.vista=d.v;render();return true}
+  if(a==="ogVer"){OGF=null;ogFicha(d.id);return true}
+  if(a==="ogEditP"){OGF=null;ogFormP(d.id);return true}
+  if(a==="ogNuevaP"){OGF=null;ogFormP(null,d.u);return true}
+  if(a==="ogSinFoto"){ogLeerRels();OGF.foto="";ogFormKeep();return true}
+  if(a==="ogRelAdd"){const v=$("#og-relp").value;if(!v)return true;ogLeerRels();if(!OGF.rel.some(e=>e.from===v||e.to===v))OGF.rel.push({from:OGF.id,to:v,style:"dashed",label:""});ogFormKeep();return true}
+  if(a==="ogRelDel"){ogLeerRels();OGF.rel.splice(+d.i,1);ogFormKeep();return true}
+  if(a==="ogDelP"){const x=ogP(d.id);if(!x||!confirm(`¿Eliminar a ${x.p.nombre} del organigrama?`))return true;
+    ogMut(E=>{ogQuitar(E,d.id);E.customEdges=ogL(E.customEdges).filter(e=>e.from!==d.id&&e.to!==d.id);ogL(E.circuitos).forEach(c=>ogL(c.pasos).forEach(p=>{p[1]=String(p[1]||"").split("|").filter(k=>k!==d.id).join("|")}))},"Persona eliminada");
+    $("#modal").hidden=true;OGF=null;return true}
+  if(a==="ogArea"){ogFormArea(d.id||null);return true}
+  if(a==="ogGrupo"){ogFormGrupo(d.a,d.id||null);return true}
+  if(a==="ogMoverA"){ogMut(E=>{const i=E.areas.findIndex(x=>x.id===d.id),j=i+Number(d.d);if(i<0||j<0||j>=E.areas.length)return;[E.areas[i],E.areas[j]]=[E.areas[j],E.areas[i]]});$("#modal").hidden=true;return true}
+  if(a==="ogDelA"){const n=+d.n;if(!confirm(n?`El área tiene ${n} persona${n>1?"s":""}. Si la eliminás, se borran también. ¿Continuar?`:"¿Eliminar esta área?"))return true;
+    ogMut(E=>{E.areas=E.areas.filter(x=>x.id!==d.id)},"Área eliminada");$("#modal").hidden=true;return true}
+  if(a==="ogDelG"){if(!confirm("¿Eliminar este subgrupo? Sus personas pasan al área."))return true;
+    ogMut(E=>{const ar=E.areas.find(x=>x.id===d.a);if(!ar)return;const g=ogL(ar.subgrupos).find(x=>x.id===d.id);ar.subgrupos=ogL(ar.subgrupos).filter(x=>x.id!==d.id);if(g)ar.personas=ogL(ar.personas).concat(ogL(g.personas))},"Subgrupo eliminado");$("#modal").hidden=true;return true}
+  if(a==="ogCirc"){OGC=null;ogFormCirc(d.i!=null?+d.i:null);return true}
+  if(a==="ogPaso"){ogLeerCirc();const k=+d.k,P=OGC.pasos;
+    if(d.op==="add")P.push(["","",""]);else if(d.op==="del")P.splice(k,1);else{const j=d.op==="up"?k-1:k+1;if(j>=0&&j<P.length)[P[k],P[j]]=[P[j],P[k]]}
+    if(!P.length)P.push(["","",""]);ogFormCirc(OGC.i);return true}
+  if(a==="ogDelC"){if(!confirm("¿Eliminar este circuito?"))return true;ogMut(E=>{E.circuitos.splice(+d.i,1)},"Circuito eliminado");$("#modal").hidden=true;OGC=null;return true}
+  if(a==="ogNuevo"){ogMut(()=>{},"Organigrama creado");OG.edit=true;return true}
+  if(a==="ogExport"){const b=new Blob([JSON.stringify(S.orgE,null,1)],{type:"application/json"}),u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="Organigrama_EcoEnergy_"+ymd(new Date())+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}
+  return false}
+function ogFormKeep(){const keep={};["nombre","puesto","ubic","mision","fun","act","sug","origen","obs"].forEach(k=>keep[k]=$("#og-"+k)?.value);ogFormP(OGF.nuevo?null:OGF.id,keep.ubic);
+  Object.entries(keep).forEach(([k,v])=>{const e=$("#og-"+k);if(e&&v!=null)e.value=v})}
+async function ogSubmit(f){
+  if(f.classList.contains("fogp")){ogGuardarP();return true}
+  if(f.classList.contains("fogarea")){const id=f.dataset.id,nombre=$("#oga-nombre").value.trim(),sub=$("#oga-sub").value.trim(),color=okCol($("#oga-color").value);if(!nombre)return true;
+    ogMut(E=>{if(id==="__g"){E.direccion={...E.direccion,nombre,color};E.subtitulo=sub;return}const a=E.areas.find(x=>x.id===id);if(a)Object.assign(a,{nombre,sub,color});else E.areas.push({id:"a"+ogId().slice(1),nombre,sub,color,lider:null,subgrupos:[],personas:[]})},"Área guardada");
+    $("#modal").hidden=true;return true}
+  if(f.classList.contains("foggrupo")){const aid=f.dataset.a,id=f.dataset.id,nombre=$("#ogg-nombre").value.trim(),color=okCol($("#ogg-color").value);if(!nombre)return true;
+    ogMut(E=>{const a=E.areas.find(x=>x.id===aid);if(!a)return;a.subgrupos=ogL(a.subgrupos);const g=a.subgrupos.find(x=>x.id===id);if(g)Object.assign(g,{nombre,color});else a.subgrupos.push({id:"g"+ogId().slice(1),nombre,color,personas:[]})},"Subgrupo guardado");
+    $("#modal").hidden=true;return true}
+  if(f.classList.contains("fogcirc")){ogLeerCirc();if(!OGC.nombre)return toast("Poné el nombre del circuito"),true;const c={nombre:OGC.nombre,pasos:OGC.pasos.filter(p=>p[0]).map(p=>[p[0],[p[1],p[2]].filter(Boolean).join("|")])};const i=OGC.i;
+    ogMut(E=>{E.circuitos=ogL(E.circuitos);if(i!=null&&E.circuitos[i])E.circuitos[i]=c;else E.circuitos.push(c)},"Circuito guardado");$("#modal").hidden=true;OGC=null;return true}
+  return false}
+async function ogArchivo(t){
+  if(t.id==="og-foto"){const f=t.files?.[0];if(!f)return true;try{const c=await achicar(f,240);OGF.foto=c.toDataURL("image/jpeg",.82)}catch(e){toast("No se pudo leer la foto")}ogLeerRels();ogFormKeep();return true}
+  if(t.id==="og-file"){const f=t.files?.[0];t.value="";if(!f)return true;if(f.size>8e6){toast("El archivo es muy grande");return true}
+    const txt=await f.text();let d=null;try{d=/^\s*\{/.test(txt)?JSON.parse(txt):ogParse(txt)}catch(e){}
+    if(!d||!d.direccion){toast("Ese archivo no tiene un organigrama válido");return true}
+    if(S.orgE&&!confirm("Esto reemplaza el organigrama actual por el del archivo. ¿Continuar?"))return true;
+    const n=ogLimpiar(d);ogMut(E=>{Object.keys(E).forEach(k=>delete E[k]);Object.assign(E,n)},"Organigrama importado");return true}
+  return false}
+
+/* ---------- COLORES POR USUARIO ---------- */
+const PAL=["#1e88e5","#e53935","#8e24aa","#f4511e","#00897b","#6d4c41","#c2185b","#3949ab","#558b2f","#00838f","#ef6c00","#5e35b1"];
+const SINCOL="#8a949c";
+const colorDe=uid=>{const m=S.miembros[uid];if(m&&/^#[0-9a-f]{6}$/i.test(m.color||""))return m.color;const ids=Object.keys(S.miembros).sort(),i=ids.indexOf(uid);return PAL[(i<0?0:i)%PAL.length]};
+function bgVis(v){const c=(v.tecnicos||[]).filter(Boolean).map(colorDe);if(!c.length)return SINCOL;if(c.length===1)return c[0];const k=100/c.length;return`linear-gradient(90deg,${c.map((x,i)=>`${x} ${(i*k).toFixed(1)}% ${((i+1)*k).toFixed(1)}%`).join(",")})`}
+const colorAuto=new Set();
+function asignarColores(){if(!isAdmin||readOnly)return;const usados=new Set(Object.values(S.miembros).map(m=>m.color).filter(Boolean));
+  Object.entries(S.miembros).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([id,m])=>{if(m.color||colorAuto.has(id)||m.estado==="inactivo")return;colorAuto.add(id);
+    const c=PAL.find(x=>!usados.has(x))||PAL[usados.size%PAL.length];usados.add(c);db.doc("miembros/"+id).update({color:c}).catch(()=>{})})}
+function leyendaColores(uids){const L=[...new Set(uids)].filter(Boolean).sort((a,b)=>nom(a).localeCompare(nom(b)));
+  return`<div class="leyc">${L.map(u=>`<span><i style="background:${colorDe(u)}"></i>${esc(nom(u))}</span>`).join("")}<span><i style="background:${SINCOL}"></i>Sin técnico</span><span><i class="lp"></i>Pendiente</span></div>`}
+
+/* ---------- FOTOS DE VISITAS (OneDrive) ---------- */
+let FV=null,OD={est:null,cargando:false};
+const puedeFotos=v=>!readOnly&&((v.tecnicos||[]).includes(me)||can("agendar")||isAdmin);
+const odRaiz=()=>(S.odCfg?.carpeta||"EcoEnergy - Fotos de visitas").trim();
+const odRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+async function odEstado(forzar){if(!window.__edge)return OD.est={sinServidor:true};if(OD.est&&!forzar)return OD.est;
+  try{OD.est=await window.__edge("onedrive",{accion:"estado"})}catch(e){OD.est={error:e.message}}return OD.est}
+function miniCanvas(c,max){const k=Math.min(1,max/Math.max(c.width,c.height)),o=document.createElement("canvas");o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);o.getContext("2d").drawImage(c,0,0,o.width,o.height);return o}
+function vfMsg(t){if(FV)FV.msg=t;const e=$("#vf-msg");if(e)e.textContent=t}
+async function subirFotos(vid,canvases,origen){
+  const v=visById(vid);if(!v||!canvases.length)return{ok:0,total:0};
+  const carpeta=[(v.fecha||ymd(new Date())).slice(0,7),`${v.fecha||""} - ${v.cliente||"Visita"}${v.localidad?" - "+v.localidad:""}`];
+  const nuevas=[];let carpetaOD=v.carpetaOD||"",errOD="";
+  for(let i=0;i<canvases.length;i++){
+    if(!origen)vfMsg(`Subiendo foto ${i+1} de ${canvases.length}…`);
+    const c=canvases[i],ts=Date.now(),f={thumb:await guardarImg(miniCanvas(c,360),"image/jpeg",.72),por:me,ts,od:false};
+    try{if(!window.__edge)throw new Error("OneDrive solo funciona en la versión publicada de la app");
+      const d=new Date(ts),nombre=`${v.fecha||ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${nom(me)}${origen?"_cierre":""}_${i+1}.jpg`;
+      const r=await window.__edge("onedrive",{accion:"subir",raiz:odRaiz(),carpeta,nombre,b64:c.toDataURL("image/jpeg",.82).split(",")[1],conCarpeta:!carpetaOD});
+      f.od=true;f.url=r.url||"";if(r.carpeta)carpetaOD=r.carpeta}
+    catch(e){errOD=e.message||"No se pudo subir a OneDrive";f.full=await guardarImg(c,"image/jpeg",.8)}
+    nuevas.push(f)}
+  const vv=visById(vid),act=vv?.fotosOD||[],pat={fotosOD:[...act,...nuevas],...(carpetaOD?{carpetaOD}:{})};
+  if(vv)Object.assign(vv,pat);
+  await db.doc("visitas/"+vid).update(pat).catch(fail);render();
+  return{ok:nuevas.filter(f=>f.od).length,total:nuevas.length,err:errOD}}
+function verFotos(id){const v=visById(id);if(!v)return;if(!FV||FV.id!==id)FV={id,msg:"",subiendo:false};const fs=v.fotosOD||[];
+  const md=$("#modal");md.setAttribute("aria-label","Fotos de la visita");md.dataset.kind="fotos";
+  md.innerHTML=`<div class="mbox"><div class="nphead"><h2>Fotos · ${esc(v.cliente)}</h2><button class="sm" data-act="mclose">Cerrar</button></div>
+   <p class="note" style="margin:0 0 12px">${esc(v.fecha?fdia(v.fecha):"")}${v.direccion?" · "+esc(v.direccion):""}${v.localidad?", "+esc(v.localidad):""}</p>
+   <div class="acts">${puedeFotos(v)?`<label class="orgup fotoup ${FV.subiendo?"dis":""}" tabindex="0">📷 Sacar o elegir fotos<input type="file" id="vf-file" accept="image/*" multiple hidden ${FV.subiendo?"disabled":""}></label>`:""}${v.carpetaOD?`<a class="sm btnlink" href="${esc(v.carpetaOD)}" target="_blank" rel="noopener">Abrir carpeta en OneDrive</a>`:""}</div>
+   <p class="note" id="vf-msg" role="status" style="min-height:1.4em">${esc(FV.msg)}</p>
+   ${fs.length?`<div class="fgal">${fs.map((f,i)=>`<a href="${esc(f.url||imgSrc(f.full||f.thumb))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(f.thumb))}" alt="Foto ${i+1} de ${esc(v.cliente)}" loading="lazy"><span>${esc(nom(f.por))} · ${esc(fcorta(ymd(new Date(f.ts))))} ${esc(hhmm(new Date(f.ts)))}${f.od?"":" · <b>pendiente de OneDrive</b>"}</span></a>`).join("")}</div>`:`<div class="empty" style="margin:0">Todavía no hay fotos de esta visita.</div>`}</div>`;
+  md.hidden=false}
+async function fotosArchivo(t){if(t.id!=="vf-file")return false;const fs=[...t.files].slice(0,12);t.value="";if(!fs.length||!FV)return true;
+  const id=FV.id;FV.subiendo=true;vfMsg("Preparando fotos…");const cs=[];for(const f of fs){try{cs.push(await achicar(f,1600))}catch(e){}}
+  const r=await subirFotos(id,cs);FV.subiendo=false;
+  FV.msg=r.total?(r.ok===r.total?`✓ ${r.total} foto${r.total>1?"s":""} en OneDrive`:`Se guardaron ${r.total} foto${r.total>1?"s":""} en la app; ${r.ok?r.ok+" en OneDrive y ":""}${r.total-r.ok} quedaron pendientes de OneDrive (${r.err}).`):"No se pudo leer ninguna foto.";
+  toast(r.ok===r.total&&r.total?"Fotos subidas a OneDrive":"Fotos guardadas");if(!$("#modal").hidden)verFotos(id);return true}
+function odPendientes(){const L=[];S.visitas.forEach(v=>(v.fotosOD||[]).forEach((f,i)=>{if(!f.od&&f.full)L.push([v.id,i])}));return L}
+async function odSincronizar(){const L=odPendientes();if(!L.length)return;let ok=0,err="";toast(`Subiendo ${L.length} fotos a OneDrive…`,4000);
+  const porVis={};L.forEach(([vid,i])=>(porVis[vid]=porVis[vid]||[]).push(i));
+  for(const[vid,idx]of Object.entries(porVis)){const v=visById(vid);if(!v)continue;const fotos=[...(v.fotosOD||[])].map(f=>({...f}));let carpetaOD=v.carpetaOD||"";
+    const carpeta=[(v.fecha||"").slice(0,7)||"Sin fecha",`${v.fecha||""} - ${v.cliente||"Visita"}${v.localidad?" - "+v.localidad:""}`];
+    for(const i of idx){const f=fotos[i];try{const b=await (await fetch(imgSrc(f.full))).blob(),b64=await new Promise((ok2,ko)=>{const r=new FileReader();r.onload=()=>ok2(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(b)});
+      const d=new Date(f.ts),r=await window.__edge("onedrive",{accion:"subir",raiz:odRaiz(),carpeta,nombre:`${v.fecha||ymd(d)}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${nom(f.por)}.jpg`,b64,conCarpeta:!carpetaOD});
+      f.od=true;f.url=r.url||"";if(r.carpeta)carpetaOD=r.carpeta;ok++}catch(e){err=e.message}}
+    await db.doc("visitas/"+vid).update({fotosOD:fotos,...(carpetaOD?{carpetaOD}:{})}).catch(fail)}
+  toast(ok===L.length?`✓ ${ok} fotos subidas a OneDrive`:`Se subieron ${ok} de ${L.length}. ${err}`,5000);render()}
+function vOneDrive(){const e=OD.est;if(!e&&!OD.cargando){OD.cargando=true;odEstado().then(()=>{OD.cargando=false;render()})}
+  const pend=odPendientes().length;
+  let est=!e?`<p class="note">Consultando estado…</p>`:e.sinServidor?`<p class="note">Disponible en la versión publicada de la app.</p>`:e.error?`<p class="note" style="color:var(--bad)">${esc(e.error)}</p>`
+   :!e.configurado?`<div class="msg"><b>Falta registrar la app en Microsoft.</b> Seguí el paso “Fotos en OneDrive” de la guía y cargá los secretos MS_CLIENT_ID y MS_CLIENT_SECRET en Supabase. Como dirección de retorno usá:<br><code class="selcode">${esc(odRedirect())}</code></div>`
+   :e.conectado?`<p><span class="tag" style="background:var(--ok);color:#fff;border:0">Conectado</span> ${esc(e.cuenta)}</p>`:`<p><span class="tag">No conectado</span> Conectá la cuenta de Microsoft donde se van a guardar las fotos.</p>`;
+  return`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Fotos de visitas en OneDrive</h3>${est}
+   <div class="two" style="max-width:760px"><div><label for="od-raiz">Carpeta principal en OneDrive</label><input id="od-raiz" data-act="odRaiz" value="${esc(odRaiz())}"></div></div>
+   <p class="note">Las fotos se ordenan así: <b>${esc(odRaiz())} / 2026-12 / 2026-12-14 - Cliente - Localidad</b>.</p>
+   <div class="acts">${e?.configurado?`<button class="sm ${e.conectado?"":"pri"}" data-act="odConectar">${e.conectado?"Cambiar cuenta":"Conectar OneDrive"}</button>${e.conectado?`<button class="sm bad" data-act="odDesconectar">Desconectar</button>`:""}`:""}<button class="sm" data-act="odRefrescar">Actualizar estado</button>${pend&&e?.conectado?`<button class="sm pri" data-act="odSync">Subir ${pend} foto${pend>1?"s":""} pendiente${pend>1?"s":""}</button>`:""}</div></div>`}
+async function odAccion(a){
+  if(a==="odRefrescar"){OD.est=null;render();return true}
+  if(a==="odConectar"){try{const st=Math.random().toString(36).slice(2);localStorage.setItem("od_state",st);const r=await window.__edge("onedrive",{accion:"authurl",redirect:odRedirect(),state:st});location.href=r.url}catch(e){toast(e.message,5000)}return true}
+  if(a==="odDesconectar"){if(!confirm("¿Desconectar OneDrive? Las fotos nuevas quedan guardadas en la app hasta que se vuelva a conectar."))return true;try{await window.__edge("onedrive",{accion:"desconectar"});OD.est=null;toast("OneDrive desconectado")}catch(e){toast(e.message)}render();return true}
+  if(a==="odSync"){await odSincronizar();return true}
+  return false}
+async function odRetorno(){const q=new URLSearchParams(location.search);if(!q.has("code")&&!q.has("error"))return;
+  const st=localStorage.getItem("od_state");history.replaceState(null,"",location.pathname+"#config");
+  if(q.get("error")){toast("Microsoft: "+(q.get("error_description")||q.get("error")).slice(0,140),6000);return}
+  if(!st||q.get("state")!==st||!isAdmin||!window.__edge)return;localStorage.removeItem("od_state");
+  try{const r=await window.__edge("onedrive",{accion:"conectar",code:q.get("code"),redirect:odRedirect()});OD.est=null;toast("✓ OneDrive conectado: "+r.cuenta,5000)}catch(e){toast("No se pudo conectar OneDrive: "+e.message,7000)}render()}
+
 /* ---------- CONFIGURACIÓN ---------- */
 function vConfig(){
   const sols=Object.entries(S.sols).sort((a,b)=>a[1].ts-b[1].ts),L=Object.entries(S.miembros).sort((a,b)=>nom(a[0]).localeCompare(nom(b[0])));
@@ -1120,13 +1496,16 @@ function vConfig(){
    <button class="sm ok" data-act="aprobarSol" data-id="${esc(id)}">Aprobar</button><button class="sm bad" data-act="rechazarSol" data-id="${esc(id)}">Rechazar</button></div>`).join("")
    :`<p class="note">No hay solicitudes pendientes.</p>`;
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Usuarios y permisos</h3>`;
-  h+=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Rol</th>${Object.values(PERMS).map(p=>`<th style="text-align:center">${p}</th>`).join("")}<th>Estado</th></tr></thead><tbody>${L.map(([id,m])=>{const p=permsDe(m),off=m.estado==="inactivo";return`<tr style="${off?"opacity:.55":""}">
+  h+=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Color</th><th>Rol</th>${Object.values(PERMS).map(p=>`<th style="text-align:center">${p}</th>`).join("")}<th>Estado</th></tr></thead><tbody>${L.map(([id,m])=>{const p=permsDe(m),off=m.estado==="inactivo";return`<tr style="${off?"opacity:.55":""}">
    <td><input id="nm-${esc(id)}" data-act="mnombre" data-id="${esc(id)}" value="${esc(m.nombre||nom(id))}" aria-label="Nombre" style="min-width:150px">${m.telefono?`<div class="note">${esc(m.telefono)}</div>`:""}</td>
+   <td><input type="color" data-act="mcolor" data-id="${esc(id)}" value="${colorDe(id)}" aria-label="Color de ${esc(m.nombre||nom(id))} en el calendario" style="width:52px;min-height:40px;padding:2px;cursor:pointer"></td>
    <td><select data-act="mrol" data-id="${esc(id)}" aria-label="Rol" style="min-width:160px">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${m.rol===k?"selected":""}>${l}</option>`).join("")}</select></td>
    ${Object.keys(PERMS).map(k=>`<td style="text-align:center"><input type="checkbox" style="width:22px;min-height:22px" data-act="mperm" data-id="${esc(id)}" data-k="${k}" ${p[k]?"checked":""} aria-label="${PERMS[k]}"></td>`).join("")}
    <td><button class="sm ${off?"ok":"bad"}" data-act="mestado" data-id="${esc(id)}">${off?"Reactivar":"Desactivar"}</button>${id===me?`<div class="note">vos</div>`:""}</td></tr>`}).join("")}</tbody></table></div>`
    :`<div class="empty">No hay usuarios registrados todavía.</div>`;
-  h+=`<p class="note">Al cambiar el rol se cargan los permisos típicos de ese rol; después podés tildar o destildar cada uno. Validar horas, Liquidación y Configuración funcionan solo para quien tiene acceso de <b>Editor</b> a la app.</p></div>`;
+  h+=`<p class="note">El <b>color</b> identifica a cada persona en el calendario y en las visitas. `;
+  h+=`Al cambiar el rol se cargan los permisos típicos de ese rol; después podés tildar o destildar cada uno. Validar horas, Liquidación y Configuración funcionan solo para quien tiene acceso de <b>Editor</b> a la app.</p></div>`;
+  h+=vOneDrive();
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Cómo sumar a una persona</h3><ol style="margin:0;padding-left:22px;max-width:760px">
    <li>Tocá <b>Compartir</b> en esta app y agregá a la persona por su email: comerciales y técnicos como <b>Colaborador</b>; administración como <b>Editor</b>.</li>
    <li>La persona abre el link, ingresa con su cuenta y completa el <b>Registro de usuario</b> con su nombre y área.</li>
@@ -1143,10 +1522,10 @@ function vAyuda(){
   <nav class="scroll mannav">${[["m-ingreso","Ingreso"],["m-agenda","Agenda"],["m-pend","Pendientes"],["m-veh","Vehículos"],["m-gest","Cierre y tablero"],["m-comercial","Comercial"],["m-tecnico","Técnicos"],["m-admin","Administración"],["m-avisos","Avisos"],["m-faq","Preguntas frecuentes"]].map(([k,l])=>`<a href="#ayuda" data-act="ir" data-id="${k}">${l}</a>`).join("")}</nav>
   <div class="mancol">
   <div id="m-ingreso">${S1("1. Ingreso y registro",`<ol><li>Administración te comparte el link de la app.</li><li>Entrás con tu cuenta y completás <b>Registro de usuario</b> con tu nombre, teléfono y área.</li><li>Esperás la aprobación: cuando administración la aprueba, la app se abre sola con las secciones que te corresponden.</li></ol>`)}</div>
-  <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
+  <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li><b>Trabajos de más de un día</b>: al tocar <b>Finalizar trabajo</b> la app pregunta si quedó <b>Terminado</b> o <b>Sigue otro día</b>. Si sigue, se eligen el porcentaje hecho, lo que falta y cuándo sigue (mañana, pasado o una fecha); la visita pasa a esa fecha como <b>En proceso</b> con su barra de avance e historial.</li><li>Si hay varios técnicos, el que tiene la <b>★</b> informa el avance; los demás solo marcan su salida. Si el de la ★ no fue ese día, lo informa el primero que termina. Quien asigna cambia la ★ tocando ☆ en otro técnico.</li><li>En comentarios y en la nota del avance, escribí <b>@</b> para avisar a una persona, o tocá <b>@Comercial</b> o <b>@Administración</b> para avisar a toda el área. Les llega un aviso aunque no estén en la visita.</li><li>Cada técnico tiene su <b>color</b>: la franja de la visita y el calendario de Pendientes usan el color del técnico asignado (gris si todavía no tiene). Administración cambia los colores en Configuración.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
   <div id="m-pend">${S1("Pendientes y calendario",`<ul><li>En <b>Pendientes</b> cargá lo que todavía no tiene fecha confirmada: visitas a coordinar, posibles trabajos, tareas internas o recordatorios. Podés ponerles fecha tentativa, prioridad y responsable.</li><li>El calendario del mes muestra las visitas agendadas (en azul) y los pendientes con fecha tentativa (borde punteado). Tocá un día para ver el detalle o agregar algo ese día.</li><li>Cuando se confirma, tocá <b>Agendar visita</b>: se abre el formulario con los datos cargados y el pendiente queda como coordinado. Si no era una visita, tocá <b>Hecho</b>.</li></ul>`)}</div>
   <div id="m-veh">${S1("Vehículos y kilómetros",`<ul><li>En <b>Vehículos</b> cargá cada vehículo con patente, consumo, odómetro, próximo service y vencimientos de VTV y seguro.</li><li>En cada visita elegí el vehículo y los km aproximados de ida y vuelta. <b>Calcular km en Google Maps</b> abre la ruta desde la base; si ya fueron a esa localidad, la app sugiere los km.</li><li>La pestaña muestra km y combustible del mes por vehículo, el odómetro aproximado, alertas de service, VTV y seguro, y el uso de los próximos 7 días (en rojo si un vehículo tiene dos visitas el mismo día).</li></ul>`)}</div>
-  <div id="m-gest">${S1("Cierre de visita y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, productividad por técnico, embudo comercial y una lista de cosas para atender.</li><li><b>Organigrama</b> (administración): tocá <b>✎ Editar</b> dentro del organigrama y cambiá lo que necesites; se guarda solo.</li></ul>`)}</div>
+  <div id="m-gest">${S1("Cierre de visita y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, productividad por técnico, embudo comercial y una lista de cosas para atender.</li><li><b>Fotos de la visita</b>: en cada visita tocá <b>📷 Fotos</b> para sacar o elegir fotos desde el celular. Se guardan en la carpeta de OneDrive de la empresa, ordenadas por mes y por visita. Las fotos del cierre también se suben solas.</li><li><b>Organigrama</b> (administración): tocá una persona para ver su ficha y <b>✎ Editar</b> para cambiarla. Con <b>✎ Editar organigrama</b> aparecen los botones para agregar personas, áreas, subgrupos y circuitos. Todo se guarda solo.</li></ul>`)}</div>
   <div id="m-comercial">${S1("3. Comercial: agendar y asignar",`<ol><li>En <b>Nueva visita</b> cargá cliente, dirección, fecha, hora, tipo de trabajo, prioridad y el detalle.</li><li>Podés asignar técnicos en el mismo formulario y dejarles un comentario: les llega un aviso con sonido.</li><li>Para asignar después, tocá <b>+ Asignar técnico</b> en la visita, elegí el técnico, escribí el comentario (opcional) y tocá <b>Asignar y avisar</b>.</li><li>Con <b>Editar</b> cambiás datos; con <b>Cancelar visita</b> (tocando dos veces para confirmar) la anulás.</li></ol>`)}</div>
   <div id="m-tecnico">${S1("4. Técnicos: visitas y horas",`<ol><li>Cuando te asignan una visita suena un aviso y aparece un número en la campana. Tocá el aviso para ir a la visita.</li><li>También podés tomar visitas libres con <b>Asignarme</b>, o soltarlas con <b>Quitarme</b>.</li><li>Respondé o consultá en <b>Comentarios</b> de cada visita.</li><li>En <b>Mis horas</b>, al llegar tocá <b>Iniciar jornada</b>. Cuando empezás cada visita tocá <b>Iniciar trabajo</b> (también desde la tarjeta de la visita) y al terminarla <b>Finalizar trabajo</b> (o <b>Finalizar y cerrar visita</b>). Al irte, <b>Finalizar jornada</b>. Si te olvidaste de marcar algo, cargalo a mano.</li><li>La <b>jornada</b> es lo que se valida y se paga; los <b>trabajos</b> miden cuánto tiempo lleva cada visita contra lo estimado. La línea del día muestra jornada, trabajos y el tiempo de traslados.</li><li>Cada jornada queda <b>A validar</b>. Si administración lo rechaza vas a ver el motivo: corregilo y se reenvía solo.</li><li>Al terminar el trabajo tocá <b>Marcar realizada</b>.</li></ol>`)}</div>
   <div id="m-admin">${S1("5. Administración",`<ul><li><b>Validación de horas</b>: aprobá o rechazá cada registro (para rechazar hay que escribir el motivo). <b>Copiar para Excel</b> copia la tabla.</li><li><b>Liquidación</b>: elegí mes o quincena, cargá el valor hora de cada técnico, sumá adicionales o descontá adelantos y tocá <b>Marcar pagado</b>. Solo cuentan horas aprobadas: las de un pago registrado ya no se pueden cambiar. Las horas extra (más de la jornada diaria) y las de fin de semana llevan recargo; los porcentajes se cambian en <b>Cambiar parámetros</b>.</li><li><b>Configuración</b>: aprobá las solicitudes de registro, cambiá nombres, roles y permisos, o desactivá usuarios.</li><li><b>Organigrama</b>: solo lo ve administración; se edita desde la misma pantalla.</li></ul>`)}</div>
@@ -1164,6 +1543,10 @@ function confirmBtn(b,key){if(armed[key])return true;armed[key]=1;const t=b.text
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b||b.tagName==="SELECT")return;
   const id=b.dataset.id,v=id&&visById(id),a=b.dataset.act;
+  if(a.startsWith("og")&&ogAccion(a,b))return;
+  if((a.startsWith("av")||a==="aCargo"||a==="menIns")&&avAccion(a,b))return;
+  if(a.startsWith("od")&&await odAccion(a))return;
+  if(a==="fotos"){FV=null;verFotos(id);return}
   if(a==="calMes"){const[y,m]=VC.mes.split("-").map(Number),d=new Date(y,m-1+Number(b.dataset.d),1);VC.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);render();return}
   if(a==="calHoy"){VC.mes=ymd(new Date()).slice(0,7);VC.dia=ymd(new Date());render();return}
   if(a==="calDia"){const d=b.dataset.d;if(b.tagName!=="BUTTON"&&VC.dia===d)return;VC.dia=VC.dia===d&&b.tagName==="BUTTON"?"":d;VC.q="";render();return}
@@ -1180,7 +1563,7 @@ document.addEventListener("click",async e=>{
   if(a==="visitaDia"){fromPend=null;editVis=null;VC.preVis=b.dataset.d;location.hash="nueva";render(false);window.scrollTo(0,0);return}
   if(a==="cierre"){abrirCierre(id);return}
   if(a==="verCierre"){abrirCierre(id,true);return}
-  if(a==="mclose"){$("#modal").hidden=true;CK=null;return}
+  if(a==="mclose"){$("#modal").hidden=true;$("#modal").dataset.kind="";CK=null;return}
   if(a==="star"){CK=CK||{punt:0};CK.punt=Number(b.dataset.n);b.parentElement.querySelectorAll(".star").forEach((s,i)=>s.classList.toggle("on",i<CK.punt));return}
   if(a==="ckAddMat"){const c=Number($("#ck-mc").value);if(!(c>0))return toast("Poné la cantidad");CK.mats.push({id:$("#ck-ms").value,cant:c});$("#ck-mc").value="";renderCkMats();return}
   if(a==="ckDelMat"){CK.mats.splice(Number(b.dataset.n),1);renderCkMats();return}
@@ -1192,7 +1575,6 @@ document.addEventListener("click",async e=>{
   if(a==="costoCfg"){VFx.cfg=!VFx.cfg;render();return}
   if(a==="factcsv"){const n2=x=>(Number(x)||0).toFixed(2).replace(".",",");const rows=[["Fecha","Cliente","Tipo","Presupuesto","Importe","Estado","Nº factura",...(isAdmin?["Costo MO","Costo km","Costo materiales","Costo total","Margen"]:[])]].concat(S.visitas.filter(v=>v.estado==="realizada"&&(!VFx.mes||v.fecha?.startsWith(VFx.mes))&&(!VFx.estado||factEst(v)===VFx.estado)).map(v=>{const c=isAdmin?costoVisita(v):null;return[v.fecha,v.cliente,v.tipo,v.presu?.nro||"",n2(importeDe(v)),FACT_EST[factEst(v)],v.fact?.nro||"",...(c?[n2(c.mo),n2(c.km),n2(c.mat),n2(c.total),n2(importeDe(v)-c.total)]:[])]}));
     try{await navigator.clipboard.writeText(rows.map(r=>r.map(c=>String(c).replace(/[\t\n]/g," ")).join("\t")).join("\n"));toast("Copiado: pegalo en Excel")}catch(x){toast("No se pudo copiar")}return}
-  if(a==="orgFull"){if(ORG_URL){const w=window.open(ORG_URL,"_blank");if(!w)$("#orgframe").requestFullscreen?.().catch(()=>{})}return}
   if(a==="vehEdit"){VV.edit=id;render(false);$("#fveh")?.scrollIntoView({behavior:"smooth"});return}
   if(a==="vehCancel"){VV.edit=null;render(false);return}
   if(a==="vehBaja"){if(confirmBtn(b,a+id))db.doc("vehiculos/"+id).update({activo:false}).then(()=>{VV.edit=null;toast("Vehículo dado de baja");render(false)}).catch(fail);return}
@@ -1203,6 +1585,7 @@ document.addEventListener("click",async e=>{
   if(a==="rechazarSol"){if(confirmBtn(b,a+id))db.doc("solicitudes/"+id).delete().then(()=>toast("Solicitud rechazada")).catch(fail);return}
   if(a==="mestado"){const m=S.miembros[id];if(!m)return;if(id===me&&m.estado!=="inactivo")return toast("No podés desactivarte a vos mismo");db.doc("miembros/"+id).update({estado:m.estado==="inactivo"?"activo":"inactivo"}).then(()=>toast("Usuario actualizado")).catch(fail);return}
   if(a==="dia"){F.dia=F.dia===b.dataset.d?"":b.dataset.d;render();return}
+  if(a==="verProc"||a==="irVis"){F.dia="";F.rango="todas";F.estado="enproceso";F.tec="";F.q="";location.hash="agenda";render();window.scrollTo(0,0);return}
   if(a==="verSin"){F.dia="";F.rango="proximas";F.estado="pendiente";F.tec="";render();return}
   if(a==="help"){const hp=$("#help");hp.hidden=!hp.hidden;if(!hp.hidden){hp.innerHTML=vAyuda();hp.scrollTop=0;hp.querySelector("button")?.focus()}return}
   if(a==="helpclose"){$("#help").hidden=true;$("#helpbtn").focus();return}
@@ -1235,8 +1618,8 @@ document.addEventListener("click",async e=>{
   if(a==="iniTrabajo"){const vid=b.dataset.v||"",txt=vid?"":($("#ot-txt")?.value.trim()||"Otro trabajo").slice(0,80);
     try{const mias=S.horas.filter(h=>h.tecnico===me&&!h.salida);const tA=mias.find(esTrab);if(tA&&!(await cerrarMarca(tA)))return;
       let jA=mias.find(esJorn);if(!jA)await marcar("jornada");await marcar("trabajo",{visitaId:vid,notas:txt});toast("Trabajo iniciado "+hhmm(new Date()))}catch(x){fail(x)}return}
-  if(a==="finTrabajo"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{if(await cerrarMarca(x)){toast("Trabajo finalizado "+hhmm(new Date()));if(b.dataset.cierre&&x.visitaId)abrirCierre(x.visitaId)}}catch(y){fail(y)}return}
-  if(a==="finJornada"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{const tA=S.horas.find(h=>h.tecnico===me&&esTrab(h)&&!h.salida);if(tA&&!(await cerrarMarca(tA)))return;if(await cerrarMarca(x))toast("Jornada finalizada "+hhmm(new Date()))}catch(y){fail(y)}return}
+  if(a==="finTrabajo"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{if(await cerrarMarca(x)){const sal=hhmm(new Date());if(b.dataset.cierre&&x.visitaId){toast("Trabajo finalizado "+sal);abrirCierre(x.visitaId)}else if(x.visitaId)trasFinTrabajo(x,sal);else toast("Trabajo finalizado "+sal)}}catch(y){fail(y)}return}
+  if(a==="finJornada"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{const tA=S.horas.find(h=>h.tecnico===me&&esTrab(h)&&!h.salida);if(tA&&!(await cerrarMarca(tA)))return;if(await cerrarMarca(x)){toast("Jornada finalizada "+hhmm(new Date()));if(tA?.visitaId)setTimeout(()=>trasFinTrabajo(tA,hhmm(new Date())),600)}}catch(y){fail(y)}return}
   if(a==="editHora"){editHora=id;VH.tipo="";VH.open=true;render(false);$("#fhora")?.scrollIntoView({behavior:"smooth"});return}
   if(a==="cancelHora"){editHora=null;VH.tipo="";VH.open=false;render(false);return}
   if(a==="borrarHora"){if(confirmBtn(b,a+id))db.doc("horas/"+id).delete().then(()=>toast("Registro borrado")).catch(fail);return}
@@ -1258,12 +1641,13 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",async e=>{
   const t=e.target;
+  if((t.id==="og-foto"||t.id==="og-file")&&await ogArchivo(t))return;
+  if(t.id==="vf-file"&&await fotosArchivo(t))return;
+  if(t.dataset.act==="mcolor"){const c=t.value;if(/^#[0-9a-f]{6}$/i.test(c))db.doc("miembros/"+t.dataset.id).update({color:c}).then(()=>{toast("Color guardado");render()}).catch(fail);return}
+  if(t.dataset.act==="odRaiz"){const c=t.value.trim().replace(/[\\/:*?"<>|#%]+/g," ").slice(0,80);if(c)db.doc("config/onedrive").set({carpeta:c,ts:Date.now(),por:me}).then(()=>toast("Carpeta guardada")).catch(fail);return}
   if(t.dataset.f){if(t.dataset.f==="mias")F.mias=t.checked;else{F[t.dataset.f]=t.value;if(t.dataset.f==="rango")F.dia=""}render();return}
   if(t.dataset.vf){VF[t.dataset.vf]=t.value;render();return}
   if(t.dataset.vh){VH.tipo=t.value;VH.open=true;render();return}
-  if(t.id==="org-file"){const f=t.files?.[0];if(!f)return;if(f.size>8e6)return toast("El archivo es muy grande (máx. 8 MB)");
-    const html=await f.text();if(!/<html|<!doctype/i.test(html))return toast("Elegí el archivo HTML del organigrama");
-    try{await db.doc("organigrama/actual").set({html,nombre:f.name.slice(0,120),ts:Date.now(),por:me});ORG_MSG="";toast("Organigrama cargado")}catch(x){fail(x)}t.value="";return}
   if(t.dataset.fx){VFx[t.dataset.fx]=t.value;render();return}
   if(t.dataset.tb){VT[t.dataset.tb]=t.value;render();return}
   if(t.id==="v-pe"||t.id==="p-pe"){const w=document.getElementById(t.id.slice(0,1)+"-pmw");if(w)w.hidden=t.value!=="RECHAZADO";return}
@@ -1282,10 +1666,10 @@ document.addEventListener("change",async e=>{
   if(t.dataset.act==="mperm"){db.doc("miembros/"+t.dataset.id).update({permisos:{...permsDe(S.miembros[t.dataset.id]),[t.dataset.k]:t.checked}}).then(()=>toast("Permiso actualizado")).catch(fail);return}
   if(t.dataset.act==="mnombre"){const v=t.value.trim().slice(0,60);if(v)db.doc("miembros/"+t.dataset.id).update({nombre:v}).then(()=>toast("Nombre guardado")).catch(fail);return}
 });
-document.addEventListener("input",e=>{if(e.target.dataset.f==="q"){F.q=e.target.value;clearTimeout(F._t);F._t=setTimeout(render,250)}
+document.addEventListener("input",e=>{if(e.target.dataset?.men){menSugerir(e.target);return}if(e.target.id==="og-q"){OG.q=e.target.value;clearTimeout(OG._t);OG._t=setTimeout(render,200);return}if(e.target.dataset.f==="q"){F.q=e.target.value;clearTimeout(F._t);F._t=setTimeout(render,250)}
   if(e.target.id==="v-dir"||e.target.id==="v-loc"){const a=$("#v-maps");if(a)a.href=mapsRuta($("#v-dir").value,$("#v-loc").value);const k=kmSugerido($("#v-loc").value,$("#v-dir").value,editVis),km=$("#v-km");if(km)km.placeholder=k?"Sugerido: "+k:"Ej.: 40"}
   if(e.target.id==="v-fecha"){const sv=$("#v-veh");if(sv){const val=sv.value;sv.outerHTML=vehSelect("v-veh",val,e.target.value,editVis)}}});
-document.addEventListener("submit",async e=>{const f=e.target;if(f.id==="fvis")return saveVis(e);if(f.id==="fhora")return saveHora(e);
+document.addEventListener("submit",async e=>{const f=e.target;if(f.matches(".fogp,.fogarea,.foggrupo,.fogcirc")){e.preventDefault();ogSubmit(f);return}if(f.classList.contains("favance")){e.preventDefault();guardarAvance();return}if(f.id==="fvis")return saveVis(e);if(f.id==="fhora")return saveHora(e);
   if(f.classList.contains("fqv")){e.preventDefault();const id=f.dataset.id,v=visById(id);if(!v)return;const g=k=>document.getElementById(k+id)?.value?.trim()??"";
     const d={},n=Date.now(),fe=g("qv-f-"),ho=g("qv-h-"),t=g("qv-t-"),c=g("qv-c-");
     if(fe&&fe!==v.fecha)d.fecha=fe;if(ho&&ho!==v.hora)d.hora=ho;
@@ -1320,18 +1704,17 @@ document.addEventListener("submit",async e=>{const f=e.target;if(f.id==="fvis")r
   if(f.classList.contains("fyo")){e.preventDefault();const n=$("#yo-nombre").value.trim().slice(0,60);if(!n)return;
     try{await db.doc("miembros/"+me).set({nombre:n,rol:"admin",permisos:PRESET.admin,estado:"activo",alta:Date.now(),aprobadoPor:me});toast("Usuario registrado")}catch(x){fail(x)}return}
   if(f.classList.contains("fcom")){e.preventDefault();const id=f.dataset.id,inp=document.getElementById("cm-"+id),t=inp.value.trim();if(!t)return;
-    try{await db.collection("comentarios").add({visitaId:id,autor:me,texto:t.slice(0,600),ts:Date.now()});inp.value="";marcarVisto([id]);render();document.getElementById("cm-"+id)?.focus()}catch(x){fail(x)}return}
+    try{await db.collection("comentarios").add({visitaId:id,autor:me,texto:t.slice(0,600),ts:Date.now(),menciones:menciones(t)});inp.value="";marcarVisto([id]);render();document.getElementById("cm-"+id)?.focus()}catch(x){fail(x)}return}
   if(f.classList.contains("fasig")){e.preventDefault();const id=f.dataset.id,v=visById(id),t=document.getElementById("as-"+id).value,c=document.getElementById("ac-"+id).value.trim();if(!v||!t)return;
     try{const n=Date.now();await db.doc("visitas/"+id).update({tecnicos:[...new Set([...(v.tecnicos||[]),t])],asign:{[t]:{por:me,ts:n}},modificado:n});
       if(c)await db.collection("comentarios").add({visitaId:id,autor:me,para:t,texto:c.slice(0,600),ts:n+1});
       openA.delete(id);if(c)openC.add(id);render(false);toast("Asignado: "+nom(t)+" recibió el aviso")}catch(x){fail(x)}}
 });
-document.addEventListener("pointerdown",unlockAudio,true);document.addEventListener("keydown",e=>{unlockAudio();if(e.key==="Escape"&&!$("#more").hidden){$("#more").hidden=true}if(e.key==="Escape"&&!$("#help").hidden){$("#help").hidden=true}if(e.key==="Escape"&&!$("#np").hidden){$("#np").hidden=true;$("#bell").focus()}if(e.key==="Escape"&&!$("#modal").hidden&&!CK?.firma){$("#modal").hidden=true;CK=null}},true);
-window.addEventListener("resize",()=>{if(!$("#orgwrap").hidden)syncOrg("organigrama")});
+document.addEventListener("pointerdown",unlockAudio,true);document.addEventListener("keydown",e=>{unlockAudio();if((e.key==="Enter"||e.key===" ")&&e.target.matches?.('[role="button"][data-act],label.orgup')){e.preventDefault();e.target.click();return}if(e.key==="Escape"&&!$("#more").hidden){$("#more").hidden=true}if(e.key==="Escape"&&!$("#help").hidden){$("#help").hidden=true}if(e.key==="Escape"&&!$("#np").hidden){$("#np").hidden=true;$("#bell").focus()}if(e.key==="Escape"&&!$("#modal").hidden&&!CK?.firma){$("#modal").hidden=true;CK=null}},true);
 window.addEventListener("hashchange",()=>{if(view()!=="nueva"){editVis=null;fromPend=null;VC.preVis=""}render()});
 
 function sub(path,key,fn){
-  db.collection(path).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache){loaded[key]=1;if(Object.values(loaded).every(Boolean)){clearTimeout(timer);if(err.startsWith("No se pudo"))err=""}}if(key==="m")loaded.m=1;render();loadNames()},
+  db.collection(path).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache){loaded[key]=1;if(loaded.m&&loaded.v){clearTimeout(timer);if(err.startsWith("No se pudo"))err=""}}if(key==="m")loaded.m=1;render();loadNames()},
    e=>{loaded[key]=1;err="Se perdió la conexión con la base de datos. Recargá la página.";render()});
 }
 async function initDesktop(){
@@ -1346,9 +1729,10 @@ async function initDesktop(){
     [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
     if(user){me=await user.id();isAdmin=!!(await user.canEdit());const w=await user.can("data.write");readOnly=w===false;S.names[me]=(await user.me())?.name||"Yo"}
     if(!db||!me){db=null;render();return}
-    timer=setTimeout(()=>{err="No se pudo conectar con la base de datos todavía; los datos pueden estar desactualizados.";loaded.m=1;render()},10000);
-    sub("miembros","m",s=>{S.miembros={};s.docs.forEach(d=>S.miembros[d.id]=d.data())});
-    sub("visitas","v",s=>{S.visitas=s.docs.map(d=>({id:d.id,...d.data()}))});
+    timer=setTimeout(()=>{if(loaded.m&&loaded.v)return;err="No se pudo conectar con la base de datos todavía; los datos pueden estar desactualizados.";loaded.m=1;render()},15000);
+    sub("miembros","m",s=>{S.miembros={};s.docs.forEach(d=>S.miembros[d.id]=d.data());asignarColores()});
+    db.doc("config/onedrive").onSnapshot(d=>{S.odCfg=d.exists?d.data():null},()=>{});
+    sub("visitas","v",s=>{S.visitas=s.docs.map(d=>({id:d.id,...d.data()}));const md=$("#modal");if(FV&&!md.hidden&&md.dataset.kind==="fotos"&&!FV.subiendo)setTimeout(()=>verFotos(FV.id))});
     sub("horas","h",s=>{S.horas=s.docs.map(d=>({id:d.id,...d.data()}))});
     sub("validaciones","val",s=>{S.val={};s.docs.forEach(d=>S.val[d.id]=d.data())});
     sub("materiales","mt",s=>{S.mats=s.docs.map(d=>({id:d.id,...d.data()}))});
@@ -1362,7 +1746,7 @@ async function initDesktop(){
     db.doc("solicitudes/"+me).onSnapshot(d=>{S.miSol=d.exists?d.data():null;render()},()=>{});
     if(isAdmin){
       db.collection("solicitudes").onSnapshot(s=>{S.sols={};s.docs.forEach(d=>{if(d.id!==me||!S.miembros[me])S.sols[d.id]=d.data()});render()},()=>{});
-      db.doc("organigrama/actual").onSnapshot(d=>{S.org=d.exists?d.data():null;render()},()=>{});
+      db.doc("organigrama/estructura").onSnapshot(d=>{S.orgE=d.exists?ogLimpiar(d.data()):null;if(S.orgE===null)ogMigrar();render()},()=>{S.orgE=null;render()});
       db.collection("tarifas").onSnapshot(s=>{S.tarifas={};s.docs.forEach(d=>S.tarifas[d.id]=d.data());render()},()=>{});
       db.collection("liquidaciones").onSnapshot(s=>{S.liqs={};s.docs.forEach(d=>S.liqs[d.id]=d.data());render()},()=>{});
       db.doc("config/liquidacion").onSnapshot(d=>{S.cfg=d.exists?d.data():null;render()},()=>{});
@@ -1373,7 +1757,7 @@ async function initDesktop(){
       else if(!d.metadata.fromCache&&!S._estInit){S._estInit=1;const o={desde:Date.now()-7*864e5,vistos:{}};S.est=o;estRef.set(o).catch(()=>{})}
       if(!d.metadata.fromCache)loaded.e=1;render();
     },()=>{loaded.e=1;render()});
-    initDesktop();
+    initDesktop();odRetorno();
   }catch(e){err="No se pudo iniciar la app.";render()}
 })();
 }

@@ -155,6 +155,7 @@ i.lv{background:var(--acc)}i.lp{border:2px dashed var(--warn)}
 .clock .ghost,.clock-in .ghost{background:transparent;color:#fff;border-color:#fff}
 .clock-in{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.4);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .clock-in>div:first-child{flex:1 1 100%}.trabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:100%}
+.trabg{flex:1 1 100%;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px;opacity:.85}
 .trabs button{text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 14px;min-height:64px}.trabs small{font-weight:500;opacity:.8}
 .tl{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px}.tl-bar{position:relative;height:44px;background:var(--card);border-radius:8px}
 .tl-j{position:absolute;top:6px;bottom:6px;background:color-mix(in srgb,var(--sun) 22%,transparent);border:1px solid var(--sun);border-radius:6px}
@@ -298,6 +299,7 @@ const TIPOS=["Relevamiento","Instalación paneles FV","Termotanque solar","Bomba
 const ROLES={comercial:"Comercial",tecnico:"Técnico",admin:"Administración"};
 const PERMS={agendar:"Agendar y editar visitas",asignar:"Asignar técnicos",tomar:"Hacer visitas y cargar horas",validar:"Validar horas",liquidar:"Liquidación de horas",config:"Configuración de usuarios"};
 const EDITOR_ONLY=["validar","liquidar","config"];
+const puedeAprobar=()=>!readOnly&&(isAdmin||rol()==="admin"||rol()==="comercial");
 const puedeCancelar=()=>!readOnly&&(rol()==="comercial"||rol()==="admin");
 const PRESET={comercial:{agendar:true,asignar:true,tomar:false,validar:false,liquidar:false,config:false},tecnico:{agendar:false,asignar:false,tomar:true,validar:false,liquidar:false,config:false},admin:{agendar:true,asignar:true,tomar:false,validar:true,liquidar:true,config:true}};
 const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DLARGO=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
@@ -495,6 +497,7 @@ function render(keep=true){
   if(!db){$("#main").innerHTML=h+`<div class="msg">Para usar la agenda tenés que ingresar con tu cuenta. Si ya ingresaste, esperá unos segundos.</div>`;return}
   if(!loaded.m){$("#main").innerHTML=h+`<div class="msg">Cargando agenda…</div>`;return}
   if(!r){$("#main").innerHTML=h+onboarding();avisar();return}
+  if(puedeAprobar()&&v!=="config"){const sb2=solsHTML(true);if(sb2)h+=`<div class="sec solban">${sb2}</div>`}
   if(readOnly)h+=`<div class="msg">Tenés acceso de solo lectura. Pedí al administrador acceso de Colaborador para poder cargar datos.</div>`;
   h+=({agenda:vAgenda,nueva:vNueva,horas:vHoras,validacion:vValid,liquidacion:vLiq,pendientes:vPend,vehiculos:vVeh,organigrama:vOrg,accesos:()=>can("config")?vAccesos():"",facturacion:vFact,stock:vStock,tablero:vTablero,config:vConfig,ayuda:vAyuda}[v])();
   const f=document.activeElement?.id,pos=f&&document.activeElement.selectionStart;
@@ -508,8 +511,8 @@ function onboarding(){
   const m=yo();
   if(m&&m.estado==="inactivo")return `<h2>Tu usuario está desactivado</h2><p>Hablá con administración si necesitás volver a entrar.</p>`;
   const sl=S.miSol;
-  if(sl&&!S.editSol)return `<h2>Solicitud enviada</h2><div class="msg">Pediste acceso como <b>${esc(ROLES[sl.rol]||sl.rol)}</b> con el nombre <b>${esc(sl.nombre)}</b> el ${esc(fcorta(ymd(new Date(sl.ts))))}. Cuando administración la apruebe, esta pantalla se actualiza sola.</div><button data-act="editSol">Corregir mis datos</button>`;
-  return `<h2>Registro de usuario</h2><p class="note">Completá tus datos. Administración aprueba tu acceso y te da los permisos que correspondan.</p>
+  if(sl&&!S.editSol)return `<h2>Solicitud enviada</h2><div class="msg">Pediste acceso como <b>${esc(ROLES[sl.rol]||sl.rol)}</b> con el nombre <b>${esc(sl.nombre)}</b> el ${esc(fcorta(ymd(new Date(sl.ts))))}. Cuando administración o comercial la acepte, esta pantalla se actualiza sola.</div><button data-act="editSol">Corregir mis datos</button>`;
+  return `<h2>Registro de usuario</h2><p class="note">Completá tus datos. Administración o comercial aceptan tu acceso y te dan los permisos que correspondan.</p>
   ${readOnly?`<div class="msg err">Con el acceso que tenés no podés registrarte. Pedile a administración que te comparta la app como <b>Colaborador</b>.</div>`:""}
   <form class="form" id="fsol"><div><label for="r-nombre">Nombre y apellido *</label><input id="r-nombre" required maxlength="60" value="${esc(sl?.nombre||(S.names[me]&&!S.names[me].includes("@")?S.names[me]:""))}" autocomplete="name"></div>
   <div class="two"><div><label for="r-tel">Teléfono</label><input id="r-tel" type="tel" maxlength="30" value="${esc(sl?.telefono||"")}"></div>
@@ -597,7 +600,7 @@ function card(v){
 /* ---------- NUEVA / EDITAR VISITA ---------- */
 function vNueva(){
   const pp=fromPend&&S.pends.find(x=>x.id===fromPend);
-  const v=editVis?visById(editVis)||{}:pp?{cliente:pp.cliente,telefono:pp.telefono,direccion:pp.direccion,fecha:pp.fecha||addD(ymd(new Date()),1),hora:"09:00",prioridad:pp.prioridad||"Normal",tipo:TIPOS[0],notas:[pp.titulo,pp.notas].filter(Boolean).join(". "),tecnicos:[]}:{fecha:VC.preVis||addD(ymd(new Date()),1),hora:"09:00",prioridad:"Normal",tipo:TIPOS[0],tecnicos:[]};
+  const v=editVis?visById(editVis)||{}:pp?{cliente:pp.cliente,telefono:pp.telefono,direccion:pp.direccion,localidad:pp.localidad||"",fecha:pp.fecha||addD(ymd(new Date()),1),hora:"09:00",prioridad:pp.prioridad||"Normal",tipo:TIPOS[0],notas:[pp.titulo,pp.notas].filter(Boolean).join(". "),tecnicos:[]}:{fecha:VC.preVis||addD(ymd(new Date()),1),hora:"09:00",prioridad:"Normal",tipo:TIPOS[0],tecnicos:[]};
   const tc=tecnicos();
   return `<h2>${editVis?"Editar visita":"Agendar visita técnica"}</h2>${pp&&!editVis?`<div class="msg">Agendando el pendiente <b>${esc(pp.titulo)}</b>. Al guardar, queda marcado como coordinado.</div>`:""}
   <form class="form" id="fvis">
@@ -605,8 +608,8 @@ function vNueva(){
    <div><label for="v-contacto">Persona de contacto</label><input id="v-contacto" value="${esc(v.contacto)}"></div></div>
    <div class="two"><div><label for="v-tel">Teléfono</label><input id="v-tel" type="tel" value="${esc(v.telefono)}"></div>
    <div><label for="v-tipo">Tipo de visita</label><select id="v-tipo">${TIPOS.map(t=>`<option ${v.tipo===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
-   <div class="two"><div><label for="v-dir">Dirección *</label><input id="v-dir" required value="${esc(v.direccion)}"></div>
-   <div><label for="v-loc">Localidad</label><input id="v-loc" value="${esc(v.localidad)}"></div></div>
+   <div class="two"><div><label for="v-loc">Localidad</label><input id="v-loc" list="dl-loc" autocomplete="off" placeholder="Escribí las primeras letras: Para…" value="${esc(v.localidad)}"></div>
+   <div><label for="v-dir">Dirección *</label><input id="v-dir" required list="dl-calle" data-calle="1" data-loc="v-loc" autocomplete="off" placeholder="Calle y número" value="${esc(v.direccion)}"></div></div>
    <div class="three"><div><label for="v-fecha">Fecha *</label><input id="v-fecha" type="date" required value="${esc(v.fecha)}"></div>
    <div><label for="v-hora">Hora *</label><input id="v-hora" type="time" required value="${esc(v.hora)}"></div>
    <div><label for="v-dur">Duración estimada (h)</label><input id="v-dur" type="number" min="0" step="0.5" value="${esc(v.duracion)}"></div></div>
@@ -666,15 +669,17 @@ function vHoras(){
   const hoy=ymd(new Date()),mias=S.horas.filter(h=>h.tecnico===me).sort((a,b)=>(b.fecha+b.entrada).localeCompare(a.fecha+a.entrada));
   const jAb=mias.find(h=>esJorn(h)&&!h.salida),tAb=mias.find(h=>esTrab(h)&&!h.salida);
   const asign=S.visitas.filter(v=>(v.tecnicos||[]).includes(me)&&v.estado!=="cancelada").sort((a,b)=>(b.fecha+b.hora).localeCompare(a.fecha+a.hora));
-  const deHoy=S.visitas.filter(v=>(v.tecnicos||[]).includes(me)&&v.estado==="activa"&&v.fecha<=hoy&&v.fecha>=addD(hoy,-3)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  const man=addD(hoy,1);
+  const deHoy=S.visitas.filter(v=>(v.tecnicos||[]).includes(me)&&v.estado!=="cancelada"&&v.estado!=="realizada"&&v.fecha&&v.fecha<=man&&v.fecha>=addD(hoy,-3)).sort((a,b)=>((a.fecha||"")+(a.hora||"")).localeCompare((b.fecha||"")+(b.hora||"")));
+  const gTrab=[["Atrasados",deHoy.filter(v=>v.fecha<hoy)],["Hoy · "+fcorta(hoy),deHoy.filter(v=>v.fecha===hoy)],["Mañana · "+fcorta(man),deHoy.filter(v=>v.fecha===man)]].filter(g=>g[1].length);
   const ro=readOnly?"disabled":"";
   let h=`<h2>Mis horas</h2>`;
   if(!jAb&&!tAb)h+=`<div class="clock"><div><b>Jornada sin iniciar</b><br>Marcá al llegar; después marcás el inicio y fin de cada trabajo.</div><button data-act="iniJornada" ${ro}>Iniciar jornada</button></div>`;
   else{
     h+=`<div class="clock" style="display:block"><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div>Jornada desde <b>${esc(jAb?.entrada||tAb.entrada)}</b> · ${fdur(jAb?durAbierta(jAb):0)}${jAb&&jAb.fecha!==hoy?` <small>(${esc(fcorta(jAb.fecha))})</small>`:""}</div>${jAb?`<button class="ghost" data-act="finJornada" data-id="${esc(jAb.id)}" ${ro}>Finalizar jornada</button>`:""}</div>`;
     if(tAb)h+=`<div class="clock-in"><div>Trabajando en <b>${esc(etiqTrab(tAb))}</b> desde ${esc(tAb.entrada)} · ${fdur(durAbierta(tAb))}</div><div class="acts"><button data-act="finTrabajo" data-id="${esc(tAb.id)}" ${ro}>Finalizar trabajo</button>${tAb.visitaId&&visById(tAb.visitaId)?.estado==="activa"?`<button class="ghost" data-act="finTrabajo" data-cierre="1" data-id="${esc(tAb.id)}" ${ro}>Finalizar y cerrar visita</button>`:""}</div></div>`;
-    else h+=`<div class="clock-in"><div><b>¿Qué trabajo empezás?</b></div><div class="trabs">${deHoy.map(v=>`<button data-act="iniTrabajo" data-v="${esc(v.id)}" ${ro}><b>${esc(v.hora)}</b> ${esc(v.cliente)}<small>${esc(v.tipo)}${v.fecha!==hoy?" · "+esc(fcorta(v.fecha)):""}</small></button>`).join("")}</div>
-      <div class="acts" style="margin-top:8px"><input id="ot-txt" placeholder="Otro trabajo (taller, compras, relevamiento…)" maxlength="80" style="flex:1 1 220px;background:#fff;color:#2f2f33"><button data-act="iniTrabajo" data-v="" ${ro}>Iniciar</button></div></div>`;
+    else h+=`<div class="clock-in"><div><b>¿Qué trabajo empezás?</b></div>${gTrab.length?gTrab.map(([t,L])=>`<div class="trabg">${esc(t)}</div><div class="trabs">${L.map(v=>`<button data-act="iniTrabajo" data-v="${esc(v.id)}" ${ro}><b>${esc(v.hora||"")} ${esc(v.cliente)}</b><small>${esc(v.tipo)}${v.localidad?" · "+esc(v.localidad):""}${enProc(v)?` · en proceso ${v.avance.pct}%`:""}${v.fecha<hoy?" · "+esc(fcorta(v.fecha)):""}</small></button>`).join("")}</div>`).join(""):`<div class="trabg" style="opacity:.85">No tenés trabajos asignados para hoy ni mañana.</div>`}
+      <div class="trabg">Otro trabajo</div><div class="acts" style="margin-top:4px"><input id="ot-txt" placeholder="Escribí cuál: taller, compras, relevamiento…" maxlength="80" aria-label="Otro trabajo" style="flex:1 1 220px;background:#fff;color:#2f2f33"><button data-act="iniTrabajo" data-v="" ${ro}>Iniciar otro</button></div></div>`;
     h+=`</div>`;
   }
   h+=timeline(me,hoy);
@@ -896,7 +901,8 @@ function pForm(){
   return `<form class="form fpend" id="fpend" style="max-width:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px">
    <div class="two"><div><label for="p-tit">Qué hay que hacer *</label><input id="p-tit" required maxlength="120" value="${esc(p.titulo)}" placeholder="Ej.: coordinar relevamiento con cliente"></div>
    <div><label for="p-tipo">Tipo</label><select id="p-tipo">${PTIPOS.map(t=>`<option ${p.tipo===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
-   <div class="three"><div><label for="p-cli">Cliente</label><input id="p-cli" value="${esc(p.cliente)}"></div><div><label for="p-tel">Teléfono</label><input id="p-tel" type="tel" value="${esc(p.telefono)}"></div><div><label for="p-dir">Dirección</label><input id="p-dir" value="${esc(p.direccion)}"></div></div>
+   <div class="three"><div><label for="p-cli">Cliente</label><input id="p-cli" value="${esc(p.cliente)}"></div><div><label for="p-tel">Teléfono</label><input id="p-tel" type="tel" value="${esc(p.telefono)}"></div><div><label for="p-loc">Localidad</label><input id="p-loc" list="dl-loc" autocomplete="off" placeholder="Primeras letras" value="${esc(p.localidad)}"></div></div>
+   <div><label for="p-dir">Dirección</label><input id="p-dir" list="dl-calle" data-calle="1" data-loc="p-loc" autocomplete="off" placeholder="Calle y número" value="${esc(p.direccion)}"></div>
    <div class="three"><div><label for="p-fec">Fecha tentativa</label><input id="p-fec" type="date" value="${esc(p.fecha)}"></div>
    <div><label for="p-pri">Prioridad</label><select id="p-pri">${["Normal","Alta","Urgente"].map(x=>`<option ${p.prioridad===x?"selected":""}>${x}</option>`).join("")}</select></div>
    <div><label for="p-resp">Responsable</label><select id="p-resp"><option value="">Sin asignar</option>${gente.map(id=>`<option value="${esc(id)}" ${p.resp===id?"selected":""}>${esc(nom(id))}</option>`).join("")}</select></div></div>
@@ -1224,6 +1230,45 @@ function trasFinTrabajo(x,sal){const v=visById(x.visitaId);if(!v||estadoVis(v)!=
   if(ac===me||!trabajoHoy(ac,v.id)){abrirAvance(v.id,sal);return}
   toast(`Salida ${sal} marcada · El avance lo informa ${nom(ac)}`,5000)}
 
+/* ---------- LOCALIDADES DE ENTRE RÍOS Y CALLES ---------- */
+const LOC_DEP={"Paraná":"Aldea María Luisa|Aldea San Antonio|Aldea San Juan|Aldea San Rafael|Aldea Santa María|Aldea Santa Rosa|Cerrito|Colonia Avellaneda|Colonia Crespo|Colonia Nueva|Crespo|El Palenque|El Pingo|El Ramblón|Estación Sosa|Gobernador Etchevehere|Hasenkamp|Hernandarias|La Picada|Las Colinas|Las Garzas|María Grande|Oro Verde|Paraje Las Tunas|Paraná|Pueblo Brugo|Pueblo General Paz|Puerto Curtiembre|San Benito|Sauce Montrull|Sauce Pinto|Seguí|Tabossi|Tezanos Pinto|Viale|Villa Fontana|Villa Urquiza",
+ "Concordia":"Barrio Coelho|Barrio Yuquerí Chico|Calabacilla|Clodomiro Ledesma|Colonia Ayuí|Colonia General Roca|Concordia|Estación Yeruá|Estación Yuquerí|Estancia Grande|La Criolla|Lago Salto Grande|Los Charrúas|Nueva Escocia|Osvaldo Magnasco|Pedernal|Puerto Yeruá|Punta Bonita",
+ "Colón":"Aldea San Gregorio|Arroyo Barú|Colón|Colonia Hugues|Hambis|Hocker|La Clarita|Pueblo Cazes|Pueblo Liebig|San José|Ubajay|Villa Elisa",
+ "Diamante":"Aldea Brasilera|Aldea Grapschental|Aldea Protestante|Aldea Salto|Aldea San Francisco|Aldea Spatzenkutter|Aldea Valle María|Barrio San José|Colonia Ensayo|Diamante|Estación Camps|General Alvear|General Ramírez|Gobernador Racedo|La Juanita|Las Jaulas|Paraje La Virgen|Puerto Las Cuevas|Villa Libertador San Martín|Las Cuevas|Las Masitas",
+ "Federación":"Chajarí|Colonia Alemana|Colonia La Argentina|Federación|Gualeguaycito|La Floresta|La Muela|Los Conquistadores|San Jaime de la Frontera|San Pedro|San Ramón|Santa Ana|Santa María y Las Margaritas|Villa del Rosario",
+ "Federal":"Conscripto Bernardi|El Cimarrón|Federal|Las Delicias|Nueva Vizcaya|Sauce de Luna",
+ "Feliciano":"La Verbena|San José de Feliciano|San Víctor",
+ "Gualeguay":"Aldea Asunción|Estación Lazo|General Galarza|Gualeguay|Puerto Ruiz|Punta del Monte",
+ "Gualeguaychú":"Aldea San Antonio|Aldea San Juan|Camino al Ñandubaysal|Cuchilla Redonda|Enrique Carbó|Estación Escriña|Estación Parera|General Almada|Gilbert|Gualeguaychú|Irazusta|Larroque|Pastor Britos|Pueblo General Belgrano|Urdinarrain",
+ "Islas del Ibicuy":"Brazo Largo|Ceibas|Ibicuy|Mazaruca|Médanos|Ñancay|Villa Paranacito",
+ "La Paz":"Alcaraz|Bovril|Colonia Avigdor|El Quebracho|El Solar|La Paz|La Providencia|Ombú|Paso Telégrafo|Picada Berón|Piedras Blancas|Puerto Algarrobo|San Gustavo|San Ramírez|Santa Elena|Sir Leonard|Yacaré|Yeso Oeste",
+ "Nogoyá":"Barrio Parque El Morajú|Betbeder|Don Cristóbal II|Febré|Lucas González|Nogoyá|Villa Aranguren|Villa Sabá Z. Hernández|XX de Setiembre",
+ "San Salvador":"General Campos|San Salvador",
+ "Tala":"Altamirano Sur|Arroyo Clé|Durazno|Gobernador Echagüe|Gobernador Mansilla|Gobernador Sola|Guardamonte|Las Guachas|Maciá|Parque Balneario Delio Panizza|Rosario del Tala",
+ "Uruguay":"1º de Mayo|Basavilbaso|Caseros|Colonia Elía|Concepción del Uruguay|Herrera|Las Moscas|Líbaros|Pronunciamiento|Rocamora|San Cipriano|San Justo|San Marcial|Santa Anita|Villa Mantero",
+ "Victoria":"Antelo|Entre Comunas|Los Cerros|Molino Doll|Paraje La Tacuara|Puerto Esquina|Rincón del Doll|Rincón de Nogoyá|Rincón de Nogoyá Sur|Victoria",
+ "Villaguay":"Estación Raíces|Ingeniero Sajaroff|Jubileo|Paso de la Laguna|Villa Clara|Villa Domínguez|Villaguay"};
+const LOC_ER=Object.entries(LOC_DEP).flatMap(([d,l])=>l.split("|").map(n=>[n,d])).sort((a,b)=>a[0].localeCompare(b[0],"es"));
+const normL=s=>sinAc(s).replace(/[^a-z0-9ñ ]/g," ").replace(/\s+/g," ").trim();
+const deptoDe=loc=>{const k=normL(loc);const x=LOC_ER.find(([n])=>normL(n)===k);return x?x[1]:""};
+function locDatalist(){if(document.getElementById("dl-loc"))return;const d=document.createElement("datalist");d.id="dl-loc";
+  const vistos=new Set();d.innerHTML=LOC_ER.filter(([n])=>!vistos.has(n)&&vistos.add(n)).map(([n,dep])=>`<option value="${esc(n)}">${esc(n)} · ${esc(dep)}</option>`).join("");document.body.appendChild(d);
+  const c=document.createElement("datalist");c.id="dl-calle";document.body.appendChild(c)}
+const tCase=s=>String(s||"").toLowerCase().replace(/(^|[\s.(/-])([a-záéíóúüñ])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(De|Del|La|Las|Los|Y)\b/g,(m,w,i)=>i?w.toLowerCase():w);
+const CALLE={t:0,q:"",ctl:null,cache:{}};
+function calleSugerir(inp){const loc=(document.getElementById(inp.dataset.loc)?.value||"").trim(),dep=deptoDe(loc),txt=inp.value;
+  const dl=document.getElementById("dl-calle");if(!dl)return;
+  if(!dep||/\d/.test(txt)||txt.trim().length<3){if(!/\d/.test(txt))dl.innerHTML="";return}
+  clearTimeout(CALLE.t);CALLE.t=setTimeout(async()=>{const q=normL(txt);const key=dep+"|"+loc+"|"+q;if(key===CALLE.q)return;CALLE.q=key;
+    let nombres=CALLE.cache[key];
+    if(!nombres){try{CALLE.ctl?.abort();CALLE.ctl=new AbortController();
+      const u=`https://apis.datos.gob.ar/georef/api/calles?provincia=30&departamento=${encodeURIComponent(dep)}&nombre=${encodeURIComponent(q)}&max=80&campos=nombre,localidad_censal.nombre`;
+      const r=await(await fetch(u,{signal:CALLE.ctl.signal})).json();const L=r.calles||[];
+      const mismo=L.filter(c=>normL(c.localidad_censal?.nombre)===normL(loc));
+      nombres=CALLE.cache[key]=[...new Set((mismo.length?mismo:L).map(c=>tCase(c.nombre)))].slice(0,15)}catch(e){return}}
+    if(document.activeElement!==inp&&document.activeElement?.id!==inp.id)return;
+    dl.innerHTML=nombres.map(n=>`<option value="${esc(n)} ">`).join("")},280)}
+
 /* ---------- ACCESOS DE USUARIOS ---------- */
 const VA={res:null,hist:null,uid:"",dias:30,cargando:false,err:""};
 async function accCargar(soloHist){if(!window.__accesos){VA.err="Disponible en la versión publicada de la app.";VA.res=[];render();return}
@@ -1528,16 +1573,19 @@ async function odRetorno(){const q=new URLSearchParams(location.search);if(!q.ha
   try{const r=await window.__edge("onedrive",{accion:"conectar",code:q.get("code"),redirect:odRedirect()});OD.est=null;toast("✓ OneDrive conectado: "+r.cuenta,5000)}catch(e){toast("No se pudo conectar OneDrive: "+e.message,7000)}render()}
 
 /* ---------- CONFIGURACIÓN ---------- */
+function solsHTML(compacto){const sols=Object.entries(S.sols).filter(([id])=>!S.miembros[id]||S.miembros[id].estado==="pendiente").sort((a,b)=>a[1].ts-b[1].ts);
+  const roles=Object.entries(ROLES).filter(([k])=>isAdmin||rol()==="admin"||k!=="admin");
+  if(!sols.length)return compacto?"":`<p class="note">No hay solicitudes pendientes.</p>`;
+  return`${compacto?`<h3 style="font-size:20px;margin:4px 0 8px">Solicitudes de alta <span class="tag p-Urgente">${sols.length}</span></h3>`:""}`+sols.map(([id,x])=>`<div class="msg solrow" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1 1 220px"><b>${esc(x.nombre)}</b><div class="note">Pidió: ${esc(ROLES[x.rol]||x.rol)}${x.telefono?" · "+esc(x.telefono):""} · ${esc(fcorta(ymd(new Date(x.ts))))}</div></div>
+   <select id="sr-${esc(id)}" aria-label="Rol a asignar a ${esc(x.nombre)}" style="width:auto">${roles.map(([k,l])=>`<option value="${k}" ${x.rol===k?"selected":""}>${l}</option>`).join("")}</select>
+   <button class="sm ok" data-act="aprobarSol" data-id="${esc(id)}">Aceptar</button><button class="sm bad" data-act="rechazarSol" data-id="${esc(id)}">Rechazar</button></div>`).join("")}
 function vConfig(){
   const sols=Object.entries(S.sols).sort((a,b)=>a[1].ts-b[1].ts),L=Object.entries(S.miembros).sort((a,b)=>nom(a[0]).localeCompare(nom(b[0])));
   let h=`<h2>Configuración</h2>`;
   if(!S.miembros[me])h+=`<div class="msg"><b>Todavía no registraste tu usuario.</b> Poné tu nombre para que aparezca en la agenda y en los avisos.
    <form class="acts fyo" style="margin-top:10px"><input id="yo-nombre" placeholder="Tu nombre" value="${esc(S.names[me]||"")}" style="max-width:260px" aria-label="Tu nombre"><button class="sm pri" type="submit">Registrarme como administración</button></form></div>`;
   h+=`<h3 style="font-size:22px;margin:8px 0 10px">Solicitudes de registro ${sols.length?`<span class="tag p-Urgente">${sols.length}</span>`:""}</h3>`;
-  h+=sols.length?sols.map(([id,x])=>`<div class="msg" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center"><div style="flex:1 1 220px"><b>${esc(x.nombre)}</b><div class="note">Pidió: ${esc(ROLES[x.rol]||x.rol)}${x.telefono?" · "+esc(x.telefono):""} · ${esc(fcorta(ymd(new Date(x.ts))))}</div></div>
-   <select id="sr-${esc(id)}" aria-label="Rol a asignar" style="width:auto">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${x.rol===k?"selected":""}>${l}</option>`).join("")}</select>
-   <button class="sm ok" data-act="aprobarSol" data-id="${esc(id)}">Aprobar</button><button class="sm bad" data-act="rechazarSol" data-id="${esc(id)}">Rechazar</button></div>`).join("")
-   :`<p class="note">No hay solicitudes pendientes.</p>`;
+  h+=solsHTML(false);
   h+=`<div class="sec"><h3 style="font-size:22px;margin-bottom:10px">Usuarios y permisos</h3>`;
   h+=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Color</th><th>Rol</th>${Object.values(PERMS).map(p=>`<th style="text-align:center">${p}</th>`).join("")}<th>Estado</th></tr></thead><tbody>${L.map(([id,m])=>{const p=permsDe(m),off=m.estado==="inactivo";return`<tr style="${off?"opacity:.55":""}">
    <td><input id="nm-${esc(id)}" data-act="mnombre" data-id="${esc(id)}" value="${esc(m.nombre||nom(id))}" aria-label="Nombre" style="min-width:150px">${m.telefono?`<div class="note">${esc(m.telefono)}</div>`:""}</td>
@@ -1565,7 +1613,7 @@ function vAyuda(){
   <nav class="scroll mannav">${[["m-ingreso","Ingreso"],["m-agenda","Agenda"],["m-pend","Pendientes"],["m-veh","Vehículos"],["m-gest","Cierre y tablero"],["m-comercial","Comercial"],["m-tecnico","Técnicos"],["m-admin","Administración"],["m-avisos","Avisos"],["m-faq","Preguntas frecuentes"]].map(([k,l])=>`<a href="#ayuda" data-act="ir" data-id="${k}">${l}</a>`).join("")}</nav>
   <div class="mancol">
   <div id="m-ingreso">${S1("1. Ingreso y registro",`<ol><li>Administración te comparte el link de la app.</li><li>Entrás con tu cuenta y completás <b>Registro de usuario</b> con tu nombre, teléfono y área.</li><li>Esperás la aprobación: cuando administración la aprueba, la app se abre sola con las secciones que te corresponden.</li></ol>`)}</div>
-  <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li><b>Trabajos de más de un día</b>: al tocar <b>Finalizar trabajo</b> la app pregunta si quedó <b>Terminado</b> o <b>Sigue otro día</b>. Si sigue, se eligen el porcentaje hecho, lo que falta y cuándo sigue (mañana, pasado o una fecha); la visita pasa a esa fecha como <b>En proceso</b> con su barra de avance e historial.</li><li>Si hay varios técnicos, el que tiene la <b>★</b> informa el avance; los demás solo marcan su salida. Si el de la ★ no fue ese día, lo informa el primero que termina. Quien asigna cambia la ★ tocando ☆ en otro técnico.</li><li>En comentarios y en la nota del avance, escribí <b>@</b> para avisar a una persona, o tocá <b>@Comercial</b> o <b>@Administración</b> para avisar a toda el área. Les llega un aviso aunque no estén en la visita.</li><li>Cada técnico tiene su <b>color</b>: la franja de la visita y el calendario de Pendientes usan el color del técnico asignado (gris si todavía no tiene). Administración cambia los colores en Configuración.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
+  <div id="m-agenda">${S1("2. La agenda",`<ul><li>Arriba ves los próximos 7 días con la cantidad de visitas de cada uno. Tocá un día para ver solo ese día.</li><li>Filtrá por período, estado o técnico, o buscá por cliente o dirección. <b>Solo mis visitas</b> muestra las tuyas.</li><li><b>Trabajos de más de un día</b>: al tocar <b>Finalizar trabajo</b> la app pregunta si quedó <b>Terminado</b> o <b>Sigue otro día</b>. Si sigue, se eligen el porcentaje hecho, lo que falta y cuándo sigue (mañana, pasado o una fecha); la visita pasa a esa fecha como <b>En proceso</b> con su barra de avance e historial.</li><li>Si hay varios técnicos, el que tiene la <b>★</b> informa el avance; los demás solo marcan su salida. Si el de la ★ no fue ese día, lo informa el primero que termina. Quien asigna cambia la ★ tocando ☆ en otro técnico.</li><li>En comentarios y en la nota del avance, escribí <b>@</b> para avisar a una persona, o tocá <b>@Comercial</b> o <b>@Administración</b> para avisar a toda el área. Les llega un aviso aunque no estén en la visita.</li><li>Al cargar una visita o un pendiente, en <b>Localidad</b> escribí las primeras letras y elegí de la lista de Entre Ríos (o escribila si no está). En <b>Dirección</b>, con la localidad elegida, al escribir el nombre de la calle aparecen las opciones; elegí una y agregá el número, o escribí la dirección completa.</li><li>Cada técnico tiene su <b>color</b>: la franja de la visita y el calendario de Pendientes usan el color del técnico asignado (gris si todavía no tiene). Administración cambia los colores en Configuración.</li><li>Cada visita muestra horario, cliente, tipo, prioridad, dirección con <b>Cómo llegar</b> (abre Google Maps), teléfono, técnicos asignados y comentarios.</li><li>Estados: <b>Sin asignar</b> (rojo), <b>Asignada</b>, <b>Realizada</b> y <b>Cancelada</b>.</li></ul>`)}</div>
   <div id="m-pend">${S1("Pendientes y calendario",`<ul><li>En <b>Pendientes</b> cargá lo que todavía no tiene fecha confirmada: visitas a coordinar, posibles trabajos, tareas internas o recordatorios. Podés ponerles fecha tentativa, prioridad y responsable.</li><li>El calendario del mes muestra las visitas agendadas (en azul) y los pendientes con fecha tentativa (borde punteado). Tocá un día para ver el detalle o agregar algo ese día.</li><li>Cuando se confirma, tocá <b>Agendar visita</b>: se abre el formulario con los datos cargados y el pendiente queda como coordinado. Si no era una visita, tocá <b>Hecho</b>.</li></ul>`)}</div>
   <div id="m-veh">${S1("Vehículos y kilómetros",`<ul><li>En <b>Vehículos</b> cargá cada vehículo con patente, consumo, odómetro, próximo service y vencimientos de VTV y seguro.</li><li>En cada visita elegí el vehículo y los km aproximados de ida y vuelta. <b>Calcular km en Google Maps</b> abre la ruta desde la base; si ya fueron a esa localidad, la app sugiere los km.</li><li>La pestaña muestra km y combustible del mes por vehículo, el odómetro aproximado, alertas de service, VTV y seguro, y el uso de los próximos 7 días (en rojo si un vehículo tiene dos visitas el mismo día).</li></ul>`)}</div>
   <div id="m-gest">${S1("Cierre de visita y tablero",`<ul><li><b>Cerrar visita</b> (técnico): checklist, observaciones, fotos, firma de conformidad del cliente y encuesta de 1 a 5 estrellas que completa el cliente en el celular. En instalaciones, programa solo el mantenimiento a los 6 o 12 meses como pendiente.</li><li><b>Presupuestos</b>: en cada visita o pendiente registrá el número, monto y estado del presupuesto (EMITIDO, ENVIADO, ACEPTADO o RECHAZADO con motivo).</li><li><b>Tablero</b>: indicadores del mes, productividad por técnico, embudo comercial y una lista de cosas para atender.</li><li><b>Fotos de la visita</b>: en cada visita tocá <b>📷 Fotos</b> para sacar o elegir fotos desde el celular. Se guardan en la carpeta de OneDrive de la empresa, ordenadas por mes y por visita. Las fotos del cierre y las que se adjuntan en los comentarios (botón 📷 al lado de Enviar) también se suben solas, y las últimas se ven en miniatura dentro de la visita.</li><li><b>Organigrama</b> (administración): tocá una persona para ver su ficha y <b>✎ Editar</b> para cambiarla. Con <b>✎ Editar organigrama</b> aparecen los botones para agregar personas, áreas, subgrupos y circuitos. Todo se guarda solo.</li></ul>`)}</div>
@@ -1628,7 +1676,8 @@ document.addEventListener("click",async e=>{
   if(a==="vehBaja"){if(confirmBtn(b,a+id))db.doc("vehiculos/"+id).update({activo:false}).then(()=>{VV.edit=null;toast("Vehículo dado de baja");render(false)}).catch(fail);return}
   if(a==="editSol"){S.editSol=1;render(false);return}
   if(a==="ir"){e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:"smooth"});return}
-  if(a==="aprobarSol"){const x=S.sols[id];if(!x)return;const r=document.getElementById("sr-"+id)?.value||x.rol;
+  if(a==="aprobarSol"){const x=S.sols[id];if(!x)return;const r=document.getElementById("sr-"+id)?.value||x.rol;if(!puedeAprobar())return;
+    if(window.__aprobar){try{await window.__aprobar(id,r,x.nombre);delete S.sols[id];toast(x.nombre+" ya puede ingresar como "+(ROLES[r]||r));render()}catch(y){toast(y.message||"No se pudo aceptar",5000)}return}
     try{await db.doc("miembros/"+id).set({nombre:x.nombre,telefono:x.telefono||"",rol:r,permisos:PRESET[r],estado:"activo",alta:Date.now(),aprobadoPor:me});await db.doc("solicitudes/"+id).delete();toast(x.nombre+" ya puede ingresar")}catch(y){fail(y)}return}
   if(a==="rechazarSol"){if(confirmBtn(b,a+id))db.doc("solicitudes/"+id).delete().then(()=>toast("Solicitud rechazada")).catch(fail);return}
   if(a==="mestado"){const m=S.miembros[id];if(!m)return;if(id===me&&m.estado!=="inactivo")return toast("No podés desactivarte a vos mismo");db.doc("miembros/"+id).update({estado:m.estado==="inactivo"?"activo":"inactivo"}).then(()=>toast("Usuario actualizado")).catch(fail);return}
@@ -1663,7 +1712,7 @@ document.addEventListener("click",async e=>{
   if(a==="cancelEdit"){editVis=null;location.hash="agenda";render(false);return}
   if(a==="horasVis"){prefVis=id;editHora=null;location.hash="horas";render(false);window.scrollTo(0,0);return}
   if(a==="iniJornada"){try{await marcar("jornada");toast("Jornada iniciada "+hhmm(new Date()))}catch(x){fail(x)}return}
-  if(a==="iniTrabajo"){const vid=b.dataset.v||"",txt=vid?"":($("#ot-txt")?.value.trim()||"Otro trabajo").slice(0,80);
+  if(a==="iniTrabajo"){const vid=b.dataset.v||"",txt=vid?"":($("#ot-txt")?.value.trim()||"").slice(0,80);if(!vid&&!txt){toast("Escribí qué trabajo es");$("#ot-txt")?.focus();return}
     try{const mias=S.horas.filter(h=>h.tecnico===me&&!h.salida);const tA=mias.find(esTrab);if(tA&&!(await cerrarMarca(tA)))return;
       let jA=mias.find(esJorn);if(!jA)await marcar("jornada");await marcar("trabajo",{visitaId:vid,notas:txt});toast("Trabajo iniciado "+hhmm(new Date()))}catch(x){fail(x)}return}
   if(a==="finTrabajo"){const x=S.horas.find(h=>h.id===id);if(!x)return;try{if(await cerrarMarca(x)){const sal=hhmm(new Date());if(b.dataset.cierre&&x.visitaId){toast("Trabajo finalizado "+sal);abrirCierre(x.visitaId)}else if(x.visitaId)trasFinTrabajo(x,sal);else toast("Trabajo finalizado "+sal)}}catch(y){fail(y)}return}
@@ -1718,7 +1767,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset.act==="mperm"){db.doc("miembros/"+t.dataset.id).update({permisos:{...permsDe(S.miembros[t.dataset.id]),[t.dataset.k]:t.checked}}).then(()=>toast("Permiso actualizado")).catch(fail);return}
   if(t.dataset.act==="mnombre"){const v=t.value.trim().slice(0,60);if(v)db.doc("miembros/"+t.dataset.id).update({nombre:v}).then(()=>toast("Nombre guardado")).catch(fail);return}
 });
-document.addEventListener("input",e=>{if(e.target.dataset?.men){menSugerir(e.target);return}if(e.target.id==="og-q"){OG.q=e.target.value;clearTimeout(OG._t);OG._t=setTimeout(render,200);return}if(e.target.dataset.f==="q"){F.q=e.target.value;clearTimeout(F._t);F._t=setTimeout(render,250)}
+document.addEventListener("input",e=>{if(e.target.dataset?.men){menSugerir(e.target);return}if(e.target.dataset?.calle){calleSugerir(e.target)}if(e.target.id==="og-q"){OG.q=e.target.value;clearTimeout(OG._t);OG._t=setTimeout(render,200);return}if(e.target.dataset.f==="q"){F.q=e.target.value;clearTimeout(F._t);F._t=setTimeout(render,250)}
   if(e.target.id==="v-dir"||e.target.id==="v-loc"){const a=$("#v-maps");if(a)a.href=mapsRuta($("#v-dir").value,$("#v-loc").value);const k=kmSugerido($("#v-loc").value,$("#v-dir").value,editVis),km=$("#v-km");if(km)km.placeholder=k?"Sugerido: "+k:"Ej.: 40"}
   if(e.target.id==="v-fecha"){const sv=$("#v-veh");if(sv){const val=sv.value;sv.outerHTML=vehSelect("v-veh",val,e.target.value,editVis)}}});
 document.addEventListener("submit",async e=>{const f=e.target;if(f.matches(".fogp,.fogarea,.foggrupo,.fogcirc")){e.preventDefault();ogSubmit(f);return}if(f.classList.contains("favance")){e.preventDefault();guardarAvance();return}if(f.id==="fvis")return saveVis(e);if(f.id==="fhora")return saveHora(e);
@@ -1735,7 +1784,7 @@ document.addEventListener("submit",async e=>{const f=e.target;if(f.matches(".fog
   if(f.classList.contains("fqp")){e.preventDefault();const id=f.dataset.id,g=k=>document.getElementById(k+id).value;
     const d={fecha:g("qp-f-"),resp:g("qp-r-"),prioridad:g("qp-p-"),tipo:g("qp-t-"),modificado:Date.now()};
     const pp=S.pends.find(x=>x.id===id);try{await db.doc("pendientes/"+id).update(conCambioP(pp,d));if(d.fecha&&VC.dia){VC.dia=d.fecha;VC.mes=d.fecha.slice(0,7)}VC.q="";toast("Pendiente actualizado");render(false)}catch(x){fail(x)}return}
-  if(f.id==="fpend"){e.preventDefault();const g=i=>$("#"+i).value.trim();const d={titulo:g("p-tit").slice(0,120),tipo:g("p-tipo"),cliente:g("p-cli"),telefono:g("p-tel"),direccion:g("p-dir"),fecha:g("p-fec"),prioridad:g("p-pri"),resp:g("p-resp"),notas:g("p-not").slice(0,1000),modificado:Date.now()};{const pr=leerPresu("p"),op=VC.edit&&S.pends.find(x=>x.id===VC.edit);if(pr)pr.ts=(op?.presu?.estado===pr.estado&&op?.presu?.ts)||Date.now();d.presu=pr}
+  if(f.id==="fpend"){e.preventDefault();const g=i=>$("#"+i).value.trim();const d={titulo:g("p-tit").slice(0,120),tipo:g("p-tipo"),cliente:g("p-cli"),telefono:g("p-tel"),direccion:g("p-dir"),localidad:g("p-loc"),fecha:g("p-fec"),prioridad:g("p-pri"),resp:g("p-resp"),notas:g("p-not").slice(0,1000),modificado:Date.now()};{const pr=leerPresu("p"),op=VC.edit&&S.pends.find(x=>x.id===VC.edit);if(pr)pr.ts=(op?.presu?.estado===pr.estado&&op?.presu?.ts)||Date.now();d.presu=pr}
     if(!d.titulo)return toast("Escribí qué hay que hacer");
     try{if(VC.edit)await db.doc("pendientes/"+VC.edit).update(conCambioP(S.pends.find(x=>x.id===VC.edit),d));else await db.collection("pendientes").add({...conCambioP(null,d),estado:"abierto",creadoPor:me,creado:Date.now()});
       if(d.fecha)VC.mes=d.fecha.slice(0,7);VC.form=false;VC.edit=null;toast("Pendiente guardado");render(false)}catch(x){fail(x)}return}
@@ -1799,8 +1848,8 @@ async function initDesktop(){
     sub("pendientes","p",s=>{S.pends=s.docs.map(d=>({id:d.id,...d.data()}))});
     sub("comentarios","c",s=>{S.coms=s.docs.map(d=>({id:d.id,...d.data()}))});
     db.doc("solicitudes/"+me).onSnapshot(d=>{S.miSol=d.exists?d.data():null;render()},()=>{});
+    db.collection("solicitudes").onSnapshot(s=>{S.sols={};s.docs.forEach(d=>{if(d.id!==me)S.sols[d.id]=d.data()});render()},()=>{});
     if(isAdmin){
-      db.collection("solicitudes").onSnapshot(s=>{S.sols={};s.docs.forEach(d=>{if(d.id!==me||!S.miembros[me])S.sols[d.id]=d.data()});render()},()=>{});
       db.doc("organigrama/estructura").onSnapshot(d=>{S.orgE=d.exists?ogLimpiar(d.data()):null;if(S.orgE===null)ogMigrar();render()},()=>{S.orgE=null;render()});
       db.collection("tarifas").onSnapshot(s=>{S.tarifas={};s.docs.forEach(d=>S.tarifas[d.id]=d.data());render()},()=>{});
       db.collection("liquidaciones").onSnapshot(s=>{S.liqs={};s.docs.forEach(d=>S.liqs[d.id]=d.data());render()},()=>{});
@@ -1812,7 +1861,7 @@ async function initDesktop(){
       else if(!d.metadata.fromCache&&!S._estInit){S._estInit=1;const o={desde:Date.now()-7*864e5,vistos:{}};S.est=o;estRef.set(o).catch(()=>{})}
       if(!d.metadata.fromCache)loaded.e=1;render();
     },()=>{loaded.e=1;render()});
-    initDesktop();odRetorno();
+    initDesktop();odRetorno();locDatalist();
   }catch(e){err="No se pudo iniciar la app.";render()}
 })();
 }

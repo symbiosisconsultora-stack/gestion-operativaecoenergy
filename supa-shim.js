@@ -107,7 +107,7 @@ function loginUI(msg){
   $("#l-rs").onclick=async()=>{const em=$("#l-em").value.trim();if(!em)return M("Escribí tu email primero");const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});M(error?error.message:"Te enviamos un email para cambiar la contraseña.",!error)};
   $("#lf").onsubmit=async e=>{e.preventDefault();const em=$("#l-em").value.trim(),pw=$("#l-pw").value;$("#l-go").disabled=true;
     try{if(alta){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{nombre:$("#l-nom").value.trim()},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
-        if(!data.session){M("Cuenta creada. Revisá tu email y confirmala para ingresar.",true);$("#l-go").disabled=false;return}}
+        if(!data.session){const r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){M("Cuenta creada. Ingresá con tu email y contraseña.",true);alta=false;$("#lf-n").hidden=true;$("#l-go").textContent="Ingresar";$("#l-sw").textContent="No tengo cuenta: crear una";$("#l-go").disabled=false;return}}}
       else{try{sessionStorage.setItem("acc_login","1")}catch(e){}const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
     }catch(x){M(/Invalid login/i.test(x.message)?"Email o contraseña incorrectos":x.message);$("#l-go").disabled=false}};
 }
@@ -138,6 +138,7 @@ async function registrarAcceso(tipo,forzar){if(!UID)return;const k="acc_ult_"+UI
 let ocultoDesde=0;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){ocultoDesde=Date.now();try{localStorage.setItem("acc_ult_"+UID,String(Date.now()))}catch(e){}}
   else if(UID&&ocultoDesde&&Date.now()-ocultoDesde>30*60*1000){ocultoDesde=0;registrarAcceso("apertura",true)}});
+window.__aprobar=async(uid,rol,nombre)=>{const{data,error}=await sb.rpc("aprobar_solicitud",{p_uid:uid,p_rol:rol,p_nombre:nombre||null});if(error)throw new Error(/permiso/i.test(error.message)?"No tenés permiso para aceptar con ese rol":error.message);return data};
 window.__accesos={
   resumen:async()=>{const{data,error}=await sb.rpc("accesos_resumen");if(error)throw error;return data||[]},
   historial:async(uid,dias)=>{let q=sb.from("accesos").select("user_id,ts,tipo,dispositivo").order("ts",{ascending:false}).limit(500);

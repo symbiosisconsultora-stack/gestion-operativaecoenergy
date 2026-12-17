@@ -298,6 +298,7 @@ const TIPOS=["Relevamiento","Instalación paneles FV","Termotanque solar","Bomba
 const ROLES={comercial:"Comercial",tecnico:"Técnico",admin:"Administración"};
 const PERMS={agendar:"Agendar y editar visitas",asignar:"Asignar técnicos",tomar:"Hacer visitas y cargar horas",validar:"Validar horas",liquidar:"Liquidación de horas",config:"Configuración de usuarios"};
 const EDITOR_ONLY=["validar","liquidar","config"];
+const puedeCancelar=()=>!readOnly&&(rol()==="comercial"||rol()==="admin");
 const PRESET={comercial:{agendar:true,asignar:true,tomar:false,validar:false,liquidar:false,config:false},tecnico:{agendar:false,asignar:false,tomar:true,validar:false,liquidar:false,config:false},admin:{agendar:true,asignar:true,tomar:false,validar:true,liquidar:true,config:true}};
 const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],DLARGO=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"],MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const $=s=>document.querySelector(s);
@@ -568,11 +569,12 @@ function card(v){
     if(!cerr){
       const libres=tecnicos().filter(t=>!tecs.includes(t));
       if(asg&&libres.length)a+=`<button class="sm pri" data-act="toggleAsig" data-id="${esc(v.id)}" aria-expanded="${openA.has(v.id)}">+ Asignar técnico</button>`;
-      if(adm)a+=`<button class="sm" data-act="editar" data-id="${esc(v.id)}">Editar</button><button class="sm bad" data-act="cancelar" data-id="${esc(v.id)}">Cancelar visita</button>`;
+      if(adm)a+=`<button class="sm" data-act="editar" data-id="${esc(v.id)}">Editar</button>`;
+      if(puedeCancelar())a+=`<button class="sm bad" data-act="cancelar" data-id="${esc(v.id)}">Cancelar visita</button>`;
     }
     {const nf=(v.fotosOD||[]).length;if(st!=="cancelada"&&(puedeFotos(v)||nf))a+=`<button class="sm" data-act="fotos" data-id="${esc(v.id)}">📷 Fotos${nf?` (${nf})`:""}</button>`}
-    if(st==="cancelada"&&adm)a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reactivar</button>`;
-    if(adm&&(st==="cancelada"||st==="pendiente"))a+=`<button class="sm bad" data-act="visDel" data-id="${esc(v.id)}">Eliminar</button>`;
+    if(st==="cancelada"&&puedeCancelar())a+=`<button class="sm" data-act="reabrir" data-id="${esc(v.id)}">Reactivar</button>`;
+    if(puedeCancelar()&&(st==="cancelada"||st==="pendiente"))a+=`<button class="sm bad" data-act="visDel" data-id="${esc(v.id)}">Eliminar</button>`;
   }
   const ac=aCargoDe(v),multi=tecs.length>1;
   const chips=tecs.length?tecs.map(t=>`<span class="chip" style="background:${colorDe(t)};color:#fff">${multi&&t===ac?`<span title="A cargo de informar el avance" aria-label="a cargo">★</span> `:multi&&asg&&!cerr&&!readOnly?`<button class="sm star" aria-label="Poner a ${esc(nom(t))} a cargo" title="Poner a cargo" data-act="aCargo" data-id="${esc(v.id)}" data-t="${esc(t)}">☆</button>`:""}${esc(nom(t))}${asg&&!cerr&&!readOnly?` <button class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar técnico" data-act="desasignar" data-id="${esc(v.id)}" data-t="${esc(t)}">×</button>`:""}</span>`).join(""):`<span class="chip none">Sin técnico asignado</span>`;
@@ -859,7 +861,7 @@ function qVis(v){
    <div style="flex:2 1 220px"><label for="qv-c-${vid}">Comentario para el técnico</label><input id="qv-c-${vid}" placeholder="Opcional, le llega con el aviso"></div>`:""}
    ${ag?`<div><label for="qv-v-${vid}">Vehículo</label>${vehSelect("qv-v-"+vid,v.vehiculoId||"",v.fecha,v.id)}</div><div style="flex:0 1 130px"><label for="qv-k-${vid}">Km aprox.</label><input id="qv-k-${vid}" type="number" min="0" value="${esc(v.km)}" placeholder="${kmSugerido(v.localidad,v.direccion,v.id)||""}"></div>`:""}</div>
    ${tecs.length?`<div class="chips" style="margin:0">${tecs.map(t=>`<span class="chip">${esc(nom(t))}${asg?` <button type="button" class="sm" style="min-height:0;padding:0 4px;border:0;background:none;color:inherit" aria-label="Quitar ${esc(nom(t))}" data-act="desasignar" data-id="${vid}" data-t="${esc(t)}">×</button>`:""}</span>`).join("")}</div>`:""}
-   <div class="acts"><button class="sm pri" type="submit">Guardar</button>${ag?`<button type="button" class="sm" data-act="editar" data-id="${vid}">Editar todo</button>`:""}<button type="button" class="sm" data-act="qclose">Cerrar</button>${ag?`<button type="button" class="sm bad" data-act="visDel" data-id="${vid}" style="margin-left:auto">Eliminar</button>`:""}</div></form>`;
+   <div class="acts"><button class="sm pri" type="submit">Guardar</button>${ag?`<button type="button" class="sm" data-act="editar" data-id="${vid}">Editar todo</button>`:""}<button type="button" class="sm" data-act="qclose">Cerrar</button>${puedeCancelar()?`<button type="button" class="sm bad" data-act="visDel" data-id="${vid}" style="margin-left:auto">Eliminar</button>`:""}</div></form>`;
 }
 function qPend(p){
   if(readOnly||!(p.creadoPor===me||can("agendar")||p.resp===me))return "";
@@ -1590,7 +1592,7 @@ document.addEventListener("click",async e=>{
   if(a==="fotos"){FV=null;verFotos(id);return}
   if(a==="accRef"){VA.res=null;accCargar();return}
   if(a==="accUser"){VA.uid=VA.uid===id?"":id;accCargar(true);setTimeout(()=>document.getElementById("acc-u")?.scrollIntoView({behavior:"smooth",block:"center"}),300);return}
-  if(a==="visDel"&&v){if(!confirmBtn(b,a+id))return;try{const cs=S.coms.filter(c=>c.visitaId===id);for(const c of cs)await db.doc("comentarios/"+c.id).delete().catch(()=>{});
+  if(a==="visDel"&&v){if(!puedeCancelar())return toast("Solo comercial o administración pueden eliminar visitas");if(!confirmBtn(b,a+id))return;try{const cs=S.coms.filter(c=>c.visitaId===id);for(const c of cs)await db.doc("comentarios/"+c.id).delete().catch(()=>{});
       await db.doc("cierres/"+id).delete().catch(()=>{});await db.doc("visitas/"+id).delete();if(VC.q==="v:"+id)VC.q="";toast("Visita eliminada");render()}catch(x){fail(x)}return}
   if(a==="cfQuitar"){delete CF[id];const p=document.getElementById("cfp-"+id);if(p)p.innerHTML="";return}
   if(a==="calMes"){const[y,m]=VC.mes.split("-").map(Number),d=new Date(y,m-1+Number(b.dataset.d),1);VC.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);render();return}
@@ -1656,7 +1658,7 @@ document.addEventListener("click",async e=>{
   if(a==="desasignar"&&v)return upd(id,{tecnicos:(v.tecnicos||[]).filter(t=>t!==b.dataset.t)});
   if(a==="realizada"&&v)return upd(id,{estado:"realizada"});
   if(a==="reabrir"&&v)return upd(id,{estado:"activa"});
-  if(a==="cancelar"&&v){if(confirmBtn(b,a+id))upd(id,{estado:"cancelada"});return}
+  if(a==="cancelar"&&v){if(!puedeCancelar())return toast("Solo comercial o administración pueden cancelar visitas");if(confirmBtn(b,a+id))upd(id,{estado:"cancelada"});return}
   if(a==="editar"){editVis=id;location.hash="nueva";render(false);window.scrollTo(0,0);return}
   if(a==="cancelEdit"){editVis=null;location.hash="agenda";render(false);return}
   if(a==="horasVis"){prefVis=id;editHora=null;location.hash="horas";render(false);window.scrollTo(0,0);return}
